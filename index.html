@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fenix Solutions — Custom Apps, Websites, Software &amp; SaaS</title>
+  <meta name="description" content="Fenix Solutions engineers custom mobile apps, high-converting websites, internal business tools, and SaaS platforms built to scale ambitious businesses." />
+  <meta property="og:title" content="Fenix Solutions — Custom Apps, Websites & Software Studio" />
+  <meta property="og:description" content="Flagship mobile apps, interactive websites, private business tools, and SaaS platforms engineered for real commercial scale." />
+  <meta property="og:image" content="assets/og-cover.png" />
+  <meta name="theme-color" content="#F4F1EA" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+  <link rel="preload" as="image" href="assets/fenix-sculpture-3d.webp" fetchpriority="high" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle Top Scroll Progress Beam -->
+  <div class="scroll-beam" aria-hidden="true"><span id="scrollBeamFill"></span></div>
+
+  <!-- Minimal Adaptive Glass Header -->
+  <header class="site-header theme-light" id="siteHeader">
+    <div class="hdr-inner">
+      <a href="#top" class="hdr-brand" aria-label="Fenix Solutions">
+        <img src="assets/logo-light.webp" alt="Fenix Solutions" class="hdr-logo logo-l" width="28" height="28" />
+        <img src="assets/logo-dark.webp" alt="Fenix Solutions" class="hdr-logo logo-d" width="28" height="28" />
+        <span class="hdr-wordmark">FENIX <span>SOLUTIONS</span></span>
+      </a>
+
+      <nav class="hdr-nav" aria-label="Primary">
+        <a href="#showcase" data-i18n="nav_work">Showcase</a>
+        <a href="#systems-catalog" data-i18n="nav_oss">Examples</a>
+        <a href="#industries" data-i18n="nav_industries">Industries</a>
+        <a href="#lab" data-i18n="nav_lab">Live Lab</a>
+      </nav>
+
+      <div class="hdr-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <span class="lang-sep">/</span>
+          <button type="button" class="lang-btn" data-lang="es">ES</button>
+        </div>
+        <a href="#quote" class="hdr-cta" data-i18n="nav_cta">Start a Project ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== 01. GALLERY 3D SCULPTURE HERO (IVORY FLAME) ==================== -->
+    <section class="gallery-hero" data-header-theme="light">
+      <div class="wrap gh-inner">
+        <div class="gh-grid">
+          <div class="gh-content">
+            <div class="gh-eyebrow">
+              <span class="gh-dot"></span>
+              <span data-i18n="hero_eyebrow">APPS · WEBSITES · CUSTOM SOFTWARE &amp; SAAS</span>
+            </div>
+
+            <h1 class="gh-title">
+              <span data-i18n="h1_line1">Software, Apps &amp; SaaS</span>
+              <span class="gh-line-2">
+                <em class="gh-serif" data-i18n="h1_serif">crafted</em>
+                <span data-i18n="h1_line2">to lead.</span>
+              </span>
+            </h1>
+
+            <p class="gh-sub" data-i18n="hero_sub">
+              We engineer custom mobile apps, high-converting websites, internal tools, and SaaS platforms — fast, unmistakable, and built 100% around how your business makes money.
+            </p>
+
+            <div class="gh-actions">
+              <a id="heroWaBtn" href="https://wa.me/18624405126" target="_blank" rel="noopener" class="btn-ink">
+                <span data-i18n="cta_wa">Start on WhatsApp</span>
+                <span class="btn-ink-circle">↗</span>
+              </a>
+              <a href="#systems-catalog" class="btn-ghost-light" data-i18n="cta_explore">See Live Examples ↓</a>
+            </div>
+
+            <div class="gh-direct">
+              <span data-i18n="dir_label">Direct Line:</span>
+              <a href="tel:+18624405126">+1 (862) 440-5126</a>
+              <span class="sep">·</span>
+              <a href="sms:+18624405126">SMS</a>
+              <span class="sep">·</span>
+              <a href="mailto:burdieralina@gmail.com">Email</a>
+              <span class="sep">·</span>
+              <button type="button" class="dir-vcf" id="saveVcardBtn" data-i18n="dir_save">Save Contact (.vcf)</button>
+            </div>
+          </div>
+
+          <!-- Zero-Blank Dual-Engine 3D Sculpture Stage -->
+          <div class="gh-orb-col">
+            <div class="orb-stage" id="orbStage">
+              <div class="orb-ambient-glow" aria-hidden="true"></div>
+              <div class="orb-shadow" aria-hidden="true"></div>
+              <div class="orb-tilt" id="orbTilt">
+                <div class="orb-fallback" id="orbFallback">
+                  <img src="assets/fenix-sculpture-3d.webp" alt="Fenix Solutions 3D Ceramic Ember Sculpture" class="orb-img" width="960" height="960" fetchpriority="high" decoding="sync" />
+                  <div class="orb-core-pulse" aria-hidden="true"></div>
+                </div>
+                <canvas id="fenixSculpture" class="sculpture-canvas" aria-hidden="true"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gh-foot">
+          <span class="gh-mono" data-i18n="gh_hint">FIXED-SCOPE PRICING · LAUNCH IN 7–14 DAYS · 100% CODE OWNERSHIP</span>
+          <a href="#showcase" class="gh-scroll-cue" data-i18n="gh_scroll">SCROLL TO EXPLORE ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02. OBSIDIAN 3D LIVE HARDWARE PRODUCT STAGE ==================== -->
+    <section class="hero-stage" id="showcase" data-header-theme="dark">
+      <canvas id="emberShader" class="ember-canvas" aria-hidden="true"></canvas>
+      <div class="hero-grid-overlay" aria-hidden="true"></div>
+
+      <div class="wrap hero-inner">
+        <div class="stage-intro">
+          <span class="sec-tag" data-i18n="st_tag">01 / LIVE PRODUCT ARCHITECTURE</span>
+          <h2 class="sec-title">
+            <span data-i18n="st_t1">Real software your clients</span>
+            <em class="serif-accent" data-i18n="st_t2">feel instantly.</em>
+          </h2>
+          <p class="sec-sub center-sub" data-i18n="st_sub">
+            Switch between live business software ecosystems below — from contractor estimate &amp; contract apps to MedSpa booking, car dealership showrooms, and legal/tax client portals.
+          </p>
+        </div>
+
+        <div class="stage-modes" role="tablist" aria-label="Live Product Worlds">
+          <button type="button" class="mode-pill active" data-mode="0" role="tab" aria-selected="true" data-i18n="m_0">01 · Contractors</button>
+          <button type="button" class="mode-pill" data-mode="1" role="tab" aria-selected="false" data-i18n="m_1">02 · Clinics &amp; MedSpas</button>
+          <button type="button" class="mode-pill" data-mode="2" role="tab" aria-selected="false" data-i18n="m_2">03 · Car Dealerships</button>
+          <button type="button" class="mode-pill" data-mode="3" role="tab" aria-selected="false" data-i18n="m_3">04 · Legal, Tax &amp; Real Estate</button>
+        </div>
+
+        <div class="stage-3d-wrap" id="stage3dWrap">
+          <div class="stage-glow" aria-hidden="true"></div>
+
+          <div class="float-chip fc-left" id="fcLeft">
+            <span class="fc-dot green"></span>
+            <div>
+              <strong id="fcLeftTitle">Contract Signed · $24.5K</strong>
+              <small id="fcLeftSub">30% Deposit ($7,350) Paid</small>
+            </div>
+          </div>
+
+          <div class="float-chip fc-right" id="fcRight">
+            <span class="fc-dot flame"></span>
+            <div>
+              <strong id="fcRightTitle">Instant Online Quote</strong>
+              <small id="fcRightSub">Qualified homeowner in 18 sec</small>
+            </div>
+          </div>
+
+          <div class="float-chip fc-bottom" id="fcBottom">
+            <span class="fc-mono">99 / 100 SPEED · 60 FPS</span>
+          </div>
+
+          <div class="rig-3d" id="rig3d">
+            <div class="mac-shell">
+              <div class="mac-bezel">
+                <div class="mac-topbar">
+                  <div class="mac-dots"><span></span><span></span><span></span></div>
+                  <div class="mac-url" id="macUrl">builders.fenixsolutions.app / estimates-pro</div>
+                  <div class="mac-status"><span class="live-dot"></span>LIVE</div>
+                </div>
+                <div class="mac-screen" id="macScreen"></div>
+              </div>
+              <div class="mac-chin"></div>
+            </div>
+
+            <div class="iphone-shell" id="iphoneShell">
+              <div class="iphone-island"></div>
+              <div class="iphone-screen" id="iphoneScreen"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03. PRECISION METRICS BAND ==================== -->
+    <section class="metrics-band" data-header-theme="dark">
+      <div class="wrap metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-val">7–14<span>d</span></div>
+          <div class="metric-lbl" data-i18n="met_1">First live clickable launch</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">100<span>%</span></div>
+          <div class="metric-lbl" data-i18n="met_2">Owned code · zero per-seat traps</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">60<span>fps</span></div>
+          <div class="metric-lbl" data-i18n="met_3">Fluid on iPhone, tablet &amp; desktop</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">24<span>/7</span></div>
+          <div class="metric-lbl" data-i18n="met_4">Automated leads, booking &amp; AI</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04. IVORY FLAME: 6 VISUAL INTERACTIVE EXAMPLES + INDUSTRIES ==================== -->
+    <section class="ivory-section" id="systems-catalog" data-header-theme="light">
+      <div class="wrap">
+        <div class="sec-head light-head">
+          <span class="sec-tag flame-tag" data-i18n="oss_tag">02 / INTERACTIVE EXAMPLES BY BUSINESS</span>
+          <h2 class="sec-title dark-title">
+            <span data-i18n="oss_t1">Real tools that save hours and</span>
+            <em class="serif-accent dark-serif" data-i18n="oss_t2">grow your revenue.</em>
+          </h2>
+          <p class="sec-sub dark-sub" data-i18n="oss_sub">
+            Click inside the live previews below to see what we can build for your exact business — branded 100% to your company, with zero monthly per-employee software fees.
+          </p>
+        </div>
+
+        <div class="catalog-grid" id="systemsGrid"></div>
+
+        <!-- Compact Expandable Industry Blueprints -->
+        <div class="oss-block" id="industries">
+          <div class="sec-head light-head">
+            <span class="sec-tag flame-tag" data-i18n="ind_tag">03 / FULL DELIVERABLES BY INDUSTRY</span>
+            <h2 class="sec-title dark-title">
+              <span data-i18n="ind_t1">Tailored systems for</span>
+              <em class="serif-accent dark-serif" data-i18n="ind_t2">every real business.</em>
+            </h2>
+          </div>
+
+          <div class="ind-accordion" id="industryAccordion"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05. LIVE INTERACTIVE PROTOTYPE LAB ==================== -->
+    <section class="lab-section" id="lab" data-header-theme="dark">
+      <div class="wrap">
+        <div class="lab-top">
+          <div>
+            <span class="sec-tag" data-i18n="lab_tag">04 / INTERACTIVE LAB</span>
+            <h2 class="sec-title">
+              <span data-i18n="lab_t1">Test our engineering</span>
+              <em class="serif-accent" data-i18n="lab_t2">live right here.</em>
+            </h2>
+          </div>
+
+          <div class="lab-tabs" role="tablist">
+            <button type="button" class="lab-tab active" data-demo="booking" role="tab" aria-selected="true" data-i18n="tab_booking">01 · Booking App</button>
+            <button type="button" class="lab-tab" data-demo="automation" role="tab" aria-selected="false" data-i18n="tab_auto">02 · Ops Console</button>
+            <button type="button" class="lab-tab" data-demo="ai" role="tab" aria-selected="false" data-i18n="tab_ai">03 · AI Concierge</button>
+          </div>
+        </div>
+
+        <div class="lab-stage spotlight-card">
+          <div class="lab-panel active" id="demo-booking">
+            <div class="lp-copy">
+              <span class="bc-idx" data-i18n="d1_tag">MOBILE BOOKING PROTOTYPE</span>
+              <h3 data-i18n="d1_title">10-Second Client Booking</h3>
+              <p data-i18n="d1_desc">Tap a service and time slot right now. Your customers book straight from your website or QR card with automated WhatsApp/SMS reminders and deposit checkout.</p>
+              <a href="#quote" class="bc-link" data-prefill="Mobile / Web App" data-i18n="demo_want">Request a build like this ↗</a>
+            </div>
+            <div class="lp-device">
+              <div class="phone-minimal">
+                <div class="pm-top">
+                  <span class="pm-brand">STUDIO BOOKING</span>
+                  <span class="pm-dot">FS</span>
+                </div>
+                <div class="pm-list">
+                  <button type="button" class="ps-srv active" data-srv-price="$85"><span data-i18n="p_s1">Signature Session</span><strong>$85</strong></button>
+                  <button type="button" class="ps-srv" data-srv-price="$140"><span data-i18n="p_s2">VIP Full Package</span><strong>$140</strong></button>
+                </div>
+                <div class="pm-slots-lbl" data-i18n="p_slots">AVAILABLE TODAY</div>
+                <div class="pm-slots">
+                  <button type="button" class="ps-slot" data-time="10:30 AM">10:30 AM</button>
+                  <button type="button" class="ps-slot active" data-time="1:00 PM">1:00 PM</button>
+                  <button type="button" class="ps-slot" data-time="3:30 PM">3:30 PM</button>
+                  <button type="button" class="ps-slot" data-time="5:15 PM">5:15 PM</button>
+                </div>
+                <button type="button" class="pm-confirm" id="demoBookBtn">Confirm Booking · $85</button>
+                <div class="pm-toast" id="demoBookToast" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel" id="demo-automation">
+            <div class="lp-copy">
+              <span class="bc-idx" data-i18n="d2_tag">INTERNAL TOOL &amp; CRM PROTOTYPE</span>
+              <h3 data-i18n="d2_title">Custom Operations Console</h3>
+              <p data-i18n="d2_desc">Toggle live automations to see how private business software replaces spreadsheets, creates branded PDF quotes, and qualifies leads in seconds.</p>
+              <a href="#quote" class="bc-link" data-prefill="Custom Tool / CRM" data-i18n="demo_want">Request a build like this ↗</a>
+            </div>
+            <div class="lp-device">
+              <div class="ops-minimal">
+                <div class="om-kpis">
+                  <div><small data-i18n="kpi_hrs">HOURS SAVED / WK</small><strong id="kpiHours">14 hrs</strong></div>
+                  <div><small data-i18n="kpi_resp">RESPONSE TIME</small><strong class="flame-txt" id="kpiSpeed">&lt; 15 sec</strong></div>
+                </div>
+                <div class="om-list">
+                  <label class="om-row">
+                    <input type="checkbox" class="wf-check" data-hrs="6" checked />
+                    <span class="om-sw"></span>
+                    <div><strong data-i18n="wf1_t">Instant WhatsApp Lead Qualification</strong><small data-i18n="wf1_s">+6 hrs/wk saved</small></div>
+                  </label>
+                  <label class="om-row">
+                    <input type="checkbox" class="wf-check" data-hrs="5" checked />
+                    <span class="om-sw"></span>
+                    <div><strong data-i18n="wf2_t">One-Click Branded Quotes &amp; Stripe Links</strong><small data-i18n="wf2_s">+5 hrs/wk saved</small></div>
+                  </label>
+                  <label class="om-row">
+                    <input type="checkbox" class="wf-check" data-hrs="3" checked />
+                    <span class="om-sw"></span>
+                    <div><strong data-i18n="wf3_t">No-Show Reminders &amp; Review Requests</strong><small data-i18n="wf3_s">+3 hrs/wk saved</small></div>
+                  </label>
+                </div>
+                <div class="om-bar"><div class="om-bar-fill" id="kpiBar" style="width:100%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel" id="demo-ai">
+            <div class="lp-copy">
+              <span class="bc-idx" data-i18n="d3_tag">24/7 AI CONCIERGE PROTOTYPE</span>
+              <h3 data-i18n="d3_title">Never Miss a Lead at Midnight</h3>
+              <p data-i18n="d3_desc">Tap any sample customer message below to watch an AI assistant trained on your pricing reply instantly in English or Spanish and pass hot buyers to your phone.</p>
+              <a href="#quote" class="bc-link" data-prefill="AI Automation" data-i18n="demo_want">Request a build like this ↗</a>
+            </div>
+            <div class="lp-device">
+              <div class="ai-minimal">
+                <div class="aim-feed" id="chatMessages">
+                  <div class="msg bot" data-i18n="chat_welcome">Tap any question below to see how an AI assistant handles client inquiries 24/7.</div>
+                </div>
+                <div class="aim-prompts">
+                  <button type="button" class="chat-prompt" data-prompt="price" data-i18n="cp_1">How much for a website?</button>
+                  <button type="button" class="chat-prompt" data-prompt="book" data-i18n="cp_2">Can I book a quick call?</button>
+                  <button type="button" class="chat-prompt" data-prompt="es" data-i18n="cp_3">¿Hacen apps a medida?</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06. MONUMENTAL CLOSING & 20-SECOND QUOTE BUILDER ==================== -->
+    <section class="closing-section" id="quote" data-header-theme="dark">
+      <div class="closing-ambient" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="closing-head">
+          <span class="sec-tag" data-i18n="q_tag">05 / START YOUR PROJECT</span>
+          <h2 class="closing-title">
+            <span data-i18n="cl_1">Ready to build something</span>
+            <em class="serif-accent" data-i18n="cl_2">unmistakable?</em>
+          </h2>
+        </div>
+
+        <div class="process-strip">
+          <div class="ps-card">
+            <span class="ps-step">01</span>
+            <div>
+              <strong data-i18n="pr_1t">10-Minute Strategy Call</strong>
+              <small data-i18n="pr_1d">Tell our team your business &amp; goal on WhatsApp — zero tech jargon, transparent quote within 24h.</small>
+            </div>
+          </div>
+          <div class="ps-card">
+            <span class="ps-step">02</span>
+            <div>
+              <strong data-i18n="pr_2t">Clickable Build in 7–14 Days</strong>
+              <small data-i18n="pr_2d">Test your real app, website, tool, or SaaS live on your own phone while we refine every detail.</small>
+            </div>
+          </div>
+          <div class="ps-card">
+            <span class="ps-step">03</span>
+            <div>
+              <strong data-i18n="pr_3t">Launch &amp; 100% Ownership</strong>
+              <small data-i18n="pr_3d">We put it live on your domain and hand you full code ownership — zero per-employee SaaS traps.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="closing-grid">
+          <div class="closing-contact spotlight-card">
+            <p class="cl-lead" data-i18n="q_sub">Tell Fenix Solutions what you want to build. Receive a clear scope, realistic timeline, and transparent fixed quote within 24 hours.</p>
+
+            <div class="cl-person">
+              <span class="bc-idx" data-i18n="studio_role">CLIENT PARTNERSHIPS &amp; QUOTES</span>
+              <div class="cl-name">Fenix Solutions</div>
+              <a href="tel:+18624405126" class="cl-detail">+1 (862) 440-5126</a>
+              <a href="mailto:burdieralina@gmail.com" class="cl-detail">burdieralina@gmail.com</a>
+            </div>
+
+            <button type="button" class="btn-glass btn-full" id="saveVcardBtn2" data-i18n="dir_save_full">↓ Save Fenix Solutions Contact (.vcf)</button>
+          </div>
+
+          <div class="closing-builder spotlight-card">
+            <div class="cb-group">
+              <label class="bc-idx" data-i18n="qb_need">01 / WHAT DO YOU NEED?</label>
+              <div class="cb-chips" id="qbServices">
+                <button type="button" class="qb-chip active" data-val="Website" data-i18n="qb_s1">Website</button>
+                <button type="button" class="qb-chip" data-val="Mobile / Web App" data-i18n="qb_s2">Mobile / Web App</button>
+                <button type="button" class="qb-chip" data-val="Custom Tool / CRM" data-i18n="qb_s3">CRM / Custom Tool</button>
+                <button type="button" class="qb-chip" data-val="SaaS Platform" data-i18n="qb_s5">SaaS Platform</button>
+                <button type="button" class="qb-chip" data-val="AI Automation" data-i18n="qb_s4">AI &amp; Automation</button>
+              </div>
+            </div>
+
+            <div class="cb-group">
+              <label class="bc-idx" data-i18n="qb_time">02 / TIMELINE</label>
+              <div class="cb-chips" id="qbTimeline">
+                <button type="button" class="qb-chip active" data-val="ASAP (1-2 weeks)" data-i18n="qb_t1">ASAP (1–2 wks)</button>
+                <button type="button" class="qb-chip" data-val="This Month" data-i18n="qb_t2">This Month</button>
+                <button type="button" class="qb-chip" data-val="Exploring Ideas" data-i18n="qb_t3">Exploring Ideas</button>
+              </div>
+            </div>
+
+            <div class="cb-group">
+              <label class="bc-idx" for="qbNote" data-i18n="qb_note_lbl">03 / YOUR BUSINESS OR IDEA (OPTIONAL)</label>
+              <input id="qbNote" type="text" class="cb-input" placeholder="e.g. Contractor quote app, barbershop booking, dealership inventory, SaaS..." data-i18n-placeholder="qb_placeholder" />
+            </div>
+
+            <div class="cb-actions">
+              <a id="qbSendWa" href="#" target="_blank" rel="noopener" class="btn-flame btn-full">
+                <span data-i18n="qb_send_wa">Get My Quote on WhatsApp</span>
+                <span class="btn-arrow">↗</span>
+              </a>
+              <div class="cb-guarantee" data-i18n="qb_guar">✓ Fast reply &nbsp;·&nbsp; Clear fixed quote &nbsp;·&nbsp; Zero obligation</div>
+              <div class="cb-alt-row">
+                <a id="qbSendSms" href="#" class="cb-alt" data-i18n="qb_send_sms">Send via SMS ↗</a>
+                <a id="qbSendMail" href="#" class="cb-alt" data-i18n="qb_send_mail">Send via Email ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-header-theme="dark">
+    <div class="wrap ftr-inner">
+      <div class="ftr-left">
+        <img src="assets/logo-dark.webp" alt="Fenix Solutions" width="24" height="24" />
+        <span>FENIX SOLUTIONS © 2026</span>
+      </div>
+      <div class="ftr-right">
+        <a href="tel:+18624405126">+1 (862) 440-5126</a>
+        <a href="mailto:burdieralina@gmail.com">burdieralina@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Quick-Action Dock -->
+  <div class="mobile-bar" id="mobileDock">
+    <a id="mobileWaBtn" href="https://wa.me/18624405126" target="_blank" rel="noopener" class="mb-item mb-primary">WhatsApp ↗</a>
+    <a href="sms:+18624405126" class="mb-item" data-i18n="md_text">SMS</a>
+    <a href="tel:+18624405126" class="mb-item" data-i18n="md_call">Call</a>
+    <button type="button" class="mb-item" id="mobileVcardBtn" data-i18n="md_save">Save</button>
+  </div>
+
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/vendor/lenis.min.js"></script>
+  <script defer src="sculpture.js"></script>
+  <script defer src="shader.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

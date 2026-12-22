@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+scripts/
+vercel.json
+assets/frames/
+assets/logo-dark.png
+assets/logo-light.png
+assets/showcase-app.webp
+assets/showcase-web.webp
+assets/showcase-crm.webp
