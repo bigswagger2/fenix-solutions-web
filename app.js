@@ -423,7 +423,7 @@ const I18N = {
     pr_3t: 'Launch & 100% Ownership', pr_3d: 'We put it live on your domain and hand you full code ownership — zero per-employee SaaS traps.',
     qb_guar: '✓ Fast reply · Clear fixed quote · Zero obligation',
     qb_time: '02 / TIMELINE', qb_t1: 'ASAP (1–2 wks)', qb_t2: 'This Month', qb_t3: 'Exploring Ideas',
-    qb_note_lbl: '03 / YOUR BUSINESS OR IDEA (OPTIONAL)', qb_placeholder: 'e.g. Contractor quote app, barbershop booking, dealership inventory, SaaS...',
+    qb_note_lbl: '03 / YOUR BUSINESS OR IDEA (OPTIONAL)', qb_placeholder: 'e.g. Contractor app, salon booking, SaaS...',
     qb_send_wa: 'Get My Quote on WhatsApp', qb_send_sms: 'Send via SMS ↗', qb_send_mail: 'Send via Email ↗',
     md_text: 'SMS', md_call: 'Call', md_save: 'Save',
   },
@@ -472,7 +472,7 @@ const I18N = {
     pr_3t: 'Lanzamiento y 100% Propiedad', pr_3d: 'La dejamos en vivo bajo tu dominio con código propio — sin rentas mensuales por cada empleado.',
     qb_guar: '✓ Respuesta rápida · Precio fijo y claro · Sin compromiso',
     qb_time: '02 / TIEMPO IDEAL', qb_t1: 'Lo antes posible (1–2 sem)', qb_t2: 'Este mes', qb_t3: 'Explorando ideas',
-    qb_note_lbl: '03 / TU NEGOCIO O IDEA (OPCIONAL)', qb_placeholder: 'Ej. Cotizador para contratista, app de barbería, inventario dealer, SaaS...',
+    qb_note_lbl: '03 / TU NEGOCIO O IDEA (OPCIONAL)', qb_placeholder: 'Ej. App barbería, web dealer, CRM, SaaS...',
     qb_send_wa: 'Recibir Cotización por WhatsApp', qb_send_sms: 'Enviar por SMS ↗', qb_send_mail: 'Enviar por Correo ↗',
     md_text: 'SMS', md_call: 'Llamar', md_save: 'Guardar',
   },
@@ -698,7 +698,7 @@ function buildVisualStage(type, lang) {
     const r3 = lang === 'es' ? 'Reposición Automática · SKU #402' : 'Auto Reorder Alert · SKU #402';
     return `
       <div class="cat-stage">
-        <div class="cs-bar"><span>DISTRIBUCIÓN &amp; STOCK OS</span><span class="cs-live"><i></i>SYNC LIVE</span></div>
+        <div class="cs-bar"><span>${lang === 'es' ? 'DISTRIBUCIÓN &amp; STOCK OS' : 'DISTRIBUTION &amp; STOCK OS'}</span><span class="cs-live"><i></i>SYNC LIVE</span></div>
         <div class="dist-list">
           <div class="dist-item">
             <div class="dist-row"><span>${r1}</span><strong>88% OK</strong></div>
@@ -856,6 +856,9 @@ function applyLanguage(lang) {
   renderWorld(activeWorldIdx);
   renderIndustries();
   renderSystemsCatalog();
+  if (chatBox) {
+    chatBox.innerHTML = `<div class="msg bot" data-i18n="chat_welcome">${dict.chat_welcome}</div>`;
+  }
   updateBookButton();
   updateQuoteLinks();
 }
@@ -897,12 +900,29 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 let lenis = null;
 
 function initMotionEngine() {
-  // Top scroll progress beam
+  // Top scroll progress beam & adaptive header theme (zero external dependency)
   const beam = document.getElementById('scrollBeamFill');
+  const header = document.getElementById('siteHeader');
+  const themedSections = [...document.querySelectorAll('[data-header-theme]')];
+  function syncHeaderTheme() {
+    const probeY = 72;
+    let activeTheme = 'light';
+    for (const sec of themedSections) {
+      const r = sec.getBoundingClientRect();
+      if (r.top <= probeY && r.bottom > probeY) {
+        activeTheme = sec.dataset.headerTheme || 'light';
+        break;
+      }
+    }
+    header.classList.toggle('theme-dark', activeTheme === 'dark');
+    header.classList.toggle('theme-light', activeTheme !== 'dark');
+  }
   window.addEventListener('scroll', () => {
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     beam.style.width = `${Math.min(100, (window.scrollY / max) * 100)}%`;
+    syncHeaderTheme();
   }, { passive: true });
+  syncHeaderTheme();
 
   if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
   gsap.registerPlugin(ScrollTrigger);
@@ -910,7 +930,7 @@ function initMotionEngine() {
   // Smooth Lenis wheel scrolling on desktop & tablet
   if (!prefersReduced && typeof Lenis !== 'undefined' && window.innerWidth >= 768) {
     lenis = new Lenis({ duration: 1.1, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
+    lenis.on('scroll', () => { ScrollTrigger.update(); syncHeaderTheme(); });
     gsap.ticker.add(time => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
 
@@ -919,27 +939,10 @@ function initMotionEngine() {
         const target = document.querySelector(a.getAttribute('href'));
         if (target) {
           e.preventDefault();
-          lenis.scrollTo(target, { offset: -64 });
+          lenis.scrollTo(target, { offset: -54 });
         }
       });
     });
-  }
-
-  // Adaptive dark / light header theme when entering Ivory Flame section
-  const header = document.getElementById('siteHeader');
-  document.querySelectorAll('[data-header-theme]').forEach(sec => {
-    const theme = sec.dataset.headerTheme;
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top 64px',
-      end: 'bottom 64px',
-      onEnter: () => setHeaderTheme(theme),
-      onEnterBack: () => setHeaderTheme(theme),
-    });
-  });
-  function setHeaderTheme(t) {
-    header.classList.toggle('theme-dark', t === 'dark');
-    header.classList.toggle('theme-light', t !== 'dark');
   }
 
   if (prefersReduced) return;
