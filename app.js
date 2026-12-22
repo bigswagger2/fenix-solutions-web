@@ -5,7 +5,7 @@
 const CONTACT = {
   brand: 'Fenix Solutions',
   phoneRaw: '18624405126',
-  email: 'burdieralina@gmail.com',
+  email: 'hello@fenixsolutions.app',
 };
 
 // 4 Live Retina Product Worlds inside the 3D MacBook Pro + iPhone 16 Pro (Top High-Ticket US & Latam Verticals)
@@ -1139,7 +1139,7 @@ function downloadVCard() {
   const vcf = [
     'BEGIN:VCARD', 'VERSION:3.0', 'N:Solutions;Fenix;;;', 'FN:Fenix Solutions',
     'ORG:Fenix Solutions', 'TITLE:Custom Apps, Websites & Software Studio', 'TEL;TYPE=CELL,VOICE:+18624405126',
-    'EMAIL;TYPE=WORK,INTERNET:burdieralina@gmail.com', 'NOTE:Client Partnerships — Alina Burdier | Custom Apps, Websites, Tools & SaaS', 'END:VCARD',
+    'EMAIL;TYPE=WORK,INTERNET:hello@fenixsolutions.app', 'NOTE:Client Partnerships — Alina Burdier | Custom Apps, Websites, Tools & SaaS', 'END:VCARD',
   ].join('\r\n');
   const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
   const url = URL.createObjectURL(blob);
