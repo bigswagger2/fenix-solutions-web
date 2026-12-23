@@ -57,7 +57,7 @@ const steps = [
   [t('Today', 'Hoy'), t('You tell us what you need', 'Nos cuentas qué necesitas'), t('A WhatsApp message or a 10-minute call. No technical talk required.', 'Un mensaje de WhatsApp o una llamada de 10 minutos. Sin tecnicismos.')],
   [t('24 hours', '24 horas'), t('You get a fixed quote', 'Recibes un precio fijo'), t('Scope, timeline and price in writing. Nothing starts until you approve it.', 'Alcance, tiempos y precio por escrito. Nada empieza hasta que lo apruebes.')],
   [t('7 to 14 days', '7 a 14 días'), t('You try the first version', 'Pruebas la primera versión'), t('You open it on your own phone, use it, and tell us what to change.', 'La abres en tu propio teléfono, la usas y nos dices qué cambiar.')],
-  [t('Launch', 'Lanzamiento'), t('It goes live, and it is yours', 'Sale en vivo, y es tuya'), t('On your domain, with your brand. You own the code.', 'En tu dominio, con tu marca. El código es tuyo.')],
+  [t('Launch', 'Lanzamiento'), t('It goes live, and it is yours', 'Queda publicada, y es tuya'), t('On your domain, with your brand. You own the code.', 'En tu dominio, con tu marca. El código es tuyo.')],
 ];
 
 const faq = [
@@ -65,15 +65,15 @@ const faq = [
   [t('How long does it take?', '¿Cuánto tarda?'), t('You try a first version in 7 to 14 days. The launch date depends on size: a website is quicker than an app with payments, users and an admin panel. Your quote includes the timeline for your project.', 'Pruebas una primera versión en 7 a 14 días. La fecha de lanzamiento depende del tamaño: un sitio web es más rápido que una app con pagos, usuarios y panel de control. Tu cotización incluye los tiempos de tu proyecto.')],
   [t('Who owns the app and the code?', '¿De quién son la app y el código?'), t('You do. The code, the design and the domain are yours, and we do not charge monthly fees per employee. You only pay outside services you use, such as hosting or card processing.', 'Tuyos. El código, el diseño y el dominio son tuyos, y no cobramos mensualidades por empleado. Solo pagas los servicios externos que uses, como el hosting o el cobro con tarjeta.')],
   [t('What happens after launch?', '¿Qué pasa después del lanzamiento?'), t('If you want us to maintain it or keep adding to it, we include that in your quote. If you prefer to continue with someone else, you can, because the code is yours.', 'Si quieres que la mantengamos o le sigamos agregando cosas, lo incluimos en tu cotización. Si prefieres seguir con otra persona, puedes hacerlo, porque el código es tuyo.')],
-  [t('Does this page create my app?', '¿Esta página me crea la app?'), t('No. What you see here is an example with your name. Our team designs and builds your app from scratch, after you tell us what you need and approve the quote.', 'No. Lo que ves aquí es un ejemplo con tu nombre. Tu app la diseña y la construye nuestro equipo desde cero, después de que nos cuentes qué necesitas y apruebes la cotización.')],
+  [t('Does this page create my app?', '¿Esta página me crea la app?'), t('No. What you see here is an example with the name of your business. Our team designs and builds your app from scratch, after you tell us what you need and approve the quote.', 'No. Lo que ves aquí es un ejemplo con el nombre de tu negocio. Tu app la diseña y la construye nuestro equipo desde cero, después de que nos cuentes qué necesitas y apruebes la cotización.')],
   [t('My business is not on the list. Can you help?', 'Mi negocio no está en la lista. ¿Pueden ayudarme?'), t('Yes. The examples are only there to give you an idea. Tell us what you do and we design around how your business works.', 'Sí. Los ejemplos son solo para darte una idea. Cuéntanos a qué te dedicas y diseñamos según cómo funciona tu negocio.')],
 ];
 
 const needs = [['App', 'App'], ['Website', 'Sitio web'], ['Internal tool or CRM', 'Herramienta interna o CRM'], ['SaaS platform', 'Plataforma SaaS'], ['AI and automation', 'IA y automatización']];
 
 export const META = {
-  en: { title: 'Fenix Solutions | Custom apps, websites and business software', desc: 'Fenix Solutions designs and builds custom apps, websites, internal tools and SaaS platforms for businesses. See an example with your name and get a fixed quote in 24 hours.', og: 'og-en.jpg', url: 'https://fenixsolutions.app/' },
-  es: { title: 'Fenix Solutions | Apps, sitios web y software a la medida', desc: 'Fenix Solutions diseña y construye apps, sitios web, herramientas internas y plataformas SaaS para negocios. Mira un ejemplo con tu nombre y recibe tu precio fijo en 24 horas.', og: 'og-es.jpg', url: 'https://fenixsolutions.app/es/' },
+  en: { title: 'Fenix Solutions | Custom apps, websites and business software', desc: 'Fenix Solutions designs and builds custom apps, websites, internal tools and SaaS platforms for businesses. See an example for yours and get a fixed quote in 24 hours.', og: 'og-en.jpg', url: 'https://fenixsolutions.app/' },
+  es: { title: 'Fenix Solutions | Apps, sitios web y software a la medida', desc: 'Fenix Solutions diseña y construye apps, sitios web, herramientas internas y plataformas SaaS para negocios. Mira un ejemplo para el tuyo y recibe tu precio fijo en 24 horas.', og: 'og-es.jpg', url: 'https://fenixsolutions.app/es/' },
 };
 
 export function page({ lang, css, fit, jsHash, film, root }) {
@@ -125,8 +125,8 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 <section class="hero day" id="top">
   <div class="hero-copy">
     <h1>${t('Your business deserves its own app.', 'Tu negocio merece su propia app.')}</h1>
-    <p class="lead">${t('We build custom apps, websites and business software. Type your name to see an example.', 'Hacemos apps, sitios web y software a la medida. Escribe tu nombre y mira un ejemplo.')}</p>
-    <div class="field"><label for="biz">${t('Your business name', 'El nombre de tu negocio')}</label><div class="ask"><input id="biz" type="text" maxlength="28" placeholder="${first.sample[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="see" id="see">${t('See example', 'Ver ejemplo')}</button></div></div>
+    <p class="lead">${t('We build custom apps, websites and business software. See what yours could look like.', 'Hacemos apps, sitios web y software a la medida. Mira cómo se vería tu app.')}</p>
+    <div class="field"><label for="biz">${t('Type your business name', 'Escribe el nombre de tu negocio')}</label><div class="ask"><input id="biz" type="text" maxlength="28" placeholder="${first.sample[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="see" id="see">${t('See example', 'Ver ejemplo')}</button></div></div>
     <div class="chips" role="group" aria-label="${lang === 'es' ? 'Tipo de negocio' : 'Type of business'}" id="types">${chips}</div>
     <div class="hero-cta">
       <a class="btn" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span>${t('Get a quote for', 'Cotizar para')} <b data-target>${t('my business', 'mi negocio')}</b></span></a>

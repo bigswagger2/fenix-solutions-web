@@ -102,7 +102,7 @@ export const INDUSTRIES = [
     }),
     site: {
       h: { en: 'Find it tonight. Drive it tomorrow.', es: 'Encuéntralo hoy. Manéjalo mañana.' },
-      p: { en: 'Live inventory, real payments and test drives in one tap.', es: 'Inventario en vivo, pagos claros y prueba de manejo en un toque.' },
+      p: { en: 'Live inventory, real payments and test drives in one tap.', es: 'Inventario al día, pagos claros y prueba de manejo en un toque.' },
       cta: { en: 'See inventory', es: 'Ver inventario' },
       done: { en: '62 in stock', es: '62 disponibles' },
       nav: { en: ['Inventory', 'Financing', 'Trade-in'], es: ['Inventario', 'Financiamiento', 'Tu usado'] },
@@ -148,7 +148,7 @@ export const INDUSTRIES = [
       kpi: { en: [['Signed this week', '$41,300'], ['Crews out today', '4'], ['To collect', '$18,600']], es: [['Firmado esta semana', '$41,300'], ['Cuadrillas hoy', '4'], ['Por cobrar', '$18,600']] },
       bars: [38, 52, 44, 70, 88, 61, 30], all: 41300, unit: 50, say: money,
       rows: [
-        [{ en: 'Full roof, 3,200\u00a0sq\u00a0ft', es: 'Techo completo, 3,200\u00a0sq\u00a0ft' }, 'Karen T., $20,800', { en: 'Deposit paid', es: 'Inicial pagado' }, 'ok'],
+        [{ en: 'Full roof, 3,200\u00a0sq\u00a0ft', es: 'Techo completo, 3,200\u00a0sq\u00a0ft' }, 'Karen T., $20,800', { en: 'Deposit paid', es: 'Depósito pagado' }, 'ok'],
         [{ en: 'Kitchen remodel', es: 'Remodelación de cocina' }, 'Luis M., $18,900', { en: 'Signed', es: 'Firmado' }, 'ok'],
         [{ en: 'Gutter repair', es: 'Reparación de canales' }, 'Dana W., $950', { en: 'Quote sent', es: 'Cotización enviada' }, 'new'],
         [{ en: 'Two windows', es: 'Dos ventanas' }, 'Ana G., $1,600', { en: 'Signed', es: 'Firmado' }, 'ok'],

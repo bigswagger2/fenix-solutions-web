@@ -50,7 +50,9 @@ Para publicar:
 1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.3.0`). Una etiqueta ya usada no se mueve nunca.
 2. Sube los cambios y la etiqueta.
 3. Pon esa etiqueta en `VERSION` y despliega `worker.js` en Cloudflare.
-4. Espera un minuto antes de abrir la web. Mientras Cloudflare pasa de una versión a otra puede entregar alguna imagen anterior, y el navegador la guardaría un año. Si pasa, sube `ISSUE` en `build.mjs` y publica otra vez.
+4. Espera un minuto antes de abrir la web.
+
+Si cambian las imágenes, publica dos veces: primero una versión que solo lleve las imágenes y, pasados un par de minutos, la que trae la página. Mientras Cloudflare pasa de una versión a otra puede entregar alguna imagen anterior, y el navegador la guardaría un año con su dirección nueva. Si ya pasó, sube `ISSUE` en `build.mjs` y publica otra vez.
 
 Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
 
@@ -63,6 +65,7 @@ Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
 | `v3.1.0` | La portada sobre el crema de la tarjeta |
 | `v3.1.1` | El teléfono sale de llamas vivas: la última con el ave negra |
 | `v3.2.1` | El ave blanca del logo, con el ala negra que se enciende al volar |
+| `v3.2.3` | La misma, con la cola completa y los textos corregidos |
 
 Si añades un tipo de archivo o una página nueva, añádelos también en `worker.js`: lo que no está en su lista responde 404.
 
