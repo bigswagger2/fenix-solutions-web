@@ -10,6 +10,8 @@ Sitio estático, sin frameworks ni dependencias. Se publica tal cual: `index.htm
 | Los 7 negocios de la demo | `src/demo.js` |
 | Colores, tamaños, animaciones | `src/styles.css` |
 | Comportamiento | `src/main.js` |
+| Apertura: el fénix que se vuelve teléfono | `src/film.js`, y `src/fit.js` para su tamaño y lugar |
+| Imágenes de la apertura | `assets/fenix/`: `f00` a `f71` son el cambio, `i00` a `i23` el fénix en reposo |
 
 Después de editar:
 
@@ -18,6 +20,9 @@ node build.mjs
 ```
 
 Eso regenera `index.html`, `es/index.html` y `app.js`. No los edites a mano: se sobrescriben.
+
+La última imagen (`f71`) y el teléfono real encajan al milímetro: si cambias la película, el marco debe quedar en el mismo sitio.
+Con movimiento reducido, ahorro de datos o sin JavaScript se ve el fénix quieto y el teléfono debajo.
 
 ## Ver localmente
 

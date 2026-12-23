@@ -1,5 +1,5 @@
 // node build.mjs  ->  writes index.html, es/index.html and app.js from src/
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { page } from './src/page.mjs';
 import { INDUSTRIES } from './src/demo.js';
@@ -17,12 +17,18 @@ const css = read('src/styles.css')
   .trim();
 
 const strip = s => s.replace(/^import .*$/gm, '').replace(/^export /gm, '');
-const js = `(()=>{'use strict';\n${strip(read('src/demo.js'))}\n${strip(read('src/main.js'))}\n})();\n`
+const js = `(()=>{'use strict';\n${strip(read('src/demo.js'))}\n${strip(read('src/film.js'))}\n${strip(read('src/main.js'))}\n})();\n`
   .replace(/^\s*\/\/.*$/gm, '')
-  .replace(/^\/\*.*\*\/$/gm, '')
+  .replace(/^\s*\/\*.*\*\/$/gm, '')
   .replace(/^[ \t]+/gm, '')
   .replace(/\n{2,}/g, '\n');
-const jsHash = createHash('sha256').update(js).digest('hex').slice(0, 8);
+const short = h => h.digest('hex').slice(0, 8);
+const jsHash = short(createHash('sha256').update(js));
+
+// The film's pictures are cached for a year, so their address changes when any of them does.
+const dir = new URL('assets/fenix/', import.meta.url);
+const film = short(readdirSync(dir).filter(f => f.endsWith('.webp')).sort().reduce((h, f) => h.update(f).update(readFileSync(new URL(f, dir))), createHash('sha256')));
+const fit = read('src/fit.js').replace(/^\s*\/\/.*$/gm, '').replace(/^\s+/gm, '').replace(/\n+/g, '\n').trim();
 
 // First paint already shows the sample business, before any script runs.
 const paint = html => {
@@ -33,5 +39,5 @@ const paint = html => {
 
 mkdirSync(new URL('es', import.meta.url), { recursive: true });
 write('app.js', js);
-write('index.html', paint(page({ lang: 'en', css, jsHash, root: '' })));
-write('es/index.html', paint(page({ lang: 'es', css, jsHash, root: '../' })));
+write('index.html', paint(page({ lang: 'en', css, fit, jsHash, film, root: '' })));
+write('es/index.html', paint(page({ lang: 'es', css, fit, jsHash, film, root: '../' })));

@@ -1,4 +1,5 @@
 import { INDUSTRIES, appScreen, siteScreen, deskScreen, platformScreen, updateApp } from './demo.js';
+import { openFilm } from './film.js';
 
 const WA = '18624405126';
 const TITLES = {
@@ -10,13 +11,14 @@ const NEEDS = { en: ['App', 'Website', 'Internal tool or CRM', 'SaaS platform', 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
 const query = new URLSearchParams(location.search);
 
 const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', touched: false };
 const app = $('#app');
 const biz = $('#biz');
 const stage = $('#stage');
+let opening = null; // the film; it stays null with reduced motion or when saving data
 
 /* ---------- Business name: always written as text, never as markup ---------- */
 
@@ -87,7 +89,6 @@ function chooseType(i) {
   clearTimeout(swap);
   if (calm) return paintDemo();
   replay(app, 'wipe');
-  replay(stage, 'flap');
   swap = setTimeout(() => { paintDemo(); app.classList.add('fresh'); }, 270);
 }
 
@@ -108,7 +109,9 @@ biz.addEventListener('input', () => {
   setName(biz.value);
   if (!calm) replay($('.a-id b', app), 'hot');
 });
-biz.addEventListener('keydown', e => { if (e.key === 'Enter') { biz.blur(); if (!calm) replay(stage, 'flap'); } });
+const seeApp = () => { biz.blur(); if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
+biz.addEventListener('keydown', e => { if (e.key === 'Enter') seeApp(); });
+$('#see').addEventListener('click', seeApp);
 
 app.addEventListener('input', () => updateApp(app.firstElementChild, state.lang));
 app.addEventListener('click', e => {
@@ -166,18 +169,18 @@ const dock = $('#dock');
 let typing = false;
 let closing = false;
 const syncDock = () => dock.classList.toggle('off', typing || closing);
-biz.addEventListener('focus', () => { typing = true; syncDock(); });
-biz.addEventListener('blur', () => { typing = false; syncDock(); });
+const touch = matchMedia('(pointer: coarse)').matches;
+biz.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
+biz.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
 new IntersectionObserver(([e]) => { closing = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -45% 0px' }).observe($('#contact'));
 
-/* ---------- Scroll: wings breathe in the hero, products change hands in the scene ---------- */
+/* ---------- Scroll: three products change hands in the scene ---------- */
 
 const scene = $('#scene');
 const shots = $$('.shot');
 const caps = $$('.cap');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = x => 1 - (1 - x) ** 3;
-const wing = $('.scene-wing');
 const line = $('#line');
 const steps = [...line.children];
 
@@ -192,22 +195,41 @@ function drawLine(vh) {
   });
 }
 
+// The business types sit above the phone, beside the name or below the phone, wherever they fit.
+const types = $('#types');
+function homeChips(geo) {
+  const wide = innerWidth >= 1000;
+  const above = !wide && geo?.on && geo.roomy;
+  const home = wide ? $('.hero-copy') : above ? stage : $('#after');
+  if (types.parentNode !== home) home.insertBefore(types, wide ? $('.hero-cta') : above ? null : home.firstChild);
+}
+
+// The phoenix is alive again next to the last button.
+function wakeMark(paintLoop) {
+  const mark = $('#mark');
+  const cv = document.createElement('canvas');
+  const cx = cv.getContext('2d', { alpha: false });
+  let on = false;
+  const beat = t => { if (on) { paintLoop(cx, t, 1, 0, 0, cv.width, cv.height); requestAnimationFrame(beat); } };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !on) { on = true; if (!cv.parentNode) { cv.width = 720; cv.height = 818; paintLoop(cx, 0, 1, 0, 0, 720, 818); mark.append(cv); } requestAnimationFrame(beat); }
+    on = e.isIntersecting;
+  }).observe(mark);
+}
+
 let ticking = false;
-let pointerTilt = 0;
 let look = [0, 0];
 
 function frame() {
   ticking = false;
   const vh = innerHeight;
-  if (scrollY < vh * 1.4) {
-    stage.style.setProperty('--tilt', `${(-clamp(scrollY / vh, 0, 1.2) * 9 + pointerTilt).toFixed(2)}deg`);
+  if (scrollY < vh * 3) {
     stage.style.setProperty('--ry', `${look[0].toFixed(2)}deg`);
     stage.style.setProperty('--rx', `${look[1].toFixed(2)}deg`);
   }
   drawLine(vh);
   const r = scene.getBoundingClientRect();
   if (r.top > vh || r.bottom < 0) return;
-  wing.style.setProperty('--wy', `${(r.top * -0.05).toFixed(1)}px`);
   const p = clamp(-r.top / (r.height - vh)) * 3;
   const active = Math.min(2, Math.floor(p + 0.28));
   const wide = innerWidth >= 1000;
@@ -228,13 +250,11 @@ const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(fram
 
 if (!calm) {
   root.classList.add('live');
-  const mark = $('#mark');
-  mark.classList.add('shut');
-  new IntersectionObserver(([e]) => mark.classList.toggle('shut', !e.isIntersecting), { threshold: 0.35 }).observe(mark);
+  opening = openFilm({ onLayout: homeChips, onAlive: wakeMark });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue, { passive: true });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    $('#top').addEventListener('pointermove', e => { pointerTilt = (e.clientX / innerWidth - 0.6) * 8; look = [(e.clientX / innerWidth - 0.72) * 13, (0.5 - e.clientY / innerHeight) * 7]; queue(); }, { passive: true });
+    $('#top').addEventListener('pointermove', e => { look = [(e.clientX / innerWidth - 0.72) * 13, (0.5 - e.clientY / innerHeight) * 7]; queue(); }, { passive: true });
   }
 }
 
@@ -245,6 +265,7 @@ if (type > 0) { state.ind = type; state.touched = true; }
 const preset = query.get('for');
 if (preset) { biz.value = preset.slice(0, 28); state.name = biz.value.trim(); }
 if (state.lang === 'es') document.title = TITLES.es;
+if (!opening) { homeChips(); addEventListener('resize', () => homeChips(), { passive: true }); }
 paintDemo();
 if (type > 0) centerChip($$('#types .chip')[type], 'auto');
 queue();

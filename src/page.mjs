@@ -71,8 +71,9 @@ export const META = {
   es: { title: 'Fenix Solutions | Apps, sitios web y software a la medida', desc: 'Escribe el nombre de tu negocio y míralo hecho app. Fenix Solutions diseña y construye apps, sitios web, herramientas internas y plataformas SaaS, con precio fijo en 24 horas.', og: 'og-es.png', url: 'https://fenixsolutions.app/es/' },
 };
 
-export function page({ lang, css, jsHash, root }) {
+export function page({ lang, css, fit, jsHash, film, root }) {
   const m = META[lang];
+  const pic = f => `${root}assets/fenix/${f}.webp?v=${film}`;
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -81,7 +82,7 @@ export function page({ lang, css, jsHash, root }) {
 ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.documentElement.lang='es'</script>\n` : ''}<title>${m.title}</title>
 <meta name="description" content="${m.desc}">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<meta name="theme-color" content="#F4F1EA">
+<meta name="theme-color" content="#050507">
 <link rel="canonical" href="${m.url}">
 <link rel="alternate" hreflang="en" href="${META.en.url}">
 <link rel="alternate" hreflang="es" href="${META.es.url}">
@@ -96,6 +97,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="${root}assets/favicon.png">
 <link rel="apple-touch-icon" href="${root}assets/apple-touch-icon.png">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${pic('f00')}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yygg_vb.woff2">
 <style>${css}</style>
 <script defer src="${root}app.js?v=${jsHash}"></script>
@@ -112,33 +114,34 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 </header>
 
 <main>
-<section class="hero wrap" id="top">
+<section class="hero" id="top">
   <div class="hero-copy">
     <h1>${t('Your business deserves its own app.', 'Tu negocio merece su propia app.')}</h1>
     <p class="lead">${t('Custom apps, websites and business software. Type your name and try yours.', 'Apps, sitios web y software a la medida. Escribe tu nombre y prueba la tuya.')}</p>
-    <div class="field"><label for="biz">${t('Your business name', 'El nombre de tu negocio')}</label><input id="biz" type="text" maxlength="28" placeholder="${first.sample[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>
+    <div class="field"><label for="biz">${t('Your business name', 'El nombre de tu negocio')}</label><div class="ask"><input id="biz" type="text" maxlength="28" placeholder="${first.sample[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="see" id="see">${t('See my app', 'Ver mi app')}</button></div></div>
     <div class="chips" role="group" aria-label="${lang === 'es' ? 'Tipo de negocio' : 'Type of business'}" id="types">${chips}</div>
     <div class="hero-cta">
       <a class="btn" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span>${t('I want this for', 'Quiero esto para')} <b data-target>${t('my business', 'mi negocio')}</b></span></a>
       <a class="link" href="tel:+18624405126">${t('or call us', 'o llámanos')}</a>
     </div>
   </div>
-  <div class="stage" id="stage">
-    <svg class="wing wing-l" viewBox="0 0 330 615" aria-hidden="true"><path fill="#E8451E" d="${FLAME}"/></svg>
-    <svg class="wing wing-r" viewBox="228 78 287 368" aria-hidden="true"><path fill="#0B0B0E" d="${WING}"/></svg>
-    <div class="phone"><div class="island" aria-hidden="true"></div><div class="screen" id="app">${both(l => appScreen(first, l))}</div></div>
-    <p class="note">${t('Concept demo with sample data. Tap it.', 'Demo conceptual, datos de ejemplo. Tócala.')}</p>
-  </div>
+  <div class="track" id="track"><div class="stage" id="stage">
+    <div class="film" id="film" data-dir="${root}assets/fenix/" data-v="${film}" aria-hidden="true"><img src="${pic('f00')}" width="1080" height="1920" fetchpriority="high" alt=""></div>
+    <div class="phone"><img class="rim" src="${pic('f71')}" width="1080" height="1920" loading="lazy" alt=""><div class="island" aria-hidden="true"></div><div class="screen" id="app">${both(l => appScreen(first, l))}</div></div>
+  </div></div>
+  <div class="after" id="after"><p class="note">${t('Concept demo with sample data. Tap it.', 'Demo conceptual, datos de ejemplo. Tócala.')}</p></div>
 </section>
+<script>${fit}</script>
 
 <section class="scene" id="scene">
-  <div class="pin"><svg class="scene-wing" viewBox="0 0 330 615" aria-hidden="true"><path fill="#131318" d="${FLAME}"/></svg><div class="wrap scene-in">
+  <div class="pin"><div class="wrap scene-in">
     <h2>${t('And everything behind it.', 'Y todo lo que hay detrás.')}</h2>
     <div class="caps">${shots.map((s, i) => `<div class="cap${i ? '' : ' on'}" data-cap="${i}"><h3>${s.h}</h3><p>${s.p}</p></div>`).join('')}</div>
     <div class="deck">${shots.map((s, i) => `<div class="shot" data-shot="${i}">${s.v}</div>`).join('')}</div>
   </div></div>
 </section>
 
+<div class="day">
 <section class="steps wrap" id="process">
   <h2>${t('From first message to launch', 'Del primer mensaje al lanzamiento')}</h2>
   <ol id="line">${steps.map(([w, h, p]) => `<li><span class="when">${w}</span><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>
@@ -148,6 +151,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
   <h2>${t('Before you write to us', 'Antes de escribirnos')}</h2>
   <div>${faq.map(([q, a]) => `<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}</div>
 </section>
+</div>
 
 <section class="close" id="contact">
   <div class="wrap close-in">
@@ -162,7 +166,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
       <li><a data-vcf href="${root}fenix-solutions.vcf"><span>${t('Keep our card', 'Guarda la tarjeta')}</span><b>${t('Save contact', 'Guardar contacto')}</b></a></li>
     </ul>
   </div>
-  <svg class="close-mark" id="mark" viewBox="0 0 513 615" aria-hidden="true"><path class="cm-l" fill="#E8451E" d="${FLAME}"/><path class="cm-r" fill="#F4F1EA" d="${WING}"/></svg>
+  <div class="close-mark" id="mark" aria-hidden="true"><img src="${pic('f00')}" width="1080" height="1920" loading="lazy" alt=""></div>
 </section>
 </main>
 
