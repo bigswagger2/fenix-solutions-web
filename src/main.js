@@ -442,7 +442,7 @@ function homeChips(geo) {
   if (types.parentNode !== home) home.insertBefore(types, wide ? $('.hero-cta') : above ? null : home.firstChild);
 }
 
-// The phoenix is alive again next to the last button. It is the one of the night, born on black, and its pictures are asked for when the visitor gets near.
+// The phoenix is alive again next to the last button. Both wings burn by now: it is the one of the night, born on black, and its pictures are asked for when the visitor gets near.
 function wakeMark() {
   const mark = $('#mark'), { dir, v } = $('#film').dataset, N = 24;
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { alpha: false });

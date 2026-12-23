@@ -18,8 +18,8 @@ Imágenes, en `assets/fenix/`:
 | --- | --- |
 | `f00` | La primera imagen del fénix, la que se ve al abrir |
 | `i00` a `i23` | El fénix en reposo |
-| `b/` y `s/` | El vuelo, 41 imágenes con el fondo transparente, donde se enciende el ala blanca: `b` para pantallas nítidas y computadoras, `s` para las demás |
-| `c/` | El fénix del cierre, nacido sobre negro |
+| `b/` y `s/` | El vuelo, 50 imágenes con el fondo transparente, donde se enciende el ala negra: `b` para pantallas nítidas y computadoras, `s` para las demás |
+| `c/` | El fénix del cierre, nacido sobre negro y con las dos alas encendidas |
 | `m/` y `n/` | Las fotos de los negocios, en dos tamaños |
 
 Después de editar:
@@ -47,7 +47,7 @@ fenixsolutions.app lo responde un Worker de Cloudflare llamado `fenix-solutions`
 
 Para publicar:
 
-1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.1.1`). Una etiqueta ya usada no se mueve nunca.
+1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.2.1`). Una etiqueta ya usada no se mueve nunca.
 2. Sube los cambios y la etiqueta.
 3. Pon esa etiqueta en `VERSION` y despliega `worker.js` en Cloudflare.
 
@@ -60,6 +60,8 @@ Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
 | `v3.0.1` | El fénix que se vuelve teléfono |
 | `v3.0.2` | La misma, corregida pantalla por pantalla: la última con la portada negra |
 | `v3.1.0` | La portada sobre el crema de la tarjeta |
+| `v3.1.1` | El teléfono sale de llamas vivas: la última con el ave negra |
+| `v3.2.0` | El ave blanca del logo, con el ala negra que se enciende al volar |
 
 Si añades un tipo de archivo o una página nueva, añádelos también en `worker.js`: lo que no está en su lista responde 404.
 

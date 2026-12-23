@@ -1,16 +1,19 @@
-// The opening, moved by the scroll. The phoenix opens its wings, the ivory one catches fire too, and it leaves through the top while a line of fire climbs behind it and draws the phone.
+// The opening, moved by the scroll. The white phoenix opens its wings, the black one catches fire too, and it leaves through the top while a line of fire climbs behind it and draws the phone.
 import { openLine, point, BOX, HALF } from './line.js';
-// Everything goes up, like the page under the finger. Three pieces: the bird (41 pictures of a film), the 24-frame loop that keeps it alive while it rests (i00 to i23)
+// Everything goes up, like the page under the finger. Three pieces: the bird (50 pictures of a film), the 24-frame loop that keeps it alive while it rests (i00 to i23)
 // and the line of fire, which is drawn in line.js, so it moves without steps however slow the thumb goes.
 const LOOP = 24;
 const BREATH = 4600;
-// The film is a square, 1600 px of the still wide. Each picture is cut to the bird, in squares of a 120 x 120 grid:
-// [frame of the film, x, y, width, height, how far down the wings reach, how far down the tail does].
-const FLIGHT = [[5,25,24,65,78,48,75],[8,24,22,67,82,50,79],[11,22,21,68,85,49,81],[14,20,20,68,88,51,83],[16,19,20,68,90,48,83],[18,18,18,67,93,51,88],[20,17,16,68,96,52,90],[22,17,13,69,101,54,94],[24,17,11,68,104,55,89],[26,18,9,66,109,59,87],[29,17,8,68,112,58,95],[31,17,8,71,112,58,88],[33,19,8,71,110,58,90],[35,18,10,77,110,57,89],[37,14,10,85,106,58,90],[38,12,10,89,107,58,90],[39,10,10,94,108,59,91],[40,8,10,98,109,60,91],[41,6,10,102,104,60,92],[42,4,18,106,97,53,85],[43,3,18,110,98,53,85],[44,1,18,114,99,54,86],[45,0,18,117,96,54,86],[46,0,25,119,90,48,80],[47,0,25,120,91,48,80],[48,0,29,120,79,45,77],[49,0,29,120,79,45,77],[50,0,28,120,82,47,78],[51,0,28,120,82,47,78],[52,0,27,120,83,49,81],[53,1,26,119,85,52,80],[54,2,26,118,86,54,80],[55,4,25,116,88,56,81],[56,6,25,114,88,58,80],[57,8,24,112,89,60,81],[58,9,24,110,90,61,81],[59,10,23,108,88,63,81],[60,12,23,104,89,64,81],[62,13,22,99,92,65,81],[64,14,22,95,89,64,80],[66,19,21,88,87,62,82]];
-const LAST = 66;                        // the last frame
-const SIDE_PX = 1600;
-const STILL = [244, -144, 1080, 1920];  // where the still goes in that square,
-const BAND = [244, 202, 1080, 1228];    // and where the loop goes
+// The film is a square of 1440 px. Each picture is cut to the bird, in squares of a 120 x 120 grid, 12 px each:
+// [when it is seen, x, y, width, height, how far down the wings reach, how far down the tail does].
+const FLIGHT = [[2.0,31,27,55,65,40,64],[4.0,31,26,55,66,40,66],[6.0,31,25,56,68,42,68],[8.0,30,24,57,70,43,70],[10.0,29,23,59,72,43,72],[12.0,29,22,59,74,43,74],[14.0,29,21,59,77,43,76],[15.0,28,20,61,78,44,78],[16.0,28,19,61,80,45,79],[17.0,28,19,61,81,45,80],[18.0,28,18,60,83,46,81],[19.0,28,18,60,83,46,82],[20.0,27,17,61,85,47,83],[21.0,27,16,61,87,48,84],[23.0,27,15,61,90,47,87],[25.0,26,14,62,92,50,88],[26.8,25,13,62,95,55,89],[28.4,24,12,63,96,51,91],[29.9,24,11,63,97,52,92],[32.0,25,11,57,97,52,91],[33.5,25,12,57,96,51,89],[34.2,25,13,57,90,50,88],[34.9,25,14,59,90,47,87],[35.6,23,15,65,87,47,84],[36.4,22,17,69,85,46,82],[37.1,19,19,75,83,44,79],[38.0,16,22,82,80,43,76],[38.7,14,25,87,77,40,73],[39.4,13,27,90,76,39,70],[40.3,11,30,94,71,37,67],[41.2,10,33,98,67,34,64],[42.3,9,35,100,65,33,62],[43.5,7,35,104,65,34,62],[44.8,6.95,34,106,65,35,62],[46.0,6.8,34,107,65,36,62],[47.3,6.57,33,107,66,38,64],[48.5,6.27,33,107,67,40,64],[49.8,6.93,32,106,67,42,65],[51.0,7.56,32,106,67,44,65],[52.3,8.17,31,104,68,46,66],[53.5,9.78,31,101,68,48,67],[54.8,10.4,30,100,69,51,68],[56.0,11.06,30,98,69,52,68],[57.3,12.77,29,95,70,54,69],[58.5,13.54,29,93,71,55,69],[59.8,14.39,29,91,71,56,69],[61.0,16.33,28,87,72,59,71],[62.3,17.33,28,85,72,60,71],[63.5,19.33,28,82,72,61,71],[66.0,21.33,27,77,74,63,72]];
+const LAST = 66;                        // the last moment
+const [WIDE, TALL] = [1668, 1516];       // the canvas, in px of the still: the part of the film where the bird moves
+const CELL = 15.1515, EDGE = [-78.09, -151.76]; // how large a square of the grid is there, and where the first one starts
+const STILL = [275, -220, 1080, 1920];  // where the still goes,
+const BAND = [275, 126, 1080, 1228];    // and where the loop goes
+const MID = 693.6;                      // the row of the film that the heights below speak of,
+const WINGS = 1268;                     // and how wide the open wings are in it
 const BIRD = FLIGHT.length + 1;         // picture 0 is the still
 const FLY = .64;                        // the part of the scroll that the flight takes
 
@@ -23,7 +26,7 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
   const sheet = alpha => { const c = document.createElement('canvas'); return [c, c.getContext('2d', { alpha })]; };
   const [cv, cx] = sheet(true); // the bird
   const ev = document.createElement('canvas'); // the line
-  cv.width = cv.height = SIDE_PX;
+  cv.width = WIDE; cv.height = TALL;
   ev.className = 'edge'; ev.setAttribute('aria-hidden', 'true');
   const bird = [], loop = [], waiting = new Set();
   let geo = {}, cur = 0, goal = 0, frozen = null, held = 0, ride = 0;
@@ -81,11 +84,11 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
   }
   // The pictures have real transparency: the bird has its own edges and nothing around it
   function draw(i, alpha = 1) {
-    cx.clearRect(0, 0, SIDE_PX, SIDE_PX);
+    cx.clearRect(0, 0, WIDE, TALL);
     if (alpha <= 0) return;
     cx.globalAlpha = alpha;
     if (!i) cx.drawImage(still, ...STILL);
-    else { const u = SIDE_PX / 120, [, x, y, w, h] = FLIGHT[i - 1]; cx.drawImage(bird[i], x * u, y * u, w * u, h * u); }
+    else { const [, x, y, w, h] = FLIGHT[i - 1]; cx.drawImage(bird[i], EDGE[0] + x * CELL, EDGE[1] + y * CELL, w * CELL, h * CELL); }
     cx.globalAlpha = 1;
   }
   function paintLoop(ctx, t, alpha, x, y, w, h) {
@@ -129,27 +132,27 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
     line?.seat((mid[0] - left) * dpr, (mid[1] - top) * dpr, k, parseFloat(css.width) / 2 / geo.unit, parseFloat(css.height) / 2 / geo.unit, parseFloat(getComputedStyle(rim).borderTopWidth) / geo.unit, -mid[1] / geo.unit);
   }
   // The climb. Heights are those of the centre of the film on the screen, and they only go up: the bird opens its wings, crosses the screen from side to side with both on fire, and leaves.
-  // px is the size of a pixel of the film (1440 wide) on the screen when the bird is at size 1.
+  // px is the size of a pixel of the film on the screen when the bird is at size 1.
   function climb() {
-    const px = .72325 * geo.unit, seat = stage.getBoundingClientRect(), mid = seat.left + seat.width / 2;
+    const px = .82188 * geo.unit, seat = stage.getBoundingClientRect(), mid = seat.left + seat.width / 2;
     const room = geo.wide ? Math.min(2 * (innerWidth - mid) - 16, seat.width * 1.36) : innerWidth * 1.04;
-    geo.far = Math.min(geo.s, room / (1440 * px)); geo.tuck = 1;
-    const from = geo.vh / 2 + geo.cy + geo.y - 10.4 * geo.unit * geo.s, room4 = ([f, , y]) => from - (from - (720 - 12 * y) * px * size(f / LAST) - 24) / rise(f / LAST);
+    geo.far = Math.min(geo.s, room / (WINGS * px)); geo.tuck = 1;
+    const from = geo.vh / 2 + geo.cy + geo.y - 10.4 * geo.unit * geo.s, room4 = ([f, , y]) => from - (from - (MID - 12 * y) * px * size(f / LAST) - 24) / rise(f / LAST);
     // while the wings open, as high as it can without any feather leaving the screen; then with the head near the top; and at the end away
-    const high = Math.min(from - 6, Math.max(...FLIGHT.filter(([f]) => f <= 40).map(room4))), open = Math.min(high - 6, geo.wide ? 400 * px * geo.far + 40 : HEAD * px * geo.far + 18);
-    geo.path = [from, from - high, high - open, geo.wide ? open + 580 * px * geo.far * .85 + 12 : HEAD * px * geo.far];
+    const high = Math.min(from - 6, Math.max(...FLIGHT.filter(([f]) => f <= 40).map(room4))), open = Math.min(high - 6, geo.wide ? 352 * px * geo.far + 40 : HEAD * px * geo.far + 18);
+    geo.path = [from, from - high, high - open, geo.wide ? open + 510 * px * geo.far * .85 + 12 : HEAD * px * geo.far];
     // on a short screen the raised wings would touch the edge: the bird is a little smaller while they pass
-    geo.tuck = Math.min(1, ...FLIGHT.filter(([f]) => f > 22 && f < 36).map(([f, , y]) => (height(f / LAST) - 12) / ((720 - 12 * y) * px * size(f / LAST))));
+    geo.tuck = Math.min(1, ...FLIGHT.filter(([f]) => f > 22 && f < 36).map(([f, , y]) => (height(f / LAST) - 12) / ((MID - 12 * y) * px * size(f / LAST))));
     // the fire starts as soon as it can without touching the bird: a little later where the bird is large beside the phone, as on tablets
     const down = v => geo.vh / 2 + geo.cy + v * geo.unit;
     for (LIT = .24; LIT < .4; LIT += .02) if (FLIGHT.every(([f, , y, , , t, e]) => {
-      const q = f / LAST, run = reach(q * FLY), low = rows => height(q) + (y + rows - 60) * 12 * px * size(q);
+      const q = f / LAST, run = reach(q * FLY), low = rows => height(q) + ((y + rows) * 12 - MID) * px * size(q);
       return run <= 0 || (low(t) < down(point(Math.min(run, HALF))[1] - 60) && ((!geo.wide && q > .74) || low(e) < down(706 - 1357 * glass(run))));
     })) break;
   }
   // How it leaves. On a computer, through the top of the window. On a phone the browser paints its own bar there and would cut it with a ruler:
   // it flies away from the eye instead, whole all the time, until it is lost from sight.
-  const HEAD = 456; // from the centre of the film to the top of the head, with the wings open
+  const HEAD = 395; // from the centre of the film to the top of the head, with the wings open
   // First it stays for a moment as large as the screen, with both wings on fire, while the line climbs under it.
   const near = q => 1 / (1 + 3 * clamp((q - .86) / .234) ** 1.5);
   const size = q => (geo.s + (geo.far - geo.s) * soft(q / .76)) * (geo.wide ? 1 - .15 * soft((q - .76) / .24) : near(q)) * (1 - (1 - geo.tuck) * soft(q / .34) * (1 - soft((q - .54) / .22)));
