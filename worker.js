@@ -3,7 +3,8 @@
 //   v1.0.0  the first landing
 //   v2.0.0  the redesign around a live app with the visitor's name
 //   v3.0.1  the phoenix that becomes the phone
-const VERSION = 'v3.0.1';
+//   v3.0.2  the same one, corrected screen by screen
+const VERSION = 'v3.0.2';
 
 // A version never changes once it is saved, so either source gives the same files. The second one is for when the first is busy.
 const SOURCES = [

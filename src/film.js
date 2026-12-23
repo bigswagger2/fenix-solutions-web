@@ -32,7 +32,7 @@ export function openFilm({ onLayout, onAlive, onLand, onFirst, onFull }) {
   let brush = null;
   let geo = {}, cur = 0, goal = 0, frozen = null, held = 0, ride = 0;
   let LIT = .24; // when the fire starts
-  let alive = false, raf = 0, last = 0, drew = 0, mix = 0, born = 0, shown = -1, lit = false;
+  let alive = false, raf = 0, last = 0, drew = 0, mix = 0, trace = 0, born = 0, shown = -1, lit = false;
 
   /* Pictures: the brush, a coarse flight, the photo of the example, the loop and then the rest. A visitor who is already scrolling gets the flight first.
      Sharp screens and computers take the 1080 px set; the others one that weighs a third less and looks the same on them. */
@@ -68,7 +68,8 @@ export function openFilm({ onLayout, onAlive, onLand, onFirst, onFull }) {
     const f = clamp(cur / FLY) * LAST;
     let i = 0;
     for (let n = 1; n < BIRD; n++) if (bird[n] && Math.abs(frame(n) - f) < Math.abs(frame(i) - f)) i = n;
-    if (i === shown && !mix) return;
+    if (i === shown && !mix && !trace) return;
+    trace = mix; // once the breathing has faded, one last clean picture, or a trace of it would stay
     if (mix < 1 || i !== shown) { draw(i); bird[i + 2 * Math.sign(goal - cur || 1)]?.decode?.().catch(() => {}); }
     shown = i;
     if (mix) paintLoop(cx, t - born, mix, ...BAND);
@@ -235,7 +236,7 @@ export function openFilm({ onLayout, onAlive, onLand, onFirst, onFull }) {
     if (stage.classList.contains('on') !== cur > .88) onLand(stage.classList.toggle('on'));
     // One flame button at a time: until the example has been seen it is "See example", afterwards it is the call to action.
     root.classList.toggle('rest', geo.on && cur < .85);
-    root.classList.toggle('past', scrollY > geo.at + geo.len + geo.vh * .35);
+    root.classList.toggle('past', scrollY > geo.at + geo.len + 8); // the opening starts to leave: the header goes first, so nothing passes under it
   }
 
   /* One clock for everything. It stops when nothing moves; on its own the fire goes at 30 pictures a second, which looks the same and spares the phone */
@@ -272,8 +273,16 @@ export function openFilm({ onLayout, onAlive, onLand, onFirst, onFull }) {
     requestAnimationFrame(go);
   }
 
-  let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== width || innerWidth >= 1000) { width = innerWidth; measure(); shown = -1; lit = true; } wake(); }, { passive: true });
+  // The height of the screen with the bars of the browser in place (100svh), whatever the layout
+  const screen = document.createElement('i');
+  screen.style.cssText = 'position:absolute;top:0;left:0;width:0;height:var(--vh);visibility:hidden;pointer-events:none';
+  stage.append(screen);
+  let width = innerWidth, tall = screen.offsetHeight, quiet = 0;
+  const resize = () => { width = innerWidth; tall = screen.offsetHeight; measure(); shown = -1; lit = true; wake(); };
+  addEventListener('resize', () => { if (innerWidth !== width || innerWidth >= 1000) resize(); else wake(); }, { passive: true });
+  // A phone can open the page before those bars are there: the screen gets shorter afterwards, with the same width. Not while typing: a keyboard is not a new screen
+  const settle = () => { if (performance.now() >= quiet && Math.abs(screen.offsetHeight - tall) > 2) resize(); };
+  new ResizeObserver(settle).observe(screen);
   addEventListener('scroll', wake, { passive: true });
   for (const e of ['wheel', 'touchstart']) addEventListener(e, () => ride++, { passive: true });
 
@@ -293,10 +302,11 @@ export function openFilm({ onLayout, onAlive, onLand, onFirst, onFull }) {
 
   return {
     play,
+    refit: resize,
     // The phone keyboard pushes the page. While a name is being typed the film waits, and afterwards the page goes back to its place.
     freeze(on) {
-      if (on) { held = scrollY; frozen = read(); }
-      else { frozen = null; if (Math.abs(scrollY - held) > 2) scrollTo(0, held); }
+      if (on) { held = scrollY; frozen = read(); quiet = Infinity; }
+      else { frozen = null; quiet = performance.now() + 700; setTimeout(settle, 750); if (Math.abs(scrollY - held) > 2) scrollTo(0, held); }
       wake();
     },
   };

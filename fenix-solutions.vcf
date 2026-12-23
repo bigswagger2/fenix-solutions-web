@@ -1,9 +1,8 @@
 BEGIN:VCARD
 VERSION:3.0
-N:;;;;
+N:;Fenix Solutions;;;
 FN:Fenix Solutions
-ORG:Fenix Solutions
-X-ABShowAs:COMPANY
+TITLE:Custom apps and software
 TEL;TYPE=CELL,VOICE,pref:+18624405126
 EMAIL;TYPE=WORK,INTERNET,pref:hello@fenixsolutions.app
 URL;TYPE=WORK:https://fenixsolutions.app

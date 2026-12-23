@@ -416,88 +416,88 @@ const LIFE = {
 broker: {
 cal: [['Your showings', 'Tus visitas'], [NOW, 0, '142 Maple Ave', ['4:30 PM, your agent', '4:30 PM, con agente']],
 [2, 13, '38 Oak Court', ['4:00 PM, 3 bd', '4:00 PM, 3 hab'], 1], [4, 15, '17 Mill Street', ['11:00 AM, 4 bd', '11:00 AM, 4 hab']],
-[0, 18, ['Sign the offer', 'Firmar la oferta'], ['9:30 AM, online', '9:30 AM, en línea']]],
+[0, 18, ['Sign the offer', 'Firmar la oferta'], ['9:30 AM, online', '9:30 AM, en línea']], [2, 20, ['Home inspection', 'Inspección'], '10:00 AM, 38 Oak Court']],
 chat: [['Your agent', 'Tu agente'], ['Hi. Would you like to see 142 Maple Ave this week?', 'Hola. ¿Quieres ver 142 Maple Ave esta semana?'],
 [['Is it still available?', '¿Sigue disponible?'], ['Yes. It already has two showings, so I would go this week.', 'Sí. Ya tiene dos visitas, yo iría esta semana.']],
 [['What would I pay a month?', '¿Cuánto pagaría al mes?'], ['With {cash} down, {total} a month.', 'Con {cash} de inicial, {total} al mes.']],
 [['I want to make an offer', 'Quiero hacer una oferta'], ['Great. I will prepare it and you can sign it right here.', 'Perfecto. La preparo y la firmas aquí mismo.']]],
 me: [[['Pre-approval', 'Preaprobado'], '$1.1M'], [['Saved homes', 'Guardadas'], '{saved}'],
-[['Price drops', 'Bajas de precio'], 1], [['New homes nearby', 'Casas nuevas cerca'], 1], [['Showing reminders', 'Recordar mis visitas']]],
+[['Price drops', 'Bajas de precio'], 1], [['New homes nearby', 'Casas nuevas cerca'], 1], [['Showing reminders', 'Recordar mis visitas']], [['Share with family', 'Compartir en familia']]],
 },
 dealer: {
 cal: [['Your appointments', 'Tus citas'], [NOW, 0, ['Test drive', 'Prueba de manejo'], ['5:30 PM, sport sedan', '5:30 PM, sedán Sport']],
 [2, 13, ['Trade-in value', 'Avalúo del usado'], '10:00 AM, 20 min', 1], [3, 14, ['Paperwork', 'Firma de papeles'], ['2:30 PM, online', '2:30 PM, en línea']],
-[5, 16, ['Pick up your car', 'Entrega del carro'], ['11:00 AM, all set', '11:00 AM, todo listo']]],
+[5, 16, ['Pick up your car', 'Entrega del carro'], ['11:00 AM, all set', '11:00 AM, todo listo']], [1, 19, ['First service', 'Primer servicio'], ['9:00 AM, included', '9:00 AM, incluido']]],
 chat: [['Sales', 'Ventas'], ['Hi. The sport sedan is here. What would you like to know?', 'Hola. El sedán Sport está aquí. ¿Qué quieres saber?'],
 [['Do you take my car?', '¿Reciben mi carro?'], ['Yes. Send three photos and you get a value today.', 'Sí. Mándame tres fotos y hoy te doy un valor.']],
 [['How much a month?', '¿Cuánto queda al mes?'], ['{total} a month for {term} months, with $4,000 down.', '{total} al mes a {term} meses, con $4,000 de inicial.']],
 [['Can I see its history?', '¿Puedo ver su historial?'], ['Yes. One owner, no accidents and a clean title.', 'Sí. Un solo dueño, sin accidentes y título limpio.']]],
 me: [[['Your trade-in', 'Tu usado'], '$14,200'], [['Saved cars', 'Guardados'], '{saved}'],
-[['Price drops', 'Bajas de precio'], 1], [['New arrivals', 'Recién llegados'], 1], [['Service reminders', 'Avisos de servicio']]],
+[['Price drops', 'Bajas de precio'], 1], [['New arrivals', 'Recién llegados'], 1], [['Service reminders', 'Avisos de servicio']], [['Offers by text', 'Ofertas por mensaje']]],
 },
 contractor: {
 cal: [['Your project', 'Tu obra'], [3, 14, ['Roof inspection', 'Inspección'], '{roof}, {size}'],
 [0, 18, ['Materials arrive', 'Llega el material'], ['8:00 AM, driveway', '8:00 AM, a tu casa']], [1, 19, ['Installation', 'Instalación'], ['7:30 AM, crew of 5', '7:30 AM, 5 personas']],
-[2, 20, ['Final walkthrough', 'Revisión final'], ['3:00 PM, with you', '3:00 PM, contigo']]],
+[2, 20, ['Final walkthrough', 'Revisión final'], ['3:00 PM, with you', '3:00 PM, contigo']], [4, 22, ['Your warranty', 'Tu garantía'], ['Signed, by email', 'Firmada, a tu correo']]],
 chat: [['Your crew', 'Tu equipo de obra'], ['Hi. What would you like to know about your roof?', 'Hola. ¿Qué quieres saber de tu techo?'],
 [['How long does it take?', '¿Cuánto tarda?'], ['About two days, and we clean up every evening.', 'Unos dos días, y limpiamos cada tarde.']],
 [['How much is this one?', '¿Cuánto cuesta este?'], ['{roof}, {size}: {total} with labor.', '{roof}, {size}: {total} con mano de obra.']],
 [['Is there a warranty?', '¿Tiene garantía?'], ['Yes, in writing. Ten years on labor.', 'Sí, por escrito. Diez años en mano de obra.']]],
 me: [[['Estimate', 'Tu estimado'], '{total}'], [['Job photos', 'Fotos'], '12'],
-[['Daily photos', 'Fotos cada día'], 1], [['Arrival alerts', 'Avisar al llegar'], 1], [['Pay in stages', 'Pagar por etapas']]],
+[['Daily photos', 'Fotos cada día'], 1], [['Arrival alerts', 'Avisar al llegar'], 1], [['Pay in stages', 'Pagar por etapas']], [['Weather delays', 'Retrasos por clima'], 1]],
 },
 clinic: {
 cal: [['Your appointments', 'Tus citas'], [PICKED, 0, ['Facial consult', 'Consulta facial'], '{time}, 45 min'],
-[2, 20, ['Laser session', 'Sesión láser'], '10:00 AM, 30 min', 1], [2, 27, ['Follow-up', 'Seguimiento'], '4:00 PM, 15 min'], [4, 29, ['Skin peel', 'Peeling'], '1:30 PM, 45 min']],
+[2, 20, ['Laser session', 'Sesión láser'], '10:00 AM, 30 min', 1], [2, 27, ['Follow-up', 'Seguimiento'], '4:00 PM, 15 min'], [4, 29, ['Skin peel', 'Peeling'], '1:30 PM, 45 min'], [2, 3, ['Skin check', 'Revisión de piel'], '11:00 AM, 20 min']],
 chat: [['Front desk', 'Recepción'], ['Hi. Any questions before your visit?', 'Hola. ¿Alguna duda antes de tu cita?'],
 [['How do I prepare?', '¿Cómo me preparo?'], ['Come without makeup and arrive ten minutes early.', 'Ven sin maquillaje y llega diez minutos antes.']],
 [['Can I change the time?', '¿Puedo cambiar la hora?'], ['Of course. It is set for {slot}, and you can change it in Home.', 'Claro. Está para {slot} y la cambias en Inicio.']],
 [['Where do I park?', '¿Dónde me estaciono?'], ['Behind the building, free for patients.', 'Detrás del edificio, gratis para pacientes.']]],
 me: [[['Health form', 'Ficha médica'], ['Done', 'Lista']], [['Visits', 'Visitas'], '6'],
-[['Day-before reminder', 'Avisar un día antes'], 1], [['Care tips', 'Consejos de cuidado'], 1], [['Special offers', 'Promociones']]],
+[['Day-before reminder', 'Avisar un día antes'], 1], [['Care tips', 'Consejos de cuidado'], 1], [['Special offers', 'Promociones']], [['Save my card', 'Guardar mi tarjeta'], 1]],
 },
 legal: {
 cal: [['Key dates', 'Fechas clave'], [NOW, 0, ['Engagement letter', 'Carta de servicios'], ['Signed by you', 'Firmada por ti']],
 [3, 14, ['Video call', 'Videollamada'], '11:00 AM, 30 min', 1], [0, 18, ['Your documents', 'Tus documentos'], ['{papers} received', '{papers} recibidos']],
-[4, 29, ['Final review', 'Revisión final'], ['Before 5:00 PM', 'Antes de las 5 PM']]],
+[4, 29, ['Final review', 'Revisión final'], ['Before 5:00 PM', 'Antes de las 5 PM']], [0, 1, ['Case filed', 'Caso presentado'], ['Proof in your portal', 'Comprobante aquí']]],
 chat: [['Your legal team', 'Tu equipo legal'], ['Hi. Your case is open. How can we help?', 'Hola. Tu caso está abierto. ¿En qué te ayudo?'],
 [['What am I missing?', '¿Qué me falta?'], ['I checked your case: {left}.', 'Revisé tu caso: {left}.']],
 [['When will it be ready?', '¿Cuándo estará listo?'], ['Five business days after you sign.', 'Cinco días hábiles después de tu firma.']],
 [['Can I pay in two parts?', '¿Puedo pagar en dos partes?'], ['Yes. Half today and half when it is filed.', 'Sí. La mitad hoy y la mitad al presentarla.']]],
 me: [[['Documents', 'Documentos'], '{papers}'], [['Balance', 'Saldo'], '$600'],
-[['Case updates', 'Avances del caso'], 1], [['Deadline reminders', 'Fechas límite'], 1], [['Copy my accountant', 'Copia a mi contador']]],
+[['Case updates', 'Avances del caso'], 1], [['Deadline reminders', 'Fechas límite'], 1], [['Copy my accountant', 'Copia a mi contador']], [['Open with Face ID', 'Entrar con Face ID'], 1]],
 },
 logistics: {
 cal: [['Next loads', 'Próximas cargas'], [NOW, 0, '{stop}', ['Delivered', 'Entregado']],
 [2, 13, ['Pickup', 'Recogida'], '7:00 AM, 12 pallets', 1], [3, 14, ['Route 7', 'Ruta 7'], ['8:15 AM, 6 stops', '8:15 AM, 6 paradas']],
-[4, 15, ['Oil change', 'Cambio de aceite'], ['4:00 PM, truck 12', '4:00 PM, camión 12']]],
+[4, 15, ['Oil change', 'Cambio de aceite'], ['4:00 PM, truck 12', '4:00 PM, camión 12']], [0, 18, ['Route 2', 'Ruta 2'], ['7:45 AM, 9 stops', '7:45 AM, 9 paradas']]],
 chat: [['Dispatch', 'Despacho'], ['How is route 4 going?', '¿Cómo va la ruta 4?'],
 [['Running ten minutes late', 'Voy diez minutos tarde'], ['Got it. The customer already has the new time.', 'Recibido. El cliente ya tiene la hora nueva.']],
 [['What is my next stop?', '¿Qué parada sigue?'], '{next}'],
 [['Nobody is at the door', 'No hay nadie en la puerta'], ['Take a photo of the delivery and continue.', 'Toma una foto de la entrega y sigue.']]],
 me: [[['Deliveries', 'Entregas'], '38'], [['On time', 'A tiempo'], '97%'],
-[['Live location', 'Ubicación en vivo'], 1], [['Photo on delivery', 'Foto en cada entrega'], 1], [['Avoid tolls', 'Evitar peajes']]],
+[['Live location', 'Ubicación en vivo'], 1], [['Photo on delivery', 'Foto en cada entrega'], 1], [['Avoid tolls', 'Evitar peajes']], [['Break reminders', 'Avisos de descanso'], 1]],
 },
 restaurant: {
 cal: [['Your orders', 'Tus pedidos'], [NOW, 0, ['Pickup order', 'Para llevar'], ['{total}, in 20 min', '{total}, en 20 min']],
 [4, 15, ['Table for 4', 'Mesa para 4'], ['7:30 PM, patio', '7:30 PM, terraza'], 1], [5, 16, ['Catering for 40', 'Catering para 40'], ['1:00 PM, delivered', '1:00 PM, a domicilio']],
-[0, 18, ['Lunch for 12', 'Almuerzo para 12'], ['12:30 PM, weekly', '12:30 PM, cada lunes']]],
+[0, 18, ['Lunch for 12', 'Almuerzo para 12'], ['12:30 PM, weekly', '12:30 PM, cada lunes']], [2, 20, ['Birthday table', 'Mesa de cumpleaños'], ['8:00 PM, 10 people', '8:00 PM, 10 personas']]],
 chat: [['The kitchen', 'La cocina'], ['Hi. What can we make for you?', 'Hola. ¿Qué te preparamos?'],
 [['Anything gluten free?', '¿Tienen algo sin gluten?'], ['Yes, the house bowl and the grilled fish.', 'Sí, el bowl fresco y el pescado.']],
 [['Do you cater events?', '¿Hacen catering?'], ['Yes, from ten people. Send us the date.', 'Sí, desde diez personas. Mándanos la fecha.']],
 [['How long will my order take?', '¿Cuánto tarda mi pedido?'], ['Twenty minutes. We let you know when it is ready.', 'Veinte minutos. Te avisamos cuando esté listo.']]],
 me: [[['Points', 'Puntos'], '240'], [['Orders', 'Pedidos'], '12'],
-[['Order alerts', 'Avisos del pedido'], 1], [['No cutlery', 'Sin cubiertos'], 1], [['Repeat on Fridays', 'Repetir los viernes']]],
+[['Order alerts', 'Avisos del pedido'], 1], [['No cutlery', 'Sin cubiertos'], 1], [['Repeat on Fridays', 'Repetir los viernes']], [['Save my card', 'Guardar mi tarjeta'], 1]],
 },
 other: {
 cal: [['Your bookings', 'Tus reservas'], [PICKED, 0, '{what}', ['10:00 AM, 30 min', '10:00 AM, 30 min']],
-[2, 13, ['First visit', 'Primera cita'], '11:00 AM, 45 min', 1], [4, 15, ['Follow-up', 'Seguimiento'], '3:00 PM, 20 min'], [0, 18, ['Delivery', 'Entrega'], ['9:00 AM, all set', '9:00 AM, todo listo']]],
+[2, 13, ['First visit', 'Primera cita'], '11:00 AM, 45 min', 1], [4, 15, ['Follow-up', 'Seguimiento'], '3:00 PM, 20 min'], [0, 18, ['Delivery', 'Entrega'], ['9:00 AM, all set', '9:00 AM, todo listo']], [2, 20, ['Short call', 'Llamada corta'], '10:30 AM, 10 min']],
 chat: [['Our team', 'Nuestro equipo'], ['Hi. How can we help?', 'Hola. ¿En qué te ayudamos?'],
 [['Are you open today?', '¿Abren hoy?'], ['Yes, until 6 PM. You can book right here.', 'Sí, hasta las 6 PM. Puedes reservar aquí mismo.']],
 [['How much is it?', '¿Cuánto cuesta?'], ['Tell us what you need and you get a price today.', 'Dinos qué necesitas y hoy te damos el precio.']],
 [['Can I pay online?', '¿Puedo pagar en línea?'], ['Yes, by card, right from the app.', 'Sí, con tarjeta, desde la app.']]],
 me: [[['Visits', 'Visitas'], '4'], [['Points', 'Puntos'], '120'],
-[['Reminders', 'Recordatorios'], 1], [['News', 'Novedades'], 1], [['Special offers', 'Promociones']]],
+[['Reminders', 'Recordatorios'], 1], [['News', 'Novedades'], 1], [['Special offers', 'Promociones']], [['Save my card', 'Guardar mi tarjeta'], 1]],
 },
 };
 const WEEK = [['Mon', 'Lun'], ['Tue', 'Mar'], ['Wed', 'Mié'], ['Thu', 'Jue'], ['Fri', 'Vie'], ['Sat', 'Sáb']];
@@ -591,7 +591,7 @@ const bird = [], loop = [];
 let brush = null;
 let geo = {}, cur = 0, goal = 0, frozen = null, held = 0, ride = 0;
 let LIT = .24; // when the fire starts
-let alive = false, raf = 0, last = 0, drew = 0, mix = 0, born = 0, shown = -1, lit = false;
+let alive = false, raf = 0, last = 0, drew = 0, mix = 0, trace = 0, born = 0, shown = -1, lit = false;
 /* Pictures: the brush, a coarse flight, the photo of the example, the loop and then the rest. A visitor who is already scrolling gets the flight first.
 Sharp screens and computers take the 1080 px set; the others one that weighs a third less and looks the same on them. */
 const set = innerWidth >= 500 || devicePixelRatio > 2.7 ? 'b/' : 's/';
@@ -624,7 +624,8 @@ function paintBird(t) {
 const f = clamp(cur / FLY) * LAST;
 let i = 0;
 for (let n = 1; n < BIRD; n++) if (bird[n] && Math.abs(frame(n) - f) < Math.abs(frame(i) - f)) i = n;
-if (i === shown && !mix) return;
+if (i === shown && !mix && !trace) return;
+trace = mix; // once the breathing has faded, one last clean picture, or a trace of it would stay
 if (mix < 1 || i !== shown) { draw(i); bird[i + 2 * Math.sign(goal - cur || 1)]?.decode?.().catch(() => {}); }
 shown = i;
 if (mix) paintLoop(cx, t - born, mix, ...BAND);
@@ -776,7 +777,7 @@ put(stage, '--vis', cur > .80 ? 'visible' : 'hidden');
 put(copy, '--copy', words.toFixed(3)); put(copy, '--touch', words < .3 ? 'none' : 'auto'); put(copy, '--words', words < .01 ? 'hidden' : 'visible');
 if (stage.classList.contains('on') !== cur > .88) onLand(stage.classList.toggle('on'));
 root.classList.toggle('rest', geo.on && cur < .85);
-root.classList.toggle('past', scrollY > geo.at + geo.len + geo.vh * .35);
+root.classList.toggle('past', scrollY > geo.at + geo.len + 8); // the opening starts to leave: the header goes first, so nothing passes under it
 }
 function beat(t) {
 raf = 0;
@@ -808,8 +809,14 @@ if (p < 1) requestAnimationFrame(go);
 };
 requestAnimationFrame(go);
 }
-let width = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== width || innerWidth >= 1000) { width = innerWidth; measure(); shown = -1; lit = true; } wake(); }, { passive: true });
+const screen = document.createElement('i');
+screen.style.cssText = 'position:absolute;top:0;left:0;width:0;height:var(--vh);visibility:hidden;pointer-events:none';
+stage.append(screen);
+let width = innerWidth, tall = screen.offsetHeight, quiet = 0;
+const resize = () => { width = innerWidth; tall = screen.offsetHeight; measure(); shown = -1; lit = true; wake(); };
+addEventListener('resize', () => { if (innerWidth !== width || innerWidth >= 1000) resize(); else wake(); }, { passive: true });
+const settle = () => { if (performance.now() >= quiet && Math.abs(screen.offsetHeight - tall) > 2) resize(); };
+new ResizeObserver(settle).observe(screen);
 addEventListener('scroll', wake, { passive: true });
 for (const e of ['wheel', 'touchstart']) addEventListener(e, () => ride++, { passive: true });
 const start = () => {
@@ -827,9 +834,10 @@ if (still.complete && still.naturalWidth) start(); else still.addEventListener('
 document.fonts?.ready.then(() => { measure(); lay(); wake(); });
 return {
 play,
+refit: resize,
 freeze(on) {
-if (on) { held = scrollY; frozen = read(); }
-else { frozen = null; if (Math.abs(scrollY - held) > 2) scrollTo(0, held); }
+if (on) { held = scrollY; frozen = read(); quiet = Infinity; }
+else { frozen = null; quiet = performance.now() + 700; setTimeout(settle, 750); if (Math.abs(scrollY - held) > 2) scrollTo(0, held); }
 wake();
 },
 };
@@ -869,7 +877,7 @@ fitName();
 paintLinks();
 }
 function fitName() {
-for (const [where, size, least] of [['.a-id b', 1.36, 0.84], ['.a-sign', 1.9, 0.95]]) {
+for (const [where, size, least] of [['.a-id b', 1.14, 0.8], ['.a-sign', 1.7, 0.9]]) {
 const b = $(where, app);
 if (!b) continue;
 b.style.fontSize = '';
@@ -964,9 +972,16 @@ if (!state.touched) { state.touched = true; paintLinks(); } // they confirmed th
 $$('#types button').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
 const other = now().id === 'other';
 c.parentElement.classList.toggle('other', other);
-if (other) trade.focus({ preventScroll: true });
+const under = c.parentElement.parentElement.id === 'after';
+if (other) trade.focus({ preventScroll: !under }); // under the phone, the browser has to bring the field above the keyboard
+else if (under) showBoth();
 centerChip(other ? trade : c, calm ? 'auto' : 'smooth');
+if (other && under) setTimeout(centerChip, 450, trade, calm ? 'auto' : 'smooth'); // iPhones move the row again to make room for the keyboard, and leave the field against the edge
 });
+function showBoth() {
+const track = $('#track'), end = track.getBoundingClientRect().bottom + scrollY - stage.offsetHeight;
+scrollTo({ top: Math.max(end, scrollY + types.getBoundingClientRect().bottom - innerHeight + 88), behavior: calm ? 'auto' : 'smooth' });
+}
 function centerChip(c, behavior) {
 const row = c.parentElement;
 if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
@@ -979,6 +994,7 @@ if (!calm) replay($('.a-id b', app), 'hot');
 });
 trade.addEventListener('input', () => { state.trade = clean(trade.value).slice(0, 30); paintName(); });
 trade.addEventListener('keydown', e => { if (e.key === 'Enter') trade.blur(); });
+trade.addEventListener('change', () => { if (state.trade && trade.parentElement.parentElement.id === 'after') setTimeout(showBoth, 350); }); // once the keyboard is gone, their business is shown on the phone
 const seeApp = () => { biz.blur(); if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
 biz.addEventListener('keydown', e => { if (e.key === 'Enter') seeApp(); });
 $('#see').addEventListener('click', seeApp);
@@ -1157,6 +1173,7 @@ if (l === 'es') u.searchParams.set('lang', 'es'); else u.searchParams.delete('la
 history.replaceState(null, '', u);
 }
 paintDemo();
+if (opening) opening.refit(); else homeChips(); // the headline can take another line: the phoenix keeps to the space it leaves
 }
 $$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 $('[data-home]').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
@@ -1164,13 +1181,21 @@ if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) $$('[data-vcf]').forEach(a =>
 const dock = $('#dock');
 let typing = false;
 let closing = false;
-const syncDock = () => dock.classList.toggle('off', typing || closing);
+const syncDock = () => [dock, $('.hem-foot')].forEach(e => e.classList.toggle('off', typing || closing));
 const touch = matchMedia('(pointer: coarse)').matches;
 for (const field of [biz, trade]) {
 field.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
 field.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
 }
 new IntersectionObserver(([e]) => { closing = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -45% 0px' }).observe($('#contact'));
+for (const [hem, line] of [['.hem-top', '-2% 0px -97% 0px'], ['.hem-foot', '-87% 0px -12% 0px']]) {
+const el = $(hem), light = new Set();
+const eye = new IntersectionObserver(list => {
+list.forEach(e => (e.isIntersecting ? light.add(e.target) : light.delete(e.target)));
+el.classList.toggle('light', light.size > 0);
+}, { rootMargin: line });
+$$('.day').forEach(s => eye.observe(s));
+}
 const scene = $('#scene');
 const shots = $$('.shot');
 const caps = $$('.cap');

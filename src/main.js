@@ -45,7 +45,7 @@ function paintName() {
 
 // Long names shrink to stay on one line inside the phone, at the top and on the sign of the shop.
 function fitName() {
-  for (const [where, size, least] of [['.a-id b', 1.36, 0.84], ['.a-sign', 1.9, 0.95]]) {
+  for (const [where, size, least] of [['.a-id b', 1.14, 0.8], ['.a-sign', 1.7, 0.9]]) {
     const b = $(where, app);
     if (!b) continue;
     b.style.fontSize = '';
@@ -153,9 +153,17 @@ $('#types').addEventListener('click', e => {
   $$('#types button').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
   const other = now().id === 'other';
   c.parentElement.classList.toggle('other', other);
-  if (other) trade.focus({ preventScroll: true });
+  const under = c.parentElement.parentElement.id === 'after';
+  if (other) trade.focus({ preventScroll: !under }); // under the phone, the browser has to bring the field above the keyboard
+  else if (under) showBoth();
   centerChip(other ? trade : c, calm ? 'auto' : 'smooth');
+  if (other && under) setTimeout(centerChip, 450, trade, calm ? 'auto' : 'smooth'); // iPhones move the row again to make room for the keyboard, and leave the field against the edge
 });
+// Under the phone, a touch on a type leaves the phone and the types in view, so the change is seen
+function showBoth() {
+  const track = $('#track'), end = track.getBoundingClientRect().bottom + scrollY - stage.offsetHeight;
+  scrollTo({ top: Math.max(end, scrollY + types.getBoundingClientRect().bottom - innerHeight + 88), behavior: calm ? 'auto' : 'smooth' });
+}
 function centerChip(c, behavior) {
   const row = c.parentElement;
   if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
@@ -169,6 +177,7 @@ biz.addEventListener('input', () => {
 });
 trade.addEventListener('input', () => { state.trade = clean(trade.value).slice(0, 30); paintName(); });
 trade.addEventListener('keydown', e => { if (e.key === 'Enter') trade.blur(); });
+trade.addEventListener('change', () => { if (state.trade && trade.parentElement.parentElement.id === 'after') setTimeout(showBoth, 350); }); // once the keyboard is gone, their business is shown on the phone
 const seeApp = () => { biz.blur(); if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
 biz.addEventListener('keydown', e => { if (e.key === 'Enter') seeApp(); });
 $('#see').addEventListener('click', seeApp);
@@ -370,6 +379,7 @@ function setLang(l) {
     history.replaceState(null, '', u);
   }
   paintDemo();
+  if (opening) opening.refit(); else homeChips(); // the headline can take another line: the phoenix keeps to the space it leaves
 }
 $$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 $('[data-home]').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
@@ -383,13 +393,24 @@ if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) $$('[data-vcf]').forEach(a =>
 const dock = $('#dock');
 let typing = false;
 let closing = false;
-const syncDock = () => dock.classList.toggle('off', typing || closing);
+const syncDock = () => [dock, $('.hem-foot')].forEach(e => e.classList.toggle('off', typing || closing));
 const touch = matchMedia('(pointer: coarse)').matches;
 for (const field of [biz, trade]) {
   field.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
   field.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
 }
 new IntersectionObserver(([e]) => { closing = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -45% 0px' }).observe($('#contact'));
+
+/* ---------- Both ends of a phone's screen: what scrolls fades into the colour of the section instead of being cut ---------- */
+
+for (const [hem, line] of [['.hem-top', '-2% 0px -97% 0px'], ['.hem-foot', '-87% 0px -12% 0px']]) {
+  const el = $(hem), light = new Set();
+  const eye = new IntersectionObserver(list => {
+    list.forEach(e => (e.isIntersecting ? light.add(e.target) : light.delete(e.target)));
+    el.classList.toggle('light', light.size > 0);
+  }, { rootMargin: line });
+  $$('.day').forEach(s => eye.observe(s));
+}
 
 /* ---------- Scroll: three products change hands in the scene ---------- */
 

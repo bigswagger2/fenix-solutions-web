@@ -106,7 +106,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 <link rel="preload" as="image" type="image/avif" fetchpriority="high" href="${pic('f00.avif')}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yygg_vb.woff2">
 <style>${css}</style>
-<noscript><style>.a-reel{background:url(${pic('m/broker.webp')}) center/cover}.w-hero{background:#0E0B09 url(${pic('m/broker.webp')}) bottom/100% auto no-repeat}.a-id b{font-size:1.18em}</style></noscript>
+<noscript><style>.a-reel{background:url(${pic('m/broker.webp')}) center/cover}.w-hero{background:#0E0B09 url(${pic('m/broker.webp')}) bottom/100% auto no-repeat}</style></noscript>
 <script defer src="${root}app.js?v=${jsHash}"></script>
 </head>
 <body>
@@ -180,6 +180,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 
 <footer class="foot"><div class="wrap"><span>${mark('mark')}© Fenix Solutions</span></div></footer>
 
+<i class="hem hem-top" aria-hidden="true"></i><i class="hem hem-foot" aria-hidden="true"></i>
 <div class="dock" id="dock">
   <a class="dock-wa" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span><small>${t('Get a quote for', 'Cotizar para')}</small><b data-target>${t('my business', 'mi negocio')}</b></span></a>
   <a class="dock-i" href="tel:+18624405126"><span class="vh">${t('Call', 'Llamar')}</span>${icon('phone')}</a>

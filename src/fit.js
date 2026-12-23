@@ -16,6 +16,9 @@ window.fit = () => {
   // the hint goes in the free space under the phone, if there is enough
   const foot = vh / 2 + cy + pw * 1.036, free = vh - (wide ? 0 : 76) - foot;
   st.setProperty('--hint', free < 44 ? '-60px' : `${(foot + free / 2).toFixed(1)}px`);
+  // where the types of business sit under the phone, they come up close to it, or to its hint
+  const near = !wide && !roomy && $('#top').classList.contains('play');
+  $('#after').style.marginTop = near ? `${Math.round((free < 44 ? foot + 26 : vh - 78) - vh)}px` : '';
   return { wide, roomy, vh, s, y, cy, pw };
 };
 fit();
