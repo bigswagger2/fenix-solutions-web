@@ -166,7 +166,7 @@ html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 .a-ico { width: 2.600em; height: 2.600em; border-radius: .740em; background: var(--acc); color: var(--on); display: grid; place-items: center; font-weight: 800; letter-spacing: -.02em; flex: none; }
 .a-ico::before { content: attr(data-ini); }
 .a-id { min-width: 0; flex: 1; }
-.a-id b { display: block; font-size: 1.140em; font-weight: 800; letter-spacing: -.025em; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a-id b { display: block; margin-right: -.1em; padding-right: .1em; font-size: 1.140em; font-weight: 800; letter-spacing: -.025em; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .a-id small { display: block; font-size: .800em; opacity: .78; }
 .a-art { margin: .800em -1.200em 0; background: var(--soft); min-height: 8.700em; overflow: hidden; position: relative; flex: 1; }
 .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s .5s; pointer-events: none; -webkit-user-drag: none; }
@@ -337,7 +337,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 
 .web { background: var(--bg); color: var(--ink); line-height: 1.3; }
 .w-nav { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 18px; font-size: 14px; }
-.w-nav b { font-size: 16px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-nav b { margin-right: -.1em; padding-right: .1em; font-size: 16px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-nav span { display: none; gap: 20px; font-weight: 600; font-size: 13px; }
 .w-nav i { font-style: normal; }
 .w-hero { position: relative; min-height: clamp(268px, calc(100svh - 486px), 380px); background: #0E0B09; color: #fff; overflow: hidden; }
@@ -355,7 +355,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 
 .ops, .plat { background: var(--bg, #F7F6F2); color: var(--ink); padding: 16px 18px 12px; line-height: 1.3; }
 .o-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.500px; font-weight: 600; }
-.o-top b { font-size: 16px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.o-top b { margin-right: -.1em; padding-right: .1em; font-size: 16px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .o-top span { flex: none; background: var(--soft, #E6E3DA); padding: 4px 10px; border-radius: 8px; font-size: 13px; }
 .o-top button { flex: none; display: flex; align-items: center; gap: 7px; min-height: 44px; margin: -5px 0; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; padding: 0 15px; border-radius: 12px; }
 .o-top button .i { width: 14px; height: 14px; }
@@ -481,7 +481,8 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 .dock-wa .i { width: 26px; height: 26px; }
 .dock-wa > span { min-width: 0; }
 .dock-wa small { display: block; font-size: 13px; font-weight: 600; }
-.dock-wa b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* it shortens a long name, but its box leaves room for the letters: the tail of a g, an accent on a capital and the last letter, which the tight spacing leaves half outside */
+.dock-wa b { display: block; margin: -.2em -.1em -.25em 0; padding: .2em .1em .25em 0; font-size: 17px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dock-i { width: 52px; justify-content: center; }
 .dock-i .i { width: 24px; height: 24px; }
 
@@ -566,7 +567,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .chip { height: 42px; }
   .hero-cta { display: flex; align-items: center; gap: 22px; margin-top: 30px; }
   .hero-cta .btn { max-width: 430px; transition: background .5s, color .5s, transform .25s var(--out); }
-  .hero-cta .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero-cta .btn span { margin: -.2em -.1em -.25em 0; padding: .2em .1em .25em 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .link { font-weight: 600; flex: none; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
   .stage { --fy: 0px; --fs: 1.42; }
   .play .track { height: 235vh; }

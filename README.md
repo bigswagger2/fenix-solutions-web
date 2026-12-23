@@ -10,7 +10,7 @@ Sitio estático, sin frameworks ni dependencias: `index.html`, `es/index.html`, 
 | Los negocios del ejemplo y la app que ve cada uno | `src/demo.js` (pantalla de inicio) y `src/tabs.js` (las otras secciones, el chat, el panel) |
 | Colores, tamaños, animaciones | `src/styles.css` |
 | Comportamiento | `src/main.js` |
-| Apertura: el fénix que se vuelve teléfono | `src/film.js`, `src/line.js` para el metal al rojo que dibuja el teléfono, y `src/fit.js` para su tamaño y lugar |
+| Apertura: el fénix que se vuelve teléfono | `src/film.js`, `src/line.js` para el fuego que dibuja el teléfono y lo deja negro, y `src/fit.js` para su tamaño y lugar |
 
 Imágenes, en `assets/fenix/`:
 

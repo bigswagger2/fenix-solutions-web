@@ -5,7 +5,8 @@
 //   v3.0.1  the phoenix that becomes the phone
 //   v3.0.2  the same one, corrected screen by screen
 //   v3.1.0  the opening on the cream of the printed card
-const VERSION = 'v3.1.0';
+//   v3.1.1  the phone comes out of living flames
+const VERSION = 'v3.1.1';
 
 // A version never changes once it is saved, so either source gives the same files. The second one is for when the first is busy.
 const SOURCES = [
