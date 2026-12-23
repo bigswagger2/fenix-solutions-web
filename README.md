@@ -66,6 +66,7 @@ Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
 | `v3.1.1` | El teléfono sale de llamas vivas: la última con el ave negra |
 | `v3.2.1` | El ave blanca del logo, con el ala negra que se enciende al volar |
 | `v3.2.3` | La misma, con la cola completa y los textos corregidos |
+| `v3.2.4` | Se elige el tipo de negocio y sale la app de ese negocio |
 
 Si añades un tipo de archivo o una página nueva, añádelos también en `worker.js`: lo que no está en su lista responde 404.
 
