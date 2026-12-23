@@ -138,7 +138,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
     <div class="phone"><i class="rim" aria-hidden="true"></i><div class="island" aria-hidden="true"></div><div class="glass"><div class="screen" id="app">${both(l => appScreen(first, l))}</div></div><div class="shade" aria-hidden="true"><i class="veil"></i></div></div>
     <p class="hint">${t('It’s an example. Try it', 'Es un ejemplo. Pruébalo')}</p>
   </div></div>
-  <div class="after" id="after"><p class="note">${t('An example with sample data. Our team designs and builds yours.', 'Un ejemplo con datos de muestra. La tuya la diseña y construye nuestro equipo.')}</p></div>
+  <div class="after" id="after"><p class="note">${t('Sample data. Your app is designed and built by our team.', 'Datos de muestra. Tu app la diseña y la construye nuestro equipo.')}</p></div>
 </section>
 <script>${fit}</script>
 
@@ -172,7 +172,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
       <li><a href="tel:+18624405126"><span>${t('Call', 'Llamar')}</span><b>${PHONE}</b></a></li>
       <li><a data-sms href="sms:+18624405126"><span>${t('Text', 'SMS')}</span><b>${PHONE}</b></a></li>
       <li><a data-mail href="mailto:hello@fenixsolutions.app"><span>${t('Email', 'Correo')}</span><b>hello@fenixsolutions.app</b></a></li>
-      <li><a data-vcf href="${root}fenix-solutions.vcf"><span>${t('Keep our card', 'Guarda la tarjeta')}</span><b>${t('Save contact', 'Guardar contacto')}</b></a></li>
+      <li><a data-vcf href="${root}fenix-solutions.vcf"><span>${t('Our card', 'Nuestra tarjeta')}</span><b>${t('Save contact', 'Guardar contacto')}</b></a></li>
     </ul>
   </div>
   <div class="close-mark" id="mark" aria-hidden="true">${phoenix('loading="lazy"', 'c/')}</div>

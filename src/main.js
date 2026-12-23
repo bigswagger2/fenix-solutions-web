@@ -319,11 +319,11 @@ async function demonstrate(key, box, find, here) {
   const el = ok() && find();
   if (!el) return;
   taught.add(key);
-  const R = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const R = box.getBoundingClientRect(), r = el.getBoundingClientRect(), z = box.currentCSSZoom || 1; // on large monitors the cards are enlarged
   const tip = document.createElement('i');
   tip.className = 'tip';
   box.append(tip);
-  const go = (x, y) => { tip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+  const go = (x, y) => { tip.style.transform = `translate(${(x / z).toFixed(1)}px, ${(y / z).toFixed(1)}px)`; };
   const y = r.top - R.top + r.height / 2;
   const slider = el.type === 'range';
   const knob = parseFloat(getComputedStyle(el).fontSize) * 1.8;
@@ -496,6 +496,7 @@ function frame() {
     const gap = wide ? 34 : 13;
     const y = (1 - enter) * vh * 1.1 + i * gap;
     s.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${(1 - (depth + next) * 0.045).toFixed(4)})`;
+    s.classList.toggle('under', depth > 0 && (1 - depth) * vh * 1.1 < 48); // the next card is about to cover it
   });
   caps.forEach((c, i) => {
     c.classList.toggle('on', i === active);

@@ -25,7 +25,7 @@ const sheet = l => `<div class="sheet" aria-hidden="true"><b>${{ en: 'Engagement
   <p class="sig-l"><span>${{ en: 'Client signature', es: 'Firma del cliente' }[l]}</span><span>${{ en: 'Today', es: 'Hoy' }[l]}</span></p></div>`;
 
 // The route on the map: what is left, what is done and the truck, all on the same streets
-const WAY = 'M248 678L489 640Q504 638 502 622L474 446Q472 430 487 428L841 372Q857 369 854 354L826 178Q824 162 840 159L982 137';
+const WAY = 'M248 678L489 640Q504 638 502 622L474 446Q472 430 487 428L841 372Q857 369 854 354L826 178Q824 162 840 159L946 142.6';
 const route = `<svg class="way" viewBox="0 0 1200 804" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${['way-c', 'way-l', 'way-d'].map(c => `<path class="${c}" pathLength="1" d="${WAY}"/>`).join('')}${[[499, 603], [761, 385], [946, 143]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20"/>`).join('')}<path class="way-h" pathLength="1" d="${WAY}"/><path class="way-t" pathLength="1" d="${WAY}"/></svg>`;
 
 /* ---------- Small UI pieces ---------- */
@@ -43,7 +43,7 @@ const TERMS = [48, 60, 72];
 const CAR = { price: 32900, down: 4000 };
 const DISHES = [[{ en: 'House bowl', es: 'Bowl fresco' }, 14], [{ en: 'Grilled fish', es: 'Pescado' }, 19], [{ en: 'Lemon tart', es: 'Tarta' }, 8]];
 const STOPS = [['North Deli', '9:20'], ['Café Luna', '10:05'], ['Oak Dental', '10:45']];
-const ALONG = [0.02, 0.24, 0.62, 0.97]; // how far the truck is after each delivery
+const ALONG = [0.02, 0.247, 0.642, 0.999]; // how far the truck is after each delivery
 const PAPERS = [{ en: 'Photo ID', es: 'Identificación' }, { en: 'Last tax return', es: 'Declaración' }, { en: 'Bank statements', es: 'Estados de cuenta' }];
 const left = (n, l) => (n === 0 ? { en: 'Ready to sign', es: 'Todo listo para firmar' } : n === 1 ? { en: 'One document left', es: 'Te falta un documento' } : { en: `${n} documents left`, es: `Te faltan ${n} documentos` })[l];
 
@@ -74,7 +74,7 @@ export const INDUSTRIES = [
     runs: { en: 'Listings, showings, offers and commissions', es: 'Propiedades, visitas, ofertas y comisiones' },
     peers: 'Realty Properties Homes Estates Realty Homes',
     desk: {
-      kpi: { en: [['Under contract this week', '$2.5M'], ['Showings today', '14'], ['Open offers', '6']], es: [['En contrato esta semana', '$2.5M'], ['Visitas hoy', '14'], ['Ofertas abiertas', '6']] },
+      kpi: { en: [['Under contract', '$2.5M'], ['Showings today', '14'], ['Open offers', '6']], es: [['En contrato', '$2.5M'], ['Visitas hoy', '14'], ['Ofertas abiertas', '6']] },
       bars: [34, 48, 42, 66, 90, 58, 30], all: 2500, unit: 5, say: n => `$${n}K`,
       rows: [
         ['142 Maple Ave', 'The Parkers, $1,295,000', { en: 'Offer accepted', es: 'Oferta aceptada' }, 'ok'],
@@ -110,7 +110,7 @@ export const INDUSTRIES = [
     runs: { en: 'Inventory, test drives, financing and deliveries', es: 'Inventario, pruebas de manejo, financiamiento y entregas' },
     peers: 'Motors Auto Cars Motors Auto Cars',
     desk: {
-      kpi: { en: [['New leads this week', '68'], ['Test drives today', '9'], ['In stock', '62']], es: [['Interesados esta semana', '68'], ['Pruebas hoy', '9'], ['En inventario', '62']] },
+      kpi: { en: [['New leads this week', '68'], ['Test drives today', '9'], ['In stock', '62']], es: [['Interesados nuevos', '68'], ['Pruebas hoy', '9'], ['En inventario', '62']] },
       bars: [45, 40, 58, 66, 96, 84, 50], all: 68,
       rows: [
         [{ en: 'Sport sedan 2023', es: 'Sedán Sport 2023' }, 'Marcus B., $32,900', { en: 'Test drive, 4 PM', es: 'Prueba, 4 PM' }, 'ok'],
@@ -148,9 +148,9 @@ export const INDUSTRIES = [
       kpi: { en: [['Signed this week', '$41,300'], ['Crews out today', '4'], ['To collect', '$18,600']], es: [['Firmado esta semana', '$41,300'], ['Cuadrillas hoy', '4'], ['Por cobrar', '$18,600']] },
       bars: [38, 52, 44, 70, 88, 61, 30], all: 41300, unit: 50, say: money,
       rows: [
-        [{ en: 'Full roof, 3,200\u00a0sq\u00a0ft', es: 'Techo completo, 3,200\u00a0sq\u00a0ft' }, 'Karen T., $20,800', { en: 'Deposit paid', es: 'Depósito pagado' }, 'ok'],
+        [{ en: 'Full roof, 3,200\u00a0sq\u00a0ft', es: 'Techo de 3,200\u00a0sq\u00a0ft' }, 'Karen T., $20,800', { en: 'Deposit paid', es: 'Depósito pagado' }, 'ok'],
         [{ en: 'Kitchen remodel', es: 'Remodelación de cocina' }, 'Luis M., $18,900', { en: 'Signed', es: 'Firmado' }, 'ok'],
-        [{ en: 'Gutter repair', es: 'Reparación de canales' }, 'Dana W., $950', { en: 'Quote sent', es: 'Cotización enviada' }, 'new'],
+        [{ en: 'Gutter repair', es: 'Reparación de canales' }, 'Dana W., $950', { en: 'Quote sent', es: 'Cotizado' }, 'new'],
         [{ en: 'Two windows', es: 'Dos ventanas' }, 'Ana G., $1,600', { en: 'Signed', es: 'Firmado' }, 'ok'],
       ],
     },
@@ -215,7 +215,7 @@ export const INDUSTRIES = [
       kpi: { en: [['Paid consultations', '19'], ['Open cases', '37'], ['To sign', '5']], es: [['Consultas pagadas', '19'], ['Casos activos', '37'], ['Por firmar', '5']] },
       bars: [66, 58, 74, 70, 82, 24, 12], all: 19,
       rows: [
-        [{ en: 'Business tax filing', es: 'Taxes de empresa' }, 'Ruiz LLC, $1,450', { en: 'Documents complete', es: 'Documentos listos' }, 'ok'],
+        [{ en: 'Business tax filing', es: 'Taxes de empresa' }, 'Ruiz LLC, $1,450', { en: 'Ready to file', es: 'Documentos listos' }, 'ok'],
         [{ en: 'Business contract', es: 'Contrato de negocio' }, 'The Parkers, $900', { en: 'Signed', es: 'Firmado' }, 'ok'],
         [{ en: 'First consultation', es: 'Primera consulta' }, 'Aisha N., $150', { en: 'Tomorrow, 11 AM', es: 'Mañana, 11 AM' }, 'new'],
         [{ en: 'Personal return', es: 'Declaración personal' }, 'Luis M., $320', { en: 'Filed', es: 'Presentada' }, 'ok'],
@@ -309,13 +309,13 @@ export const INDUSTRIES = [
       h: { en: 'What you need, when you need it.', es: 'Lo que necesitas, cuando lo necesitas.' },
       p: { en: 'See our services, book online and pay without calling.', es: 'Mira nuestros servicios, reserva en línea y paga sin llamar.' },
       cta: { en: 'Book now', es: 'Reservar' },
-      done: { en: 'Next: Tue 10 AM', es: 'Próxima: mar 10 AM' },
+      done: { en: 'Tue 10 AM', es: 'Mar 10 AM' },
       nav: { en: ['Services', 'About', 'Contact'], es: ['Servicios', 'Nosotros', 'Contacto'] },
     },
     runs: { en: 'Bookings, customers, messages and payments', es: 'Citas, clientes, mensajes y cobros' },
     peers: 'Studio Services Group Works Supply Co',
     desk: {
-      kpi: { en: [['Requests this week', '46'], ['Visits today', '9'], ['To collect', '$3,480']], es: [['Solicitudes esta semana', '46'], ['Citas hoy', '9'], ['Por cobrar', '$3,480']] },
+      kpi: { en: [['Requests this week', '46'], ['Visits today', '9'], ['To collect', '$3,480']], es: [['Solicitudes nuevas', '46'], ['Citas hoy', '9'], ['Por cobrar', '$3,480']] },
       bars: [52, 60, 48, 74, 92, 44, 20], all: 46,
       rows: [
         [{ en: 'New request', es: 'Solicitud nueva' }, 'Elena R., 9:10 AM', { en: 'To answer', es: 'Por responder' }, 'new'],
