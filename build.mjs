@@ -17,7 +17,7 @@ const css = read('src/styles.css')
   .trim();
 
 const strip = s => s.replace(/^import .*$/gm, '').replace(/^export /gm, '');
-const js = `(()=>{'use strict';\n${strip(read('src/demo.js'))}\n${strip(read('src/tabs.js'))}\n${strip(read('src/film.js'))}\n${strip(read('src/main.js'))}\n})();\n`
+const js = `(()=>{'use strict';\n${strip(read('src/demo.js'))}\n${strip(read('src/tabs.js'))}\n${strip(read('src/line.js'))}\n${strip(read('src/film.js'))}\n${strip(read('src/main.js'))}\n})();\n`
   .replace(/^\s*\/\/.*$/gm, '')
   .replace(/^\s*\/\*.*\*\/$/gm, '')
   .replace(/^[ \t]+/gm, '')

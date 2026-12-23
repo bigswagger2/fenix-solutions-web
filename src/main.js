@@ -442,17 +442,28 @@ function homeChips(geo) {
   if (types.parentNode !== home) home.insertBefore(types, wide ? $('.hero-cta') : above ? null : home.firstChild);
 }
 
-// The phoenix is alive again next to the last button.
-function wakeMark(paintLoop) {
-  const mark = $('#mark');
-  const cv = document.createElement('canvas');
-  const cx = cv.getContext('2d', { alpha: false });
-  let on = false, drew = 0;
-  const beat = t => { if (on) { if (t - drew > 28) { drew = t; paintLoop(cx, t, 1, 0, 0, cv.width, cv.height); } requestAnimationFrame(beat); } };
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !on) { on = true; if (!cv.parentNode) { cv.width = 720; cv.height = 818; paintLoop(cx, 0, 1, 0, 0, 720, 818); mark.append(cv); } requestAnimationFrame(beat); }
-    on = e.isIntersecting;
-  }).observe(mark);
+// The phoenix is alive again next to the last button. It is the one of the night, born on black, and its pictures are asked for when the visitor gets near.
+function wakeMark() {
+  const mark = $('#mark'), { dir, v } = $('#film').dataset, N = 24;
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { alpha: false });
+  let pics = null, on = false, drew = 0;
+  cv.width = 720; cv.height = 818;
+  const paint = t => {
+    const p = t / 4600 * N % N, i = p | 0;
+    cx.drawImage(pics[i], 0, 0);
+    cx.globalAlpha = p - i; cx.drawImage(pics[(i + 1) % N], 0, 0); cx.globalAlpha = 1;
+    // the black of the pictures is saved a little darker than the page's: this raises it to exactly the same, so no edge can be seen
+    cx.globalCompositeOperation = 'lighten'; cx.fillStyle = '#050507'; cx.fillRect(0, 0, 720, 818); cx.globalCompositeOperation = 'source-over';
+  };
+  const beat = t => { if (on && pics) { if (t - drew > 28) { drew = t; paint(t); } requestAnimationFrame(beat); } };
+  const pic = i => new Promise(done => { const m = new Image(); m.onload = () => done(m); m.onerror = () => done(null); m.src = `${dir}c/${String(i).padStart(2, '0')}.avif?v=${v}`; });
+  new IntersectionObserver(async ([e], eye) => {
+    if (!e.isIntersecting || !/\.avif/.test($('#film img').currentSrc)) return;
+    eye.disconnect();
+    const all = await Promise.all(Array.from({ length: N }, (_, i) => pic(i)));
+    if (all.every(Boolean)) { pics = all; paint(0); mark.append(cv); requestAnimationFrame(beat); }
+  }, { rootMargin: '1000px 0px' }).observe(mark);
+  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(beat); }).observe(mark);
 }
 
 let ticking = false;
@@ -495,7 +506,8 @@ const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(fram
 
 if (!calm) {
   root.classList.add('live');
-  opening = openFilm({ onLayout: homeChips, onAlive: wakeMark, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
+  wakeMark();
+  opening = openFilm({ onLayout: homeChips, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue, { passive: true });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {

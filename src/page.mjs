@@ -79,7 +79,7 @@ export function page({ lang, css, fit, jsHash, film, root }) {
   const m = META[lang];
   const pic = f => `${root}assets/fenix/${f}?v=${film}`;
   // The phoenix at rest. AVIF is 40% lighter at the same quality; browsers without it take the WebP
-  const phoenix = attr => `<picture><source type="image/avif" srcset="${pic('f00.avif')}"><img src="${pic('f00.webp')}" width="1080" height="1920" ${attr} alt=""></picture>`;
+  const phoenix = (attr, set = '') => `<picture><source type="image/avif" srcset="${pic(set + 'f00.avif')}"><img src="${pic(set + 'f00.webp')}" width="1080" height="1920" ${attr} alt=""></picture>`;
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -88,7 +88,7 @@ export function page({ lang, css, fit, jsHash, film, root }) {
 ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.documentElement.lang='es'</script>\n` : ''}<title>${m.title}</title>
 <meta name="description" content="${m.desc}">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<meta name="theme-color" content="#050507">
+<meta name="theme-color" content="#F4F1EA">
 <link rel="canonical" href="${m.url}">
 <link rel="alternate" hreflang="en" href="${META.en.url}">
 <link rel="alternate" hreflang="es" href="${META.es.url}">
@@ -121,7 +121,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 </header>
 
 <main>
-<section class="hero" id="top">
+<section class="hero day" id="top">
   <div class="hero-copy">
     <h1>${t('Your business deserves its own app.', 'Tu negocio merece su propia app.')}</h1>
     <p class="lead">${t('We build custom apps, websites and business software. Type your name to see an example.', 'Hacemos apps, sitios web y software a la medida. Escribe tu nombre y mira un ejemplo.')}</p>
@@ -174,13 +174,13 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
       <li><a data-vcf href="${root}fenix-solutions.vcf"><span>${t('Keep our card', 'Guarda la tarjeta')}</span><b>${t('Save contact', 'Guardar contacto')}</b></a></li>
     </ul>
   </div>
-  <div class="close-mark" id="mark" aria-hidden="true">${phoenix('loading="lazy"')}</div>
+  <div class="close-mark" id="mark" aria-hidden="true">${phoenix('loading="lazy"', 'c/')}</div>
 </section>
 </main>
 
 <footer class="foot"><div class="wrap"><span>${mark('mark')}© Fenix Solutions</span></div></footer>
 
-<i class="hem hem-top" aria-hidden="true"></i><i class="hem hem-foot" aria-hidden="true"></i>
+<i class="hem hem-top light" aria-hidden="true"></i><i class="hem hem-foot light" aria-hidden="true"></i>
 <div class="dock" id="dock">
   <a class="dock-wa" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span><small>${t('Get a quote for', 'Cotizar para')}</small><b data-target>${t('my business', 'mi negocio')}</b></span></a>
   <a class="dock-i" href="tel:+18624405126"><span class="vh">${t('Call', 'Llamar')}</span>${icon('phone')}</a>

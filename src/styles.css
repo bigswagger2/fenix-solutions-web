@@ -28,9 +28,10 @@
 @media (max-height: 479px) and (max-width: 999px) { :root { --vh: 560px; --pw: 290px; } }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { background: var(--obsidian); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+html { background: var(--ivory); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 body { font-family: 'Plus Jakarta Sans', 'PJS fallback', system-ui, sans-serif; color: var(--ink); font-size: 17px; line-height: 1.55; overflow-x: clip; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 .live body { padding-bottom: 0; }
+html.past { background: var(--obsidian); } /* what shows when the page is pulled beyond its end */
 html[lang='es'] .en, html[lang='en'] .es { display: none !important; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; -webkit-appearance: none; appearance: none; }
@@ -48,32 +49,32 @@ p { text-wrap: pretty; }
 .i { width: 1.25em; height: 1.25em; flex: none; display: block; }
 
 /* ---------- Header ---------- */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; position: absolute; left: 0; right: 0; z-index: 6; color: var(--ivory); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; position: absolute; left: 0; right: 0; z-index: 6; }
 .brand { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.025em; }
-.brand b { color: #FF6A3D; font-weight: 800; }
+.brand b { color: #CC3711; font-weight: 800; }
 .mark { height: 28px; width: auto; display: block; flex: none; }
 .top-r { display: flex; align-items: center; gap: 22px; }
 .top-tel { display: none; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
 .lang { display: flex; margin-right: -8px; }
-.lang button { min-width: 44px; height: 44px; font-size: 14px; font-weight: 600; color: rgba(244, 241, 234, .66); position: relative; }
-html[lang='en'] [data-lang='en'], html[lang='es'] [data-lang='es'] { color: var(--ivory); font-weight: 800; }
+.lang button { min-width: 44px; height: 44px; font-size: 14px; font-weight: 600; color: rgba(11, 11, 14, .64); position: relative; }
+html[lang='en'] [data-lang='en'], html[lang='es'] [data-lang='es'] { color: var(--ink); font-weight: 800; }
 html[lang='en'] [data-lang='en']::after, html[lang='es'] [data-lang='es']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 9px; height: 2.5px; background: var(--flame); }
 
 /* ---------- Hero: the phoenix, the name, the phone ----------
    A frame of the film is 703 x 1250 units and the phone inside it is 513 wide, so one size (--pw) drives both.
    Without scripts, with reduced motion or saving data, it is a still phoenix with the phone below it.
    .play (set by film.js) pins the stage and lets the scroll move the film. */
-.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: clip; background: var(--obsidian); color: var(--ivory); }
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: clip; background: var(--ivory); }
 .hero-copy, .track { grid-area: 1 / 1; }
 .hero-copy { position: relative; z-index: 3; align-self: start; display: flex; flex-direction: column; justify-content: flex-end; height: calc(var(--vh) - 96px - env(safe-area-inset-bottom, 0px)); margin: 0 var(--pad); pointer-events: none; }
 .hero-copy > * { pointer-events: var(--touch, auto); }
 h1 { font-size: clamp(32px, 9.4vw, 42px); max-width: 11.5em; }
-.lead { margin-top: 10px; color: rgba(244, 241, 234, .76); font-size: 16px; font-weight: 500; line-height: 1.42; max-width: 33em; }
+.lead { margin-top: 10px; color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1.42; max-width: 33em; }
 .field { margin-top: 16px; }
 .field label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
-.ask { display: flex; gap: 6px; padding: 6px; border-radius: 18px; background: var(--paper); color: var(--ink); transition: box-shadow .2s; }
+.ask { display: flex; gap: 6px; padding: 6px; border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); transition: box-shadow .2s; }
 .ask:focus-within { box-shadow: 0 0 0 4px rgba(232, 69, 30, .46); }
-.ask:has(.see:focus:not(:focus-visible)) { box-shadow: none; } /* a click on the button leaves no ring around the name */
+.ask:has(.see:focus:not(:focus-visible)) { box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); } /* a click on the button leaves no ring around the name */
 .ask input { flex: 1; min-width: 0; height: 50px; padding: 0 4px 0 12px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; caret-color: var(--flame); }
 .ask input::placeholder { color: #736D62; font-weight: 500; opacity: 1; }
 .ask input:focus-visible { outline: none; }
@@ -81,11 +82,11 @@ h1 { font-size: clamp(32px, 9.4vw, 42px); max-width: 11.5em; }
 .see:active { transform: scale(.97); }
 .chips { display: flex; gap: 8px; margin: 0 calc(var(--pad) * -1) 18px; padding: 2px var(--pad); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; height: 44px; padding: 0 16px; border-radius: 12px; background: #19191D; color: var(--ivory); box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .17); font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
-.chip[aria-pressed='true'] { background: var(--ivory); color: var(--ink); box-shadow: none; }
+.chip { flex: none; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(11, 11, 14, .15); font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--ivory); box-shadow: none; }
 .hero-copy .chips { display: none; }
 /* Whoever is not on the list says what they do right there */
-#trade { display: none; scroll-margin: 0 var(--pad); width: clamp(160px, calc(100vw - 206px), 224px); padding: 0 14px; background: var(--paper); color: var(--ink); font-size: 16px; box-shadow: none; caret-color: var(--flame); }
+#trade { display: none; scroll-margin: 0 var(--pad); width: clamp(160px, calc(100vw - 206px), 224px); padding: 0 14px; background: var(--paper); color: var(--ink); font-size: 16px; box-shadow: inset 0 0 0 1.5px rgba(11, 11, 14, .42); caret-color: var(--flame); }
 .other #trade { display: block; }
 html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 #trade::placeholder { color: #736D62; font-weight: 500; opacity: 1; }
@@ -95,7 +96,7 @@ html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 .after { position: relative; z-index: 3; padding: 4px var(--pad) 44px; } /* fit.js brings it up close to the phone */
 .after .chips { transition: opacity .3s; }
 :root:not(.past) .play .after .chips { opacity: 0; } /* on some phones a corner of this row would peek out behind the dock: it comes as soon as the page moves on */
-.note { font-size: 14px; color: rgba(244, 241, 234, .66); text-align: center; }
+.note { font-size: 14px; color: var(--muted); text-align: center; }
 
 .stage { --fy: -19vh; --fs: .86; --fw: calc(var(--pw) * 1.37062); --fh: calc(var(--pw) * 2.43665); position: relative; padding: var(--vh) 0 calc(var(--pw) * .16 + 26px); display: grid; justify-items: center; perspective: 1300px; }
 .film { position: absolute; left: 50%; top: calc(var(--vh) / 2 + var(--cy, 0px)); width: var(--fw); height: var(--fh); pointer-events: none; transform: translate(-50%, -50%) translate3d(0, var(--fy, 0px), 0) scale(var(--fs, 1)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
@@ -107,8 +108,9 @@ html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 .play .track { height: calc(var(--vh) * 2.25); }
 .play .stage { position: sticky; top: 0; height: var(--vh); padding: 0; display: block; overflow: clip; }
 .play .film { z-index: 2; will-change: transform; }
-/* The line of fire is drawn at the place of the phone and behind it: 680 x 1240 film units */
-.edge { position: absolute; left: 50%; top: calc(var(--vh) / 2 + var(--cy, 0px)); width: calc(var(--pw) * 1.328125); height: calc(var(--pw) * 2.421875); pointer-events: none; transform: translate(-50%, -50%) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+/* The line of fire is drawn over the frame of the phone: 680 x 1240 film units */
+.edge { position: absolute; pointer-events: none; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.edge { z-index: 1; }
 .hero:not(.play) .edge { display: none; }
 .play .phone { position: absolute; left: 50%; top: calc(var(--vh) / 2 + var(--cy, 0px)); visibility: hidden; transform: translate(-50%, -50%) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 .play .stage:not(.on) .phone { pointer-events: none; }
@@ -119,14 +121,15 @@ html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 .rest .dock-wa, .rest .hero-cta .btn { background: #232327; color: var(--ivory); }
 
 /* ---------- Phone ---------- */
-/* The frame: one thin line of dark metal. In the opening the fire draws it first and the metal appears as the fire cools down */
+/* The frame: one thin line of dark metal. In the opening it comes out of the fire, white hot, and cools down (line.js) */
 .phone { position: relative; isolation: isolate; width: calc(var(--pw) * 1.02); font-size: calc(var(--pw) / 20); padding: .82em; border-radius: 3.7em; }
 .rim { position: absolute; inset: 0; z-index: -1; border: .2em solid transparent; border-radius: 3.7em; background: linear-gradient(var(--obsidian) 0 0) padding-box, linear-gradient(152deg, #B9B4AC, #5B5956 14%, #3A393B 38%, #302F31 62%, #55524F 86%, #9A958D) border-box; }
-.play .rim { opacity: 0; }
+.phone::before { content: ''; position: absolute; inset: .3em; z-index: -2; border-radius: 3.4em; box-shadow: 0 2.4em 3.6em -1.2em rgba(74, 40, 14, .44), 0 .8em 1.7em -.4em rgba(11, 11, 14, .28); }
+.play .phone::before { opacity: var(--lit, 0); }
 .glass { position: relative; border-radius: 2.9em; overflow: hidden; isolation: isolate; }
-/* The dark that leaves the glass from the foot to the top, warm at its edge */
-.shade { display: none; position: absolute; z-index: 4; inset: calc(.82em - 2px); border-radius: 3em; overflow: hidden; pointer-events: none; } /* two pixels larger than the glass, so its light edge does not show */
-.veil { position: absolute; left: 0; right: 0; top: 0; height: 130%; background: linear-gradient(to top, rgba(48, 18, 7, 0), rgba(46, 17, 7, .10) 4%, rgba(40, 15, 7, .34) 8.5%, rgba(28, 11, 7, .68) 13.5%, rgba(13, 7, 7, .92) 18.5%, var(--obsidian) 23%); }
+/* The paper that leaves the glass from the foot to the top, warm at its edge */
+.shade { display: none; position: absolute; z-index: 4; inset: calc(.82em - 1px); border-radius: 2.95em; overflow: hidden; pointer-events: none; } /* it covers the glass and nothing else: the frame comes out of the fire */
+.veil { position: absolute; left: 0; right: 0; top: 0; height: 130%; background: linear-gradient(to top, rgba(247, 228, 206, 0), rgba(247, 228, 206, .10) 1.1%, rgba(247, 228, 206, .36) 2.8%, rgba(246, 232, 214, .68) 4.7%, rgba(245, 238, 227, .91) 6.8%, var(--ivory) 9%); }
 .play .shade { display: block; }
 .play .on .shade { display: none; }
 .island { position: absolute; z-index: 3; top: 1.15em; left: 50%; width: 5.4em; height: 1.56em; margin-left: -2.7em; border-radius: 1em; background: var(--obsidian); }
@@ -313,7 +316,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 .tip.in::before { opacity: 1; transform: none; }
 .tip.tap::before { transform: scale(.78); background: rgba(23, 19, 15, .36); }
 .tip:not(.tap) { transition: transform .3s var(--out); }
-.hint { position: absolute; left: 0; right: 0; top: var(--hint, -60px); transform: translateY(-50%); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; color: rgba(244, 241, 234, .8); opacity: var(--lit, 0); transition: visibility 0s .3s; pointer-events: none; }
+.hint { position: absolute; left: 0; right: 0; top: var(--hint, -60px); transform: translateY(-50%); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; color: var(--muted); opacity: var(--lit, 0); transition: visibility 0s .3s; pointer-events: none; }
 .handled .hint { opacity: 0; transition: opacity .3s; }
 .ink { fill: none; stroke: #22304F; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 .signed .ink { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.5, 0, .3, 1); }
@@ -471,6 +474,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 .hem-top { top: 0; height: 26px; -webkit-mask-image: linear-gradient(#000 12%, transparent); mask-image: linear-gradient(#000 12%, transparent); }
 .hem-foot { z-index: 19; bottom: 0; height: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 86px); -webkit-mask-image: linear-gradient(transparent, #000 58px); mask-image: linear-gradient(transparent, #000 58px); }
 .hem.light { background: var(--ivory); }
+.rest .hem-top, :root:not(.past) .hem-top { opacity: 0; transition: none; } /* nothing in front of the bird, nor of the top of the phone */
 .hem.off { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .dock a { min-height: 52px; border-radius: 15px; display: flex; align-items: center; transition: transform .2s var(--out); }
 .dock-wa { transition: background .5s, color .5s, transform .2s var(--out); flex: 1; min-width: 0; gap: 11px; padding: 0 14px; background: var(--flame); color: var(--obsidian); line-height: 1.15; }
@@ -483,7 +487,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { transform: translateY(-2px); }
-  .chip:hover { box-shadow: inset 0 0 0 2px rgba(244, 241, 234, .6); }
+  .chip:hover { box-shadow: inset 0 0 0 2px rgba(11, 11, 14, .5); }
   .link:hover, .top-tel:hover, .faq summary:hover { color: var(--ember); }
   .ways a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 }
@@ -542,11 +546,13 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .brand { font-size: 20px; }
   .mark { height: 32px; }
   .top-tel { display: block; }
-  .top-r { text-shadow: 0 0 10px var(--obsidian), 0 0 4px var(--obsidian); }
+  /* the bird has nothing around it, so it flies in front of the header, like a real one */
+  .play .stage { z-index: 7; pointer-events: none; }
+  .play .stage.on .phone { pointer-events: auto; }
   .hero { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); column-gap: 40px; padding-inline: max(48px, calc((100vw - 1144px * var(--z, 1)) / 2)); }
   .hero-copy { grid-area: 1 / 1; height: calc(100vh / var(--z, 1)); min-height: 640px; margin: 0; justify-content: center; }
   .hero-copy, .top { zoom: var(--z, 1); }
-  h1, .lead, .field label, .link { text-shadow: 0 0 16px rgba(5, 5, 7, .9); }
+  h1, .lead, .field label, .link { text-shadow: 0 0 16px rgba(244, 241, 234, .9); }
   .track, .after { grid-column: 2; }
   .track { grid-row: 1; }
   h1 { font-size: clamp(50px, 5.3vw, 78px); line-height: .99; }

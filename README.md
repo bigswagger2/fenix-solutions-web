@@ -10,7 +10,7 @@ Sitio estático, sin frameworks ni dependencias: `index.html`, `es/index.html`, 
 | Los negocios del ejemplo y la app que ve cada uno | `src/demo.js` (pantalla de inicio) y `src/tabs.js` (las otras secciones, el chat, el panel) |
 | Colores, tamaños, animaciones | `src/styles.css` |
 | Comportamiento | `src/main.js` |
-| Apertura: el fénix que se vuelve teléfono | `src/film.js`, y `src/fit.js` para su tamaño y lugar |
+| Apertura: el fénix que se vuelve teléfono | `src/film.js`, `src/line.js` para el metal al rojo que dibuja el teléfono, y `src/fit.js` para su tamaño y lugar |
 
 Imágenes, en `assets/fenix/`:
 
@@ -18,9 +18,9 @@ Imágenes, en `assets/fenix/`:
 | --- | --- |
 | `f00` | La primera imagen del fénix, la que se ve al abrir |
 | `i00` a `i23` | El fénix en reposo |
-| `b/` y `s/` | El vuelo, 39 imágenes: `b` para pantallas nítidas y computadoras, `s` para las demás |
+| `b/` y `s/` | El vuelo, 41 imágenes con el fondo transparente, donde se enciende el ala blanca: `b` para pantallas nítidas y computadoras, `s` para las demás |
+| `c/` | El fénix del cierre, nacido sobre negro |
 | `m/` y `n/` | Las fotos de los negocios, en dos tamaños |
-| `fuego` | El fuego con el que se dibuja la línea del teléfono |
 
 Después de editar:
 
@@ -47,7 +47,7 @@ fenixsolutions.app lo responde un Worker de Cloudflare llamado `fenix-solutions`
 
 Para publicar:
 
-1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.0.3`). Una etiqueta ya usada no se mueve nunca.
+1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.1.1`). Una etiqueta ya usada no se mueve nunca.
 2. Sube los cambios y la etiqueta.
 3. Pon esa etiqueta en `VERSION` y despliega `worker.js` en Cloudflare.
 
@@ -58,7 +58,8 @@ Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
 | `v1.0.0` | La primera landing |
 | `v2.0.0` | El rediseño con la app de ejemplo a nombre del visitante |
 | `v3.0.1` | El fénix que se vuelve teléfono |
-| `v3.0.2` | La misma, corregida pantalla por pantalla |
+| `v3.0.2` | La misma, corregida pantalla por pantalla: la última con la portada negra |
+| `v3.1.0` | La portada sobre el crema de la tarjeta |
 
 Si añades un tipo de archivo o una página nueva, añádelos también en `worker.js`: lo que no está en su lista responde 404.
 

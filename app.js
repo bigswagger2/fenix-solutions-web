@@ -564,19 +564,180 @@ if (at === 2) return chat.slice(2).map(([q], i) => [say(q, l), people[i][0], ...
 if (at === 3) return own.map((r, i) => [people[i][0], r[0], people[i][1], 'ok']);
 return [...fresh, ...own].slice(0, 4);
 }
+const BOX = [340, 620];                       // half the canvas
+const ACROSS = 261.12, DOWN = 535.9, ROUND = 94.72, METAL = 21; // half the phone, its corner and how thick the frame is
+const BEND = ROUND - METAL / 2, FOOT = ACROSS - ROUND, ARC = BEND * Math.PI / 2, FLANK = 2 * (DOWN - ROUND);
+const HALF = 2 * (FOOT + ARC) + FLANK;        // along the metal, from the middle of the foot to the middle of the top
+function point(u) {
+const y = DOWN - ROUND;
+if (u < FOOT) return [u, y + BEND, 0, 1];
+if (u < FOOT + ARC) { const f = (u - FOOT) / BEND; return [FOOT + BEND * Math.sin(f), y + BEND * Math.cos(f), Math.sin(f), Math.cos(f)]; }
+if (u < FOOT + ARC + FLANK) return [FOOT + BEND, y - (u - FOOT - ARC), 1, 0];
+if (u < HALF - FOOT) { const f = (HALF - FOOT - u) / BEND; return [FOOT + BEND * Math.sin(f), -y - BEND * Math.cos(f), Math.sin(f), -Math.cos(f)]; }
+return [Math.max(0, HALF - u), -y - BEND, 0, -1];
+}
+const HEAT = `precision highp float;
+vec3 heat(float t){
+vec3 c=mix(vec3(.0196,.0196,.0275),vec3(.25,.040,.024),smoothstep(.01,.13,t));
+c=mix(c,vec3(.60,.105,.038),smoothstep(.10,.27,t));
+c=mix(c,vec3(.910,.271,.118),smoothstep(.24,.44,t));
+c=mix(c,vec3(.980,.540,.150),smoothstep(.42,.62,t));
+c=mix(c,vec3(1.,.790,.360),smoothstep(.60,.80,t));
+return mix(c,vec3(1.,.955,.810),smoothstep(.78,.98,t));
+}`;
+const METAL_W = 13, LIGHT = [78, 560, 88];           // half the ribbon of the metal, and how far the light goes: to each side, behind the head and ahead of it
+const RIBBON = `attribute vec3 a;uniform float time;varying float live;
+void main(){gl_Position=vec4(a.x/${BOX[0]}.,-a.y/${BOX[1]}.,0.,1.);live=.97+.05*sin(a.z*.045-time*5.)*sin(a.z*.017+time*2.1);}`;
+const PLACE = `uniform float h,on,time,roof;uniform vec3 at,size;varying float live;
+const float R=${ROUND.toFixed(3)},B=${BEND.toFixed(3)},W=${(METAL / 2).toFixed(3)},A=${ARC.toFixed(3)};
+vec2 p;float d,s,back,w,born;
+void find(){
+p=vec2(gl_FragCoord.x-at.x,at.y-gl_FragCoord.y)/at.z;vec2 q=abs(p)-size.xy+R;
+float F=size.x-R,V=size.y-R,H=2.*(F+A+V),x=sqrt(p.x*p.x+30.),low=step(0.,p.y),u;
+if(min(q.x,q.y)>0.){d=length(q)-B;u=F+B*atan(q.x,q.y);u=mix(H-u,u,low);}
+else if(q.x>q.y){d=q.x-B;u=F+A+V-p.y;}
+else{d=q.y-B;u=mix(H-x,x,low);}
+s=h-u;back=max(s,0.);w=W*(1.-exp(-(back+3.4)/46.))*step(0.,s);born=smoothstep(0.,30.,h);
+}
+vec4 light(){
+float e=length(vec2(max(max(d-w,-d-w*1.09),0.),max(-s,0.))),e2=e*e,far=s*s+d*d;
+vec2 a=max(1.-back*vec2(${(1 / LIGHT[1]).toFixed(6)},.003333),0.),b=max(1.-e2*vec2(.000526,.000173),0.),c=max(1.-far*vec2(.0025,.0125),0.);
+float g=on*(live*(a.x*a.x*a.x*(.26*exp(-.385*e)+.13*exp(-.00526*e2))+a.y*a.y*a.y*a.y*(.10*b.x*b.x*b.x+.055*b.y*b.y))+dot(c*c*c,vec2(.26,.20)))*smoothstep(roof,roof+24.,p.y);
+float grain=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.0039*step(.002,g);
+return vec4(mix(vec3(.955,.360,.120),vec3(1.,.700,.300),1./(1.+.3*e))*g+grain,g+grain);
+}`;
+const LIGHT_F = `precision highp float;${PLACE}
+void main(){find();gl_FragColor=light()*born;}`;
+const METAL_F = `${HEAT}
+${PLACE}
+void main(){
+find();vec4 glow=light();
+float in_=w*1.09,r=clamp(d<0.?d/max(in_,.01):d/max(w,.01),-1.,1.);
+float body=clamp(min(w-d,in_+d)*at.z+.5,0.,1.)*min(1.,2.*w*at.z);
+float line=W-size.z,rim=clamp((d-line)*at.z+.5,0.,1.)*smoothstep(40.,130.,back);
+float black=exp(-back/104.)*on*live*(1.08-.42*r*r),edge=exp(-back/300.)*on*live;
+black+=edge*.30*exp(-max(line-d,0.)/3.4)*smoothstep(60.,200.,back);
+edge*=1.04-.30*pow(abs(d-(W+line)*.5)/(size.z*.5),2.);
+float t=mix(black,edge,rim);
+vec3 c=heat(t);
+float seed=on*(1.-smoothstep(.1,1.9,length(vec2(s*.8,d))));c=mix(c,vec3(1.,.965,.84),seed);body=max(body,seed); // the point of light that leads
+float g=.5+dot(p,vec2(.4695,.8829))/(2.*dot(size.xy,vec2(.4695,.8829)));
+vec3 cold=mix(vec3(.725,.706,.675),vec3(.357,.349,.337),clamp(g/.14,0.,1.));
+cold=mix(cold,vec3(.227,.224,.231),clamp((g-.14)/.24,0.,1.));cold=mix(cold,vec3(.188,.184,.192),clamp((g-.38)/.24,0.,1.));
+cold=mix(cold,vec3(.333,.322,.310),clamp((g-.62)/.24,0.,1.));cold=mix(cold,vec3(.604,.584,.553),clamp((g-.86)/.14,0.,1.));
+c=mix(c,cold,rim*(1.-smoothstep(.02,.16,t)));
+gl_FragColor=max(vec4(c*body,body)+glow*(1.-body),0.)*born;
+}`;
+const SPARK_V = `attribute vec4 a;attribute vec2 b;uniform vec4 at;varying float turn,size,hot,wide;
+void main(){gl_Position=vec4((at.x+a.x*at.z)/at.w*2.-1.,(at.y-a.y*at.z)/(at.w*${(BOX[1] / BOX[0]).toFixed(6)})*2.-1.,0.,1.);turn=a.z;hot=b.x;wide=b.y*at.z;size=a.w*at.z+wide*2.+3.;gl_PointSize=size;}`;
+const SPARK_F = `${HEAT}
+varying float turn,size,hot,wide;
+void main(){
+vec2 v=(gl_PointCoord-.5)*size;float c=cos(turn),s=sin(turn);v=vec2(c*v.x+s*v.y,c*v.y-s*v.x);
+float far=size*.5-1.5-wide,k=clamp(v.x/max(far,.5)*.5+.5,0.,1.);
+float d=length(vec2(max(abs(v.x)-far,0.),v.y))-wide*mix(.55,1.,k);
+float a=clamp(.5-d,0.,1.)*mix(.12,1.,k*k)*smoothstep(0.,.30,hot);
+gl_FragColor=vec4(heat(.47+.24*hot)*a,a);
+}`;
+function openLine(canvas) {
+const gl = canvas.getContext('webgl', { antialias: false, depth: false });
+if (!gl) return plainLine(canvas);
+const N = 48, data = new Float32Array(N * 6), sparks = [];
+let metal, shine, dots, ribbons, cloud, stops, place = null, last = 0, was = null, debt = 0, lost = false;
+const make = (v, f, names) => {
+const p = gl.createProgram();
+for (const [type, code] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(p, s); }
+gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.linkProgram(p);
+return Object.assign({ p }, ...names.map(n => ({ [n]: gl.getUniformLocation(p, n) })));
+};
+const store = (what, use) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, what, use); return b; };
+function begin() {
+const names = ['h', 'on', 'time', 'roof', 'at', 'size'];
+metal = make(RIBBON, METAL_F, names); shine = make(RIBBON, LIGHT_F, names); dots = make(SPARK_V, SPARK_F, ['at']);
+stops = [0]; for (const [long, n] of [[FOOT, 8], [ARC, 10], [FLANK, 42], [ARC, 10], [FOOT, 8]]) for (let i = 0, from = stops.at(-1); i < n; i++) stops.push(from + long * (i + 1) / n);
+const mesh = [];
+for (const [a, b] of [[-LIGHT[0], -METAL_W], [METAL_W, LIGHT[0]], [-METAL_W, METAL_W]]) for (const side of [1, -1]) for (const u of stops) {
+const [x, y, nx, ny] = point(u); for (const o of [a, b]) mesh.push(side * (x + nx * o), y + ny * o, u);
+}
+ribbons = store(new Float32Array(mesh), gl.STATIC_DRAW);
+cloud = store(data, gl.DYNAMIC_DRAW);
+gl.enableVertexAttribArray(0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+canvas.addEventListener('webglcontextrestored', () => { lost = false; begin(); });
+begin();
+function fly(h, dt, on) {
+const run = was === null ? 0 : h - was, pace = dt ? Math.min(1500, Math.max(-1500, run / dt)) : 0; was = h;
+if (on && h > 0 && h < HALF + 20) debt = Math.min(5, debt + dt * 8 + Math.abs(run) * .017);
+for (; debt >= 1; debt--) for (const side of [1, -1]) if (sparks.length < N) {
+const [x, y, nx, ny] = point(Math.min(h, HALF)), v = 40 + 190 * Math.random() ** 1.8, a = Math.atan2(ny, nx) + (Math.random() - .5) * 2, go = pace * (.2 + .4 * Math.random());
+sparks.push({ x: side * x, y, vx: side * (v * Math.cos(a) + go * ny), vy: v * Math.sin(a) - go * nx - 40 * Math.random(), age: 0, life: .14 + .3 * Math.random(), size: .6 + .7 * Math.random() ** 2 });
+}
+let n = 0;
+for (let i = sparks.length - 1; i >= 0; i--) {
+const s = sparks[i], q = (s.age += dt) / s.life;
+if (q >= 1) { sparks.splice(i, 1); continue; }
+const drag = Math.exp(-2.8 * dt); s.vx *= drag; s.vy = s.vy * drag + 380 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+const room = Math.min(1, Math.max(0, Math.min(BOX[0] - Math.abs(s.x), BOX[1] - Math.abs(s.y)) / 24));
+data.set([s.x, s.y, Math.atan2(s.vy, s.vx), Math.min(9, 1 + Math.hypot(s.vx, s.vy) * .013), (1 - q) * room, s.size], n++ * 6);
+}
+return n;
+}
+function follow({ p, ...at }, which, from, to, [x, y, k, across, down, edge, roof], h, on, t) {
+let i = 0, j = stops.length - 1; while (stops[i + 1] <= from) i++; while (stops[j - 1] >= to) j--;
+if (from >= HALF || j <= i) return;
+gl.useProgram(p); gl.uniform1f(at.h, h); gl.uniform1f(at.on, on); gl.uniform1f(at.time, t / 1000 % 600); gl.uniform1f(at.roof, roof); gl.uniform3f(at.at, x, canvas.height - y, k); gl.uniform3f(at.size, across, down, edge);
+for (const n of which) gl.drawArrays(gl.TRIANGLE_STRIP, 2 * (n * stops.length + i), 2 * (j - i + 1));
+}
+const wipe = () => { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); };
+return {
+seat(...now) { place = now; },
+paint(h, cool, t) {
+if (lost || !place) return;
+const dt = Math.min(.05, Math.max(0, (t - last) / 1000)), n = fly(h, dt, cool < .5), on = 1 - cool, [x, y, k] = place; last = t;
+gl.viewport(0, 0, canvas.width, canvas.height); wipe();
+gl.bindBuffer(gl.ARRAY_BUFFER, ribbons); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+follow(shine, [0, 1, 2, 3], Math.max(0, h - LIGHT[1]), h + LIGHT[2], place, h, on, t);
+follow(metal, [4, 5], 0, h + LIGHT[2], place, h, on, t);
+if (!n) return;
+gl.useProgram(dots.p); gl.bindBuffer(gl.ARRAY_BUFFER, cloud); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16);
+gl.uniform4f(dots.at, x, canvas.height - y, k, canvas.width); gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(1);
+},
+clear() { if (!lost) wipe(); sparks.length = 0; was = null; },
+lost: () => lost,
+};
+}
+function plainLine(canvas) {
+const cx = canvas.getContext('2d'), HOT = [[0, 5, 5, 7], [.12, 64, 10, 6], [.26, 153, 27, 10], [.44, 232, 69, 30], [.62, 250, 138, 38], [.80, 255, 201, 92], [1, 255, 244, 207]];
+const tone = t => { const i = Math.max(1, HOT.findIndex(c => c[0] >= t)), [a, b] = [HOT[i - 1], HOT[i]], f = (t - a[0]) / (b[0] - a[0]); return `rgb(${[1, 2, 3].map(n => Math.round(a[n] + (b[n] - a[n]) * f))})`; };
+let place = [0, 0, 1];
+const clear = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, canvas.width, canvas.height); };
+return {
+seat(...now) { place = now; },
+paint(h, cool) {
+const [x0, y0, k] = place, run = Math.min(h, HALF), wide = u => METAL / 2 * (1 - Math.exp(-(h - u + 3) / 46));
+clear(); cx.setTransform(k, 0, 0, k, x0, y0);
+for (let u = 0; u < run; u += 7) {
+const ends = [Math.max(0, u - 1.5), Math.min(run, u + 7)].map(v => { const [x, y, nx, ny] = point(v), w = wide(v); return [x + nx * w, y + ny * w, x - nx * w, y - ny * w]; });
+cx.fillStyle = tone(Math.min(1, Math.exp(-(h - u) / 104)) * (1 - cool)); cx.beginPath();
+for (const side of [1, -1]) { const [[a, b, c, d], [e, f, g, i]] = ends; cx.moveTo(side * a, b); cx.lineTo(side * e, f); cx.lineTo(side * g, i); cx.lineTo(side * c, d); cx.closePath(); }
+cx.fill();
+}
+},
+clear, lost: () => false,
+};
+}
 const LOOP = 24;
 const BREATH = 4600;
-const FLIGHT = [[5,25,24,67,77,55,41,30],[8,24,24,69,78,55,41,30],[11,23,24,72,79,55,41,31],[14,21,23,76,81,56,41,31],[16,19,23,79,82,56,41,31],[18,18,23,82,82,56,40,33],[20,18,22,83,84,58,42,30],[22,17,21,84,86,59,42,30],[23,16,21,86,87,59,42,30],[25,15,19,87,90,62,43,29],[26,15,17,87,93,63,42,30],[28,14,15,87,96,67,40,33],[29,14,13,87,98,67,40,33],[31,15,11,85,101,71,39,35],[32,15,9,84,103,73,40,31],[33,16,9,82,104,73,40,31],[35,13,7,85,108,76,39,32],[36,14,7,83,109,76,39,37],[38,15,6,80,111,86,43,28],[40,15,7,80,111,85,43,28],[41,19,7,75,112,86,47,24],[43,17,8,80,111,71,37,40],[44,16,9,84,111,72,37,35],[45,13,10,90,109,66,39,37],[47,8,15,102,105,62,36,40],[48,5,18,110,102,59,36,44],[49,2,20,116,97,63,44,29],[50,1,21,119,96,62,44,29],[51,0,21,120,97,63,44,29],[52,0,21,120,98,63,44,29],[54,0,28,120,92,56,42,32],[55,0,27,120,92,58,42,33],[56,3,27,117,93,60,41,35],[58,4,25,114,93,66,41,32],[59,4,24,116,96,69,40,39],[61,4,23,112,93,73,46,28],[63,4,22,111,97,78,46,26],[64,11,22,104,98,79,46,22],[66,16,21,94,99,81,50,19]];
+const FLIGHT = [[5,25,24,65,78,48,75],[8,24,22,67,82,50,79],[11,22,21,68,85,49,81],[14,20,20,68,88,51,83],[16,19,20,68,90,48,83],[18,18,18,67,93,51,88],[20,17,16,68,96,52,90],[22,17,13,69,101,54,94],[24,17,11,68,104,55,89],[26,18,9,66,109,59,87],[29,17,8,68,112,58,95],[31,17,8,71,112,58,88],[33,19,8,71,110,58,90],[35,18,10,77,110,57,89],[37,14,10,85,106,58,90],[38,12,10,89,107,58,90],[39,10,10,94,108,59,91],[40,8,10,98,109,60,91],[41,6,10,102,104,60,92],[42,4,18,106,97,53,85],[43,3,18,110,98,53,85],[44,1,18,114,99,54,86],[45,0,18,117,96,54,86],[46,0,25,119,90,48,80],[47,0,25,120,91,48,80],[48,0,29,120,79,45,77],[49,0,29,120,79,45,77],[50,0,28,120,82,47,78],[51,0,28,120,82,47,78],[52,0,27,120,83,49,81],[53,1,26,119,85,52,80],[54,2,26,118,86,54,80],[55,4,25,116,88,56,81],[56,6,25,114,88,58,80],[57,8,24,112,89,60,81],[58,9,24,110,90,61,81],[59,10,23,108,88,63,81],[60,12,23,104,89,64,81],[62,13,22,99,92,65,81],[64,14,22,95,89,64,80],[66,19,21,88,87,62,82]];
 const LAST = 66;                        // the last frame
 const SIDE_PX = 1600;
 const STILL = [244, -144, 1080, 1920];  // where the still goes in that square,
 const BAND = [244, 202, 1080, 1228];    // and where the loop goes
 const BIRD = FLIGHT.length + 1;         // picture 0 is the still
 const FLY = .64;                        // the part of the scroll that the flight takes
-const EDGE = [340, 620];           // half the width and half the height of the canvas of the line
-const BRUSH = [120, 520, 36, 50, 8]; // its size, what is inside the edge, what goes ahead of the head, and how many there are
-const ARC = 45 * Math.PI, FOOT = 166, FLANK = 882, HALF = 2 * (FOOT + ARC) + FLANK; // from the middle of the foot to the middle of the top
-function openFilm({ onLayout, onAlive, onLand, onFirst, onFull }) {
+function openFilm({ onLayout, onLand, onFirst, onFull }) {
 const root = document.documentElement;
 const [hero, track, stage, box, copy, phone, veil, rim] = ['#top', '#track', '#stage', '#film', '.hero-copy', '.phone', '.veil', '.rim'].map(s => document.querySelector(s));
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -584,24 +745,24 @@ const soft = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 const still = box.querySelector('img');
 const sheet = alpha => { const c = document.createElement('canvas'); return [c, c.getContext('2d', { alpha })]; };
 const [cv, cx] = sheet(true); // the bird
-const [ev, ex] = sheet(true);  // the line
+const ev = document.createElement('canvas'); // the line
 cv.width = cv.height = SIDE_PX;
 ev.className = 'edge'; ev.setAttribute('aria-hidden', 'true');
-const bird = [], loop = [];
-let brush = null;
+const bird = [], loop = [], waiting = new Set();
 let geo = {}, cur = 0, goal = 0, frozen = null, held = 0, ride = 0;
 let LIT = .24; // when the fire starts
-let alive = false, raf = 0, last = 0, drew = 0, mix = 0, trace = 0, born = 0, shown = -1, lit = false;
-/* Pictures: the brush, a coarse flight, the photo of the example, the loop and then the rest. A visitor who is already scrolling gets the flight first.
-Sharp screens and computers take the 1080 px set; the others one that weighs a third less and looks the same on them. */
-const set = innerWidth >= 500 || devicePixelRatio > 2.7 ? 'b/' : 's/';
+let alive = false, raf = 0, last = 0, drew = 0, mix = 0, trace = 0, born = 0, shown = -1, lit = false, gone = 0;
+/* Pictures: a coarse flight, the photo of the example, the loop and then the rest. A visitor who is already scrolling gets the flight first.
+Sharp screens and computers take the 1080 px set; the others one that weighs a third less and looks the same on them.
+They come in the format of the photo that is already on the screen: AVIF, or WebP on phones that do not know it. */
+let kind = 'avif', set = innerWidth >= 500 || devicePixelRatio > 2.7 ? 'b/' : 's/';
 const two = i => String(i).padStart(2, '0');
 const fetchPic = name => new Promise(done => {
 const m = new Image();
 m.fetchPriority = 'low';
 m.onload = () => done(m);
 m.onerror = () => done(null);
-m.src = `${box.dataset.dir}${name}.webp?v=${box.dataset.v}`;
+m.src = `${box.dataset.dir}${name}.${kind}?v=${box.dataset.v}`;
 });
 const flight = [], beats = Array.from({ length: LOOP }, (_, i) => i), again = new Set();
 for (const step of [5, 2, 1]) for (let i = step; i < BIRD; i += step) if (!flight.includes(i)) flight.push(i);
@@ -615,124 +776,51 @@ const breathing = beats.length && (!flight.length || (flight.length <= ROUGH && 
 const i = (breathing ? beats : flight).shift(), name = breathing ? `i${two(i)}` : set + two(i);
 const m = await fetchPic(name);
 if (!m) { if (!again.has(name)) { again.add(name); (breathing ? beats : flight).push(i); } continue; } // one more try on a shaky connection
-if (breathing) { loop[i] = m; if (loop.filter(Boolean).length === LOOP) { alive = true; onAlive(paintLoop); wake(); } } else { bird[i] = m; shown = -1; wake(); }
+if (breathing) { loop[i] = m; if (loop.filter(Boolean).length === LOOP) { alive = true; wake(); } } else { bird[i] = m; shown = -1; if (i < 4) ahead(i); wake(); }
 }
 if (!--busy) onFull();
+}
+function ahead(i) {
+if (!i || !bird[i]?.decode || waiting.has(i)) return;
+waiting.add(i);
+bird[i].decode().catch(() => {}).then(() => { waiting.delete(i); wake(); });
 }
 const frame = i => (i ? FLIGHT[i - 1][0] : 0);
 function paintBird(t) {
 const f = clamp(cur / FLY) * LAST;
 let i = 0;
-for (let n = 1; n < BIRD; n++) if (bird[n] && Math.abs(frame(n) - f) < Math.abs(frame(i) - f)) i = n;
+for (let n = 1; n < BIRD; n++) if (bird[n] && !waiting.has(n) && Math.abs(frame(n) - f) < Math.abs(frame(i) - f)) i = n;
 if (i === shown && !mix && !trace) return;
 trace = mix; // once the breathing has faded, one last clean picture, or a trace of it would stay
-if (mix < 1 || i !== shown) { draw(i); bird[i + 2 * Math.sign(goal - cur || 1)]?.decode?.().catch(() => {}); }
+if (i !== shown) for (const n of [2, 3]) ahead(i + n * Math.sign(goal - cur || 1));
+draw(i, 1 - mix);
 shown = i;
 if (mix) paintLoop(cx, t - born, mix, ...BAND);
 }
-function draw(i) {
-cx.globalAlpha = 1;
+function draw(i, alpha = 1) {
 cx.clearRect(0, 0, SIDE_PX, SIDE_PX);
-if (!i) { cx.drawImage(still, ...STILL); return even(cx, ...STILL); }
-const u = SIDE_PX / 120, [, x, y, w, h, t, x2, w2] = FLIGHT[i - 1];
-cx.drawImage(bird[i], x * u, y * u, w * u, h * u);
-even(cx, x * u, y * u, w * u, h * u);
-cx.clearRect(x * u, (y + t) * u, (x2 - x) * u, (h - t) * u);
-cx.clearRect((x2 + w2) * u, (y + t) * u, (x + w - x2 - w2) * u, (h - t) * u);
-}
-function even(ctx, ...area) {
-ctx.globalCompositeOperation = 'lighten'; ctx.fillStyle = '#050507';
-ctx.fillRect(...area);
-ctx.globalCompositeOperation = 'source-over';
+if (alpha <= 0) return;
+cx.globalAlpha = alpha;
+if (!i) cx.drawImage(still, ...STILL);
+else { const u = SIDE_PX / 120, [, x, y, w, h] = FLIGHT[i - 1]; cx.drawImage(bird[i], x * u, y * u, w * u, h * u); }
+cx.globalAlpha = 1;
 }
 function paintLoop(ctx, t, alpha, x, y, w, h) {
 if (!alive) return;
 const p = (Math.max(0, t) / BREATH * LOOP) % LOOP, i = p | 0;
-ctx.globalAlpha = alpha; ctx.drawImage(loop[i], x, y, w, h);
+ctx.globalCompositeOperation = 'lighter'; // each picture gives its part and together they add up to one, so no edge is seen twice
+ctx.globalAlpha = alpha * (1 - p + i); ctx.drawImage(loop[i], x, y, w, h);
 ctx.globalAlpha = alpha * (p - i); ctx.drawImage(loop[(i + 1) % LOOP], x, y, w, h);
-ctx.globalAlpha = 1;
-even(ctx, x, y, w, h);
+ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
-const edge = new Path2D(`M0 -531H-166A90 90 0 0 0 -256 -441V441A90 90 0 0 0 -166 531H166A90 90 0 0 0 256 441V-441A90 90 0 0 0 166 -531Z`);
-const [spark, sx] = sheet(true);
-spark.width = spark.height = 64;
-const g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
-[[0, .95, '255,214,130'], [.16, .62, '250,168,62'], [.42, .20, '226,84,24'], [1, 0, '160,40,12']].forEach(([o, a, c]) => g.addColorStop(o, `rgba(${c},${a})`));
-sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
-function point(u) {
-if (u < FOOT) return [u, 531, Math.PI / 2];
-if (u < FOOT + ARC) { const f = (u - FOOT) / 90; return [166 + 90 * Math.sin(f), 441 + 90 * Math.cos(f), Math.PI / 2 - f]; }
-if (u < FOOT + ARC + FLANK) return [256, 441 - (u - FOOT - ARC), 0];
-if (u < HALF - FOOT) { const f = (u - FOOT - ARC - FLANK) / 90; return [166 + 90 * Math.cos(f), -441 - 90 * Math.sin(f), -f]; }
-return [HALF - u, -531, -Math.PI / 2];
-}
-const parts = [[0, FOOT], [FOOT, FOOT + ARC, 1], [FOOT + ARC, FOOT + ARC + FLANK], [FOOT + ARC + FLANK, HALF - FOOT, 1], [HALF - FOOT, HALF]];
-function stroke(k, side, n, h, alpha) {
-const [w, tall, inside, ahead] = BRUSH, top = h + ahead;
-const lay = (mid, from, to) => {
-const [x, y, turn] = point(mid), c = Math.cos(turn), s = Math.sin(turn);
-from = Math.max(from, top - tall); to = Math.min(to, top);
-if (to <= from) return;
-ex.setTransform(k * side * c, k * s, -k * side * s, k * c, k * (EDGE[0] + side * x), k * (EDGE[1] + y));
-ex.drawImage(brush, n * w, top - to, w, to - from, -inside, mid - to, w, to - from);
-};
-ex.globalAlpha = alpha;
-for (const [from, to, bend] of parts) {
-const a = Math.max(from, h + ahead - tall), b = Math.min(to, h + ahead);
-if (b <= a) continue;
-if (!bend) {
-const [x0, y0, x1, y1] = from === 0 ? [0, 491, FOOT, 620] : to === HALF ? [0, -620, FOOT, -491] : [216, -441, 340, 441];
-ex.save();
-ex.setTransform(k * side, 0, 0, k, k * EDGE[0], k * EDGE[1]);
-ex.beginPath(); ex.rect(x0, y0, x1 - x0, y1 - y0); ex.clip();
-lay((from + to) / 2, a - 9, b + 9);
-ex.restore();
-continue;
-}
-const step = ARC / 10, low = from === FOOT, last = Math.min(9, Math.floor((b - from) / step)), wing = (f, r) => (low ? [166 + r * Math.sin(f), 441 + r * Math.cos(f)] : [166 + r * Math.cos(f), -441 - r * Math.sin(f)]);
-for (let i = Math.floor((a - from) / step); i <= last; i++) {
-const q = from + step * i, f = (q - from) / 90;
-ex.save();
-ex.setTransform(k * side, 0, 0, k, k * EDGE[0], k * EDGE[1]);
-ex.beginPath(); ex.moveTo(...wing(f, 40)); ex.lineTo(...wing(f, 190)); ex.lineTo(...wing(f + step / 90, 190)); ex.lineTo(...wing(f + step / 90, 40)); ex.clip();
-lay(q + step / 2, q - 9, q + step + 9);
-ex.restore();
-}
-}
-}
-const embers = Array.from({ length: 26 }, (_, i) => { const r = n => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); }; return { side: i % 2 ? 1 : -1, born: r(12.9) * .96, size: .45 + .55 * r(78.2), sway: r(37.7) * 2 - 1, life: 190 + 340 * r(4.1) }; });
+let line = null;
+const lightLine = () => { if (!line) { line = openLine(ev); seatLine(); } };
 function paintLine(t) {
-const k = ev.width / (2 * EDGE[0]), h = reach(cur), cool = clamp((cur - CLOSED) / (.97 - CLOSED));
-ex.setTransform(1, 0, 0, 1, 0, 0); ex.clearRect(0, 0, ev.width, ev.height);
-if (h <= 0 || cool >= 1) return;
-const y = point(Math.min(h, HALF))[1], ends = 1 - soft(cool), run = Math.min(h, HALF);
-const heat = ex.createLinearGradient(0, y, 0, y + 560);
-heat.addColorStop(0, 'rgb(238,122,34)'); heat.addColorStop(.3, 'rgb(205,72,20)'); heat.addColorStop(1, 'rgb(158,42,13)');
-ex.strokeStyle = heat;
-const long = h - 14; // it ends a little behind the tip of the flame, with a round end
-if (long < HALF) { ex.setLineDash([2 * Math.max(0, long), HALF * 4]); ex.lineDashOffset = Math.max(0, long) - HALF; }
-ex.lineCap = 'round';
-ex.setTransform(k, 0, 0, k, k * EDGE[0], k * EDGE[1]);
-if (long > 0) for (const [w, a] of [[34, .05], [20, .07], [10, .13], [4.6, .92]]) { ex.lineWidth = w; ex.globalAlpha = a * ends; ex.stroke(edge); }
-ex.setLineDash([]);
-ex.globalCompositeOperation = 'lighter'; // light adds up: the pieces of the brush join without seams
-if (brush) for (const side of [1, -1]) { // both sides start as one flame, then each burns its own way, and at the top they are one again
-const v = h / 58 + t / 130 + (side > 0 ? 0 : 8 * soft((h - 480) / 940)), n = Math.floor(v), f = v - n, fade = .74 * ends * soft(h / 120);
-stroke(k, side, n % BRUSH[4], h, fade * (1 - f)); stroke(k, side, (n + 1) % BRUSH[4], h, fade * f);
-}
-const dot = (x, y, w, tall, a) => { ex.globalAlpha = a; ex.drawImage(spark, x - w, y - tall, w * 2, tall * 2); };
-ex.setTransform(k, 0, 0, k, k * EDGE[0], k * EDGE[1]);
-const head = h < HALF ? 1 : clamp(1 - (h - HALF) / 260);
-if (head) { const p = point(run), near = soft(1 - Math.abs(p[0]) / 150), start = 1 - soft(h / 200); for (const side of [1, -1]) { dot(side * p[0], p[1], 92 + 60 * near, 92, .34 * head); if (start) dot(side * p[0], p[1], 16 + 40 * start, 12 + 10 * start, start * soft((cur - LIT) / .02)); } }
-for (const e of embers) {
-const from = e.born * HALF, q = (h - from) / e.life;
-if (q <= 0 || q >= 1) continue;
-const p = point(from), r = 3 + 3.4 * e.size;
-dot(e.side * p[0] + e.sway * 48 * q + 7 * Math.sin(q * 9 + from), p[1] - (70 + 190 * e.size) * q, r, r * (1.5 + e.size), (1 - q) ** 1.3 * e.size * ends);
-}
-ex.globalCompositeOperation = 'source-over';
+lightLine();
+if (cur <= LIT || cur >= .97) line.clear(); else line.paint(reach(cur), soft((cur - CLOSED) / (.97 - CLOSED)), t);
 }
 const CLOSED = .76;
+const glass = h => clamp((h - 235) / 1383); // how much of the glass has lit up: it follows the heads, and its top waits until they meet
 const reach = c => (c < CLOSED ? HALF * clamp((c - LIT) / (CLOSED - LIT)) ** 1.3 : HALF + (c - CLOSED) * 2900);
 function measure() {
 hero.classList.toggle('play', innerHeight >= 480 || innerWidth >= 1000);
@@ -742,36 +830,48 @@ geo.len = Math.max(1, track.offsetHeight - stage.offsetHeight);
 geo.on = hero.classList.contains('play');
 geo.unit = geo.pw / 512;
 climb();
-const k = geo.unit * Math.min(2, devicePixelRatio), w = Math.round(2 * EDGE[0] * k);
-if (ev.width !== w) { ev.width = w; ev.height = Math.round(2 * EDGE[1] * k); }
+seatLine();
 onLayout(geo);
+}
+function seatLine() {
+const dpr = Math.min(3, devicePixelRatio), k = geo.unit * dpr, seat = stage.getBoundingClientRect(), css = getComputedStyle(phone), w = Math.ceil(2 * BOX[0] * k), h = Math.ceil(w * BOX[1] / BOX[0]);
+const mid = [seat.width / 2, geo.vh / 2 + geo.cy], left = Math.round((seat.left + mid[0]) * dpr - w / 2) / dpr - seat.left, top = Math.round(mid[1] * dpr - h / 2) / dpr;
+if (ev.width !== w || ev.height !== h) { ev.width = w; ev.height = h; }
+ev.style.cssText = `width:${w / dpr}px;height:${h / dpr}px;left:${left}px;top:${top}px;transform-origin:${mid[0] - left}px ${mid[1] - top}px`;
+line?.seat((mid[0] - left) * dpr, (mid[1] - top) * dpr, k, parseFloat(css.width) / 2 / geo.unit, parseFloat(css.height) / 2 / geo.unit, parseFloat(getComputedStyle(rim).borderTopWidth) / geo.unit, -mid[1] / geo.unit);
 }
 function climb() {
 const px = .72325 * geo.unit, seat = stage.getBoundingClientRect(), mid = seat.left + seat.width / 2;
 const room = geo.wide ? Math.min(2 * (innerWidth - mid) - 16, seat.width * 1.36) : innerWidth * 1.04;
-geo.far = Math.min(geo.s, room / (1436 * px));
-const from = geo.vh / 2 + geo.cy + geo.y - 10.4 * geo.unit * geo.s, high = Math.min(from - 6, 624 * px * size(.606) + 16), open = Math.min(high - 6, 361 * px * geo.far + 40);
-geo.path = [from, from - high, high - open, open + 690 * px * geo.far * .85 + 12];
+geo.far = Math.min(geo.s, room / (1440 * px)); geo.tuck = 1;
+const from = geo.vh / 2 + geo.cy + geo.y - 10.4 * geo.unit * geo.s, room4 = ([f, , y]) => from - (from - (720 - 12 * y) * px * size(f / LAST) - 24) / rise(f / LAST);
+const high = Math.min(from - 6, Math.max(...FLIGHT.filter(([f]) => f <= 40).map(room4))), open = Math.min(high - 6, geo.wide ? 400 * px * geo.far + 40 : HEAD * px * geo.far + 18);
+geo.path = [from, from - high, high - open, geo.wide ? open + 580 * px * geo.far * .85 + 12 : HEAD * px * geo.far];
+geo.tuck = Math.min(1, ...FLIGHT.filter(([f]) => f > 22 && f < 36).map(([f, , y]) => (height(f / LAST) - 12) / ((720 - 12 * y) * px * size(f / LAST))));
 const down = v => geo.vh / 2 + geo.cy + v * geo.unit;
-for (LIT = .24; LIT < .4; LIT += .02) if (FLIGHT.every(([f, , y, , h, t]) => {
+for (LIT = .24; LIT < .4; LIT += .02) if (FLIGHT.every(([f, , y, , , t, e]) => {
 const q = f / LAST, run = reach(q * FLY), low = rows => height(q) + (y + rows - 60) * 12 * px * size(q);
-return run <= 0 || (low(t) < down(point(Math.min(run, HALF))[1] - 60) && low(h) < down(1380 * (.785 - 1.01 * clamp((run - 235) / 1060)) - 531));
+return run <= 0 || (low(t) < down(point(Math.min(run, HALF))[1] - 60) && ((!geo.wide && q > .74) || low(e) < down(706 - 1357 * glass(run))));
 })) break;
 }
-const size = q => (geo.s + (geo.far - geo.s) * soft(q / .76)) * (1 - .15 * soft((q - .76) / .24));
-const height = q => { const [y, a, b, c] = geo.path, x = clamp(q / .606); return y - a * (.6 * x + .4 * soft(x)) - b * soft((q - .56) / .24) - c * clamp((q - .72) / .28) ** 1.8; };
+const HEAD = 456; // from the centre of the film to the top of the head, with the wings open
+const near = q => 1 / (1 + 3 * clamp((q - .86) / .234) ** 1.5);
+const size = q => (geo.s + (geo.far - geo.s) * soft(q / .76)) * (geo.wide ? 1 - .15 * soft((q - .76) / .24) : near(q)) * (1 - (1 - geo.tuck) * soft(q / .34) * (1 - soft((q - .54) / .22)));
+const rise = q => { const x = clamp(q / .606); return .6 * x + .4 * soft(x); };
+const height = q => { const [y, a, b, c] = geo.path; return y - a * rise(q) - b * soft((q - .56) / .24) - c * (geo.wide ? clamp((q - .72) / .28) ** 1.8 : 1 - near(q)); };
 const read = () => frozen ?? (geo.on ? clamp((scrollY - geo.at) / geo.len) : 0);
 const kept = new Map();
 const put = (el, name, value) => { const own = kept.get(el) || kept.set(el, {}).get(el); if (own[name] !== value) { own[name] = value; el.style.setProperty(name, value); } };
 function lay() {
-const q = clamp(cur / FLY), big = size(q), h = reach(cur), words = geo.wide ? 1 : 1 - soft(read() / .10);
+const q = cur / FLY, big = size(q), h = reach(cur), words = geo.wide ? 1 : 1 - soft(read() / .10);
 put(box, '--fs', big.toFixed(4));
 put(box, '--fy', `${(height(q) - geo.vh / 2 - geo.cy + 10.4 * geo.unit * big).toFixed(1)}px`);
-put(box, 'visibility', q < 1 ? 'visible' : 'hidden');
-put(veil, 'transform', `translate3d(0, ${(-101 * clamp((h - 235) / 1060)).toFixed(2)}%, 0)`);
+put(box, 'visibility', (geo.wide ? q < 1 : gone < 1) ? 'visible' : 'hidden');
+put(box, 'opacity', geo.wide ? '1' : (1 - soft(gone)).toFixed(3));
+put(veil, 'transform', `translate3d(0, ${(-101 * glass(h)).toFixed(2)}%, 0)`);
 put(phone, 'visibility', cur > LIT ? 'visible' : 'hidden');
 put(phone, 'opacity', soft((cur - LIT - .01) / .11).toFixed(3)); // little by little: the first flame keeps its whole glow
-put(rim, 'opacity', soft((cur - .80) / .13).toFixed(3));
+put(rim, 'opacity', geo.on && !line?.lost() ? soft((cur - CLOSED - .01) / .06).toFixed(3) : '1'); // the frame of the page takes the place of the drawn one, which is the same
 put(stage, '--lit', soft((cur - .80) / .12).toFixed(3));
 put(stage, '--vis', cur > .80 ? 'visible' : 'hidden');
 put(copy, '--copy', words.toFixed(3)); put(copy, '--touch', words < .3 ? 'none' : 'auto'); put(copy, '--words', words < .01 ? 'hidden' : 'visible');
@@ -787,14 +887,15 @@ const d = goal - cur, before = cur;
 cur = Math.abs(d) < .0006 ? goal : cur + d * (1 - Math.exp(-dt / 75));
 const away = scrollY > innerHeight * 3, resting = alive && cur < .002 && !away, burning = cur > LIT && cur < .97 && !away;
 if (resting && !mix) born = t;
-mix = resting ? 1 : Math.max(0, mix - dt / 240);
-if (before !== cur || t - drew > 28 || shown < 0) {
+mix = resting ? 1 : Math.max(0, mix - dt / 130);
+const was = gone; gone = clamp(gone + (!geo.wide && cur > FLY * .985 ? dt : -dt) / 190); // on a phone the far bird goes in its own time: a thumb that stops never leaves it half erased
+if (before !== cur || was !== gone || t - drew > 28 || shown < 0) {
 drew = t;
-if (cur < FLY + .03) try { paintBird(t); } catch { cv.remove(); still.style.visibility = ''; } // never a hole: if a drawing fails, the still comes back
+if (cur < FLY * 1.1 + .03) try { paintBird(t); } catch { cv.remove(); still.style.visibility = ''; } // never a hole: if a drawing fails, the still comes back
 if (burning || lit) { paintLine(t); lit = burning; }
 lay();
 }
-if (cur !== goal || resting || mix || burning) wake();
+if (cur !== goal || resting || mix || burning || was !== gone) wake();
 }
 function wake() { if (!raf) { if (performance.now() - last > 60) last = performance.now() - 16; raf = requestAnimationFrame(beat); } }
 const glide = p => (p < .12 ? p * p / .24 : p < .7 ? p - .06 : .79 - (1 - p) ** 2 / .6) / .79;
@@ -803,7 +904,7 @@ if (!geo.on) return phone.scrollIntoView({ block: 'center' });
 const from = scrollY, to = geo.at + geo.len * .94, t0 = performance.now(), id = ++ride;
 const go = t => {
 if (id !== ride) return;
-const p = clamp((t - t0) / 3200);
+const p = clamp((t - t0) / 3600);
 scrollTo(0, from + (to - from) * glide(p));
 if (p < 1) requestAnimationFrame(go);
 };
@@ -820,11 +921,10 @@ new ResizeObserver(settle).observe(screen);
 addEventListener('scroll', wake, { passive: true });
 for (const e of ['wheel', 'touchstart']) addEventListener(e, () => ride++, { passive: true });
 const start = () => {
+if (!/\.avif/.test(still.currentSrc)) { kind = 'webp'; set = 's/'; }
 bird[0] = still;
-draw(0);
-box.append(cv);
-still.style.visibility = 'hidden';
-fetchPic('fuego').then(m => { brush = m; });
+still.decode().catch(() => {}).then(() => { shown = -1; paintBird(performance.now()); box.append(cv); still.style.visibility = 'hidden'; });
+setTimeout(lightLine, 700); // ready before it is needed, and after the cover is on the screen
 for (let i = 0; i < 6; i++) worker();
 wake();
 };
@@ -1219,16 +1319,26 @@ const above = !wide && geo?.on && geo.roomy;
 const home = wide ? $('.hero-copy') : above ? stage : $('#after');
 if (types.parentNode !== home) home.insertBefore(types, wide ? $('.hero-cta') : above ? null : home.firstChild);
 }
-function wakeMark(paintLoop) {
-const mark = $('#mark');
-const cv = document.createElement('canvas');
-const cx = cv.getContext('2d', { alpha: false });
-let on = false, drew = 0;
-const beat = t => { if (on) { if (t - drew > 28) { drew = t; paintLoop(cx, t, 1, 0, 0, cv.width, cv.height); } requestAnimationFrame(beat); } };
-new IntersectionObserver(([e]) => {
-if (e.isIntersecting && !on) { on = true; if (!cv.parentNode) { cv.width = 720; cv.height = 818; paintLoop(cx, 0, 1, 0, 0, 720, 818); mark.append(cv); } requestAnimationFrame(beat); }
-on = e.isIntersecting;
-}).observe(mark);
+function wakeMark() {
+const mark = $('#mark'), { dir, v } = $('#film').dataset, N = 24;
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { alpha: false });
+let pics = null, on = false, drew = 0;
+cv.width = 720; cv.height = 818;
+const paint = t => {
+const p = t / 4600 * N % N, i = p | 0;
+cx.drawImage(pics[i], 0, 0);
+cx.globalAlpha = p - i; cx.drawImage(pics[(i + 1) % N], 0, 0); cx.globalAlpha = 1;
+cx.globalCompositeOperation = 'lighten'; cx.fillStyle = '#050507'; cx.fillRect(0, 0, 720, 818); cx.globalCompositeOperation = 'source-over';
+};
+const beat = t => { if (on && pics) { if (t - drew > 28) { drew = t; paint(t); } requestAnimationFrame(beat); } };
+const pic = i => new Promise(done => { const m = new Image(); m.onload = () => done(m); m.onerror = () => done(null); m.src = `${dir}c/${String(i).padStart(2, '0')}.avif?v=${v}`; });
+new IntersectionObserver(async ([e], eye) => {
+if (!e.isIntersecting || !/\.avif/.test($('#film img').currentSrc)) return;
+eye.disconnect();
+const all = await Promise.all(Array.from({ length: N }, (_, i) => pic(i)));
+if (all.every(Boolean)) { pics = all; paint(0); mark.append(cv); requestAnimationFrame(beat); }
+}, { rootMargin: '1000px 0px' }).observe(mark);
+new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(beat); }).observe(mark);
 }
 let ticking = false;
 let look = [0, 0];
@@ -1268,7 +1378,8 @@ c.style.setProperty('--f', clamp(p - i + 0.28).toFixed(3));
 const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
 if (!calm) {
 root.classList.add('live');
-opening = openFilm({ onLayout: homeChips, onAlive: wakeMark, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
+wakeMark();
+opening = openFilm({ onLayout: homeChips, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
 addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue, { passive: true });
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
