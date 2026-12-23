@@ -153,7 +153,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
   <div class="wrap close-in">
     <h2>${t('Tell us what', 'Cuéntanos qué necesita')} <span data-target>${t('your business', 'tu negocio')}</span>${t(' needs.', '.')}</h2>
     <div class="needs" role="group" aria-label="${lang === 'es' ? '¿Qué necesitas?' : 'What do you need?'}" id="needs">${needs.map(([en, es], i) => `<button type="button" data-need="${i}" aria-pressed="false">${icon('check')}${t(en, es)}</button>`).join('')}</div>
-    <a class="btn btn-dark" data-wa="needs" href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span>${t('Get my quote on WhatsApp', 'Recibir cotización por WhatsApp')}</span></a>
+    <a class="btn btn-main" data-wa="needs" href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span>${t('Get my quote on WhatsApp', 'Cotizar por WhatsApp')}</span></a>
     <p class="promise">${t('Fixed quote in writing within 24 hours. No obligation.', 'Precio fijo por escrito en menos de 24 horas. Sin compromiso.')}</p>
     <ul class="ways">
       <li><a href="tel:+18624405126"><span>${t('Call', 'Llamar')}</span><b>${PHONE}</b></a></li>
@@ -162,11 +162,11 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
       <li><a data-vcf href="${root}fenix-solutions.vcf"><span>${t('Keep our card', 'Guarda la tarjeta')}</span><b>${t('Save contact', 'Guardar contacto')}</b></a></li>
     </ul>
   </div>
-  <svg class="close-mark" id="mark" viewBox="0 0 513 615" aria-hidden="true"><path class="cm-l" fill="#F4F1EA" d="${FLAME}"/><path class="cm-r" fill="#050507" d="${WING}"/></svg>
+  <svg class="close-mark" id="mark" viewBox="0 0 513 615" aria-hidden="true"><path class="cm-l" fill="#E8451E" d="${FLAME}"/><path class="cm-r" fill="#F4F1EA" d="${WING}"/></svg>
 </section>
 </main>
 
-<footer class="foot wrap"><span>${mark('mark')}© Fenix Solutions</span></footer>
+<footer class="foot"><div class="wrap"><span>${mark('mark')}© Fenix Solutions</span></div></footer>
 
 <div class="dock" id="dock">
   <a class="dock-wa" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span><small>${t('I want this for', 'Quiero esto para')}</small><b data-target>${t('my business', 'mi negocio')}</b></span></a>
