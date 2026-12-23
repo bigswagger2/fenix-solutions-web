@@ -1,18 +1,37 @@
-# Fenix Solutions — 2026 Apple-Style Scroll Cinema Landing Page
+# Fenix Solutions: landing
 
-Landing page cinematográfica con motor `<canvas>` sincronizado al scroll (`cinema.js`), renders fotorrealistas en WebP ultraligero (**860 KB** totales en disco, ~160 KB transferidos), partículas volumétricas en tiempo real y soporte automático para video de **Google Flow**.
+Sitio estático, sin frameworks ni dependencias. Se publica tal cual: `index.html`, `es/index.html`, `app.js`, `fenix-solutions.vcf` y `assets/`.
 
-## Velocidad & Compatibilidad
-- **Cero frameworks pesados / Cero WebGL lento:** Carga instantánea en iPhone, Android, iPad y laptop a 60fps.
-- **Auto-upgrade con Google Flow:** Si agregas un `.mp4` de Google Flow y ejecutas:
-  ```bash
-  node scripts/process_flow_video.mjs /ruta/a/tu-video.mp4
-  ```
-  el sitio detecta automáticamente `assets/frames/manifest.json` y hace scrub de video fotograma a fotograma estilo Apple AirPods Pro.
+## Editar
+
+| Qué quieres cambiar | Archivo |
+| --- | --- |
+| Textos, preguntas, pasos, contacto | `src/page.mjs` (cada texto va una vez por idioma: `t('English', 'Español')`) |
+| Los 7 negocios de la demo | `src/demo.js` |
+| Colores, tamaños, animaciones | `src/styles.css` |
+| Comportamiento | `src/main.js` |
+
+Después de editar:
+
+```bash
+node build.mjs
+```
+
+Eso regenera `index.html`, `es/index.html` y `app.js`. No los edites a mano: se sobrescriben.
 
 ## Ver localmente
+
 ```bash
-cd /Users/bigswagger2/.gemini/antigravity/scratch/fenix-solutions-web
 python3 -m http.server 4173
-# Abrir http://127.0.0.1:4173
 ```
+
+- Inglés: http://127.0.0.1:4173/
+- Español: http://127.0.0.1:4173/?lang=es
+
+## Enlaces personalizados para prospectos
+
+La demo puede abrirse con el nombre y el rubro del cliente ya puestos:
+
+`https://fenixsolutions.app/?lang=es&type=contractor&for=Rivera+Roofing`
+
+Rubros (`type`): `contractor`, `clinic`, `dealer`, `barber`, `restaurant`, `legal`, `distributor`.

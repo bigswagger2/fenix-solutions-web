@@ -1,0 +1,360 @@
+// Demo data and screen templates.
+// Imported by build.mjs (to prerender the first screen) and bundled into app.js for the browser.
+// Business names are never interpolated here: they are written later as text into [data-name].
+
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const tr = (v, lang) => (typeof v === 'string' ? v : v[lang]);
+const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+export const monthly = (price, down, months, apr = 0.079) => {
+  const r = apr / 12;
+  return ((price - down) * r) / (1 - (1 + r) ** -months);
+};
+
+/* ---------- Illustrations ---------- */
+
+const roofArt = () => {
+  let tiles = '';
+  for (let r = 0; r < 5; r++) {
+    const y = 26 + r * 9;
+    const half = 52 + r * 9.6;
+    for (let x = 150 - half + (r % 2 ? 7 : 0); x < 150 + half - 4; x += 14) tiles += `M${x.toFixed(1)} ${y}v7`;
+    tiles += `M${(150 - half).toFixed(1)} ${y + 8}H${(150 + half).toFixed(1)}`;
+  }
+  return `<svg viewBox="34 0 232 130" class="art-svg" aria-hidden="true">
+    <circle cx="246" cy="8" r="13" fill="var(--acc2)"/>
+    <path d="M-300 500V112C-150 124-60 122 0 108c38-14 74-12 112-4s120 8 188-8c80-16 180-6 300 10v394z" fill="var(--soft2)"/>
+    <g class="house"><path d="M82 66h136v52H82z" fill="#fff"/>
+      <g class="roof"><path d="M100 20h100l50 48H50z" fill="var(--acc)"/>
+      <path d="${tiles}" stroke="#fff" stroke-opacity=".34" stroke-width="1.6" fill="none"/></g>
+      <path d="M138 84h24v34h-24z" fill="var(--ink)"/><path d="M96 82h26v18H96zM178 82h26v18h-26z" fill="var(--soft)"/></g>
+  </svg>`;
+};
+
+const flowerArt = () => {
+  let p = '';
+  for (let i = 0; i < 9; i++) p += `<ellipse cx="150" cy="34" rx="17" ry="35" transform="rotate(${i * 40} 150 68)" fill="var(--acc)" fill-opacity="${i % 2 ? 0.5 : 0.78}"/>`;
+  return `<svg viewBox="0 0 300 130" class="art-svg" aria-hidden="true"><circle cx="66" cy="112" r="58" fill="var(--soft2)"/><circle cx="252" cy="20" r="44" fill="var(--soft2)"/><g class="bloom"><g class="flower">${p}<circle cx="150" cy="68" r="12" fill="var(--acc2)"/></g></g></svg>`;
+};
+
+const carArt = () => `<svg viewBox="0 0 300 130" class="art-svg" aria-hidden="true">
+  <path d="M-300 106h900v400h-900z" fill="var(--soft2)"/><g class="car"><ellipse cx="152" cy="109" rx="132" ry="6" fill="#000" fill-opacity=".4"/>
+  <path d="M14 82c-2-12 4-20 20-23l44-7c18-14 40-26 72-27 34-1 56 11 78 26 24 2 48 6 58 15 6 6 5 16 0 20l-24 2a22 22 0 0 0-44 0l-114 1a22 22 0 0 0-44 0l-36-1c-6-1-9-3-10-6z" fill="var(--acc)"/>
+  <path d="M94 51c14-11 31-18 52-19l2 20zM156 32c24 0 41 8 55 19l-53 1z" fill="var(--bg)"/>
+  <path d="M272 62l14 6-12 3zM18 66l14-3-3 7z" fill="#fff"/>
+  <g class="wheel"><circle cx="82" cy="89" r="18" fill="#050507"/><circle cx="82" cy="89" r="10" fill="#C9D0D6"/><path d="M82 79v20M72 89h20" stroke="#050507" stroke-width="2.4"/></g>
+  <g class="wheel"><circle cx="240" cy="88" r="18" fill="#050507"/><circle cx="240" cy="88" r="10" fill="#C9D0D6"/><path d="M240 78v20M230 88h20" stroke="#050507" stroke-width="2.4"/></g></g>
+</svg>`;
+
+const poleArt = () => '<div class="pole" aria-hidden="true"><i></i></div>';
+
+const BOX_POS = [[150, 88], [112, 88], [188, 88], [131, 66], [169, 66], [150, 44], [74, 88], [226, 88], [93, 66], [207, 66]];
+const boxesArt = n => `<svg viewBox="58 14 184 112" class="art-svg" aria-hidden="true"><path d="M-300 108h900v400h-900z" fill="var(--soft2)"/>${BOX_POS.map(([x, y], i) => `<g class="box${i < n ? ' on' : ''}"><path d="M${x - 18} ${y - 2}h36v22h-36z" fill="#D8A66A"/><path d="M${x - 18} ${y - 2}h36v5h-36z" fill="#B98448"/><path d="M${x - 5} ${y - 2}h10v9h-10z" fill="#F3E3C8"/></g>`).join('')}</svg>`;
+
+const PLATES = [
+  '<circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="17" fill="#55672A"/><circle cx="18" cy="19" r="6" fill="#E9B44C"/><circle cx="31" cy="21" r="5" fill="#C8452F"/><circle cx="24" cy="31" r="6.5" fill="#F4E9CF"/>',
+  '<circle cx="24" cy="24" r="23" fill="#fff"/><path d="M8 25c7-10 20-11 27-2l6-5v14l-6-5c-7 8-20 7-27-2z" fill="#D98B5F"/><circle cx="15" cy="24" r="1.7" fill="#2B2412"/><path d="M22 34c5 3 10 2 13-1" stroke="#55672A" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  '<circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="16" fill="#C9974B"/><circle cx="24" cy="24" r="13" fill="#F6D857"/><path d="M24 11v26M11 24h26M15 15l18 18M33 15L15 33" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>',
+];
+const plate = i => `<svg viewBox="0 0 48 48" class="plate" aria-hidden="true">${PLATES[i]}</svg>`;
+const platesArt = () => `<div class="plates" aria-hidden="true">${plate(1)}${plate(0)}${plate(2)}</div>`;
+
+const signArt = () => `<svg viewBox="0 0 300 130" class="art-svg" aria-hidden="true">
+  <g class="doc"><path d="M70 14h132l28 28v88H70z" fill="#fff"/><path d="M202 14l28 28h-28z" fill="var(--soft2)"/>
+  <path d="M90 40h84M90 54h118M90 68h100" stroke="var(--soft2)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M90 112h120" stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.6"/>
+  <path class="ink" pathLength="1" d="M96 106c10-26 20-30 18-12s-6 16 6 2 14-10 12 0 8 4 14-6 10-6 8 2 12 2 20-8 14 2 32-4" fill="none" stroke="var(--acc2)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>`;
+
+/* ---------- Small UI pieces ---------- */
+
+const pick = (group, items, on) => `<div class="a-pick" data-group="${group}">${items.map((x, i) => `<button type="button" data-pick="${i}" aria-pressed="${i === on}">${x}</button>`).join('')}</div>`;
+const stepper = (i, q, lang, what) => `<span class="a-step"><button type="button" data-step="-1" data-row="${i}" aria-label="${lang === 'es' ? 'Quitar' : 'Remove'} ${what}">${icon('minus')}</button><b data-qty="${i}">${q}</b><button type="button" data-step="1" data-row="${i}" aria-label="${lang === 'es' ? 'Agregar' : 'Add'} ${what}">${icon('plus')}</button></span>`;
+
+/* ---------- Industries ---------- */
+
+const DAYS = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'] };
+const TIMES = ['10:00', '1:30', '4:00'];
+const TERMS = [48, 60, 72];
+const CAR = { price: 32900, down: 4000 };
+const BARBERS = [['Leo', '2:30'], ['Mia', '3:15'], ['Chris', '4:00']];
+const DISHES = [[{ en: 'House bowl', es: 'Bowl fresco' }, 14], [{ en: 'Grilled fish', es: 'Pescado' }, 19], [{ en: 'Lemon tart', es: 'Tarta' }, 8]];
+const STOCK = [[{ en: 'Cooking oil', es: 'Aceite de cocina' }, { en: '6 bottles', es: '6 botellas' }, 48], [{ en: 'Paper cups', es: 'Vasos de papel' }, { en: '1,000 units', es: '1,000 unidades' }, 62]];
+
+export const INDUSTRIES = [
+  {
+    id: 'contractor',
+    label: { en: 'Contractor', es: 'Contratista' },
+    sample: { en: 'Rivera Roofing', es: 'Rivera Roofing' },
+    kind: { en: 'Roofing and remodeling', es: 'Techos y remodelación' },
+    art: roofArt,
+    app: l => ({
+      title: { en: 'Get your roof estimate', es: 'Calcula tu techo' }[l],
+      body: `<label class="a-range"><span>${{ en: 'Roof size', es: 'Tamaño del techo' }[l]}<b data-out="size">2,200 sq ft</b></span><input type="range" min="1000" max="4000" step="100" value="2200" data-range></label>
+        <div class="a-total"><span>${{ en: 'Your estimate', es: 'Tu estimado' }[l]}<small>${{ en: 'Materials and labor', es: 'Con mano de obra' }[l]}</small></span><b data-out="total">$14,300</b></div>`,
+      cta: { en: 'Request inspection', es: 'Pedir inspección' }[l],
+      done: { en: 'Inspection requested', es: 'Inspección solicitada' }[l],
+    }),
+    site: {
+      h: { en: 'A new roof, with the price up front.', es: 'Techo nuevo, con el precio claro.' },
+      p: { en: 'Get your estimate in a minute and pick your inspection day.', es: 'Calcula tu estimado en un minuto y elige el día de inspección.' },
+      cta: { en: 'Get my estimate', es: 'Calcular mi techo' },
+      nav: { en: ['Projects', 'Services', 'Reviews'], es: ['Proyectos', 'Servicios', 'Reseñas'] },
+    },
+    desk: {
+      metric: { en: ['Signed this week', '$41,300'], es: ['Firmado esta semana', '$41,300'] },
+      bars: [38, 52, 44, 70, 61, 88, 74],
+      rows: [
+        [{ en: 'Full roof, 3,200 sq ft', es: 'Techo completo, 3,200 sq ft' }, 'Karen T.', { en: 'Deposit paid', es: 'Inicial pagado' }, 'ok'],
+        [{ en: 'Kitchen remodel', es: 'Remodelación de cocina' }, 'Luis M.', { en: 'Signed', es: 'Firmado' }, 'ok'],
+        [{ en: 'Gutter repair', es: 'Reparación de canales' }, 'Dana W.', { en: 'Quote sent', es: 'Cotización enviada' }, 'new'],
+      ],
+    },
+  },
+  {
+    id: 'clinic',
+    label: { en: 'Clinic or MedSpa', es: 'Clínica o MedSpa' },
+    sample: { en: 'Alma MedSpa', es: 'Alma MedSpa' },
+    kind: { en: 'Skin and wellness', es: 'Piel y bienestar' },
+    art: flowerArt,
+    app: l => ({
+      title: { en: 'Book your visit', es: 'Agenda tu visita' }[l],
+      body: `<div class="a-line"><span>${{ en: 'Facial consultation', es: 'Consulta facial' }[l]}<small>45 min</small></span><b>$120</b></div>
+        ${pick('day', DAYS[l], 1)}${pick('time', TIMES, 1)}`,
+      cta: `${{ en: 'Confirm', es: 'Confirmar' }[l]} <span data-out="slot">${DAYS[l][1]} 1:30</span>`,
+      done: { en: 'Booked, reminder scheduled', es: 'Lista, con recordatorio' }[l],
+    }),
+    site: {
+      h: { en: 'Feel good in your own skin.', es: 'Siéntete bien en tu piel.' },
+      p: { en: 'See treatments, choose your specialist and book day or night.', es: 'Mira los tratamientos, elige especialista y agenda a cualquier hora.' },
+      cta: { en: 'Book a consultation', es: 'Agendar consulta' },
+      nav: { en: ['Treatments', 'Team', 'Prices'], es: ['Tratamientos', 'Equipo', 'Precios'] },
+    },
+    desk: {
+      metric: { en: ['Visits this week', '64'], es: ['Citas esta semana', '64'] },
+      bars: [60, 72, 55, 80, 92, 40, 18],
+      rows: [
+        [{ en: 'Laser session', es: 'Sesión láser' }, 'Rachel T.', { en: 'Checked in', es: 'En recepción' }, 'ok'],
+        [{ en: 'Facial consultation', es: 'Consulta facial' }, 'Sofía M.', { en: 'Form complete', es: 'Ficha lista' }, 'ok'],
+        [{ en: 'Follow-up', es: 'Seguimiento' }, 'Carlos D.', { en: 'Reminder sent', es: 'Aviso enviado' }, 'new'],
+      ],
+    },
+  },
+  {
+    id: 'dealer',
+    label: { en: 'Car dealer', es: 'Dealer de carros' },
+    sample: { en: 'Norte Motors', es: 'Norte Motors' },
+    kind: { en: 'Used and certified cars', es: 'Carros usados y certificados' },
+    art: carArt,
+    app: l => ({
+      title: { en: '2023 sport sedan', es: 'Sedán deportivo 2023' }[l],
+      body: `<div class="a-line"><span>$32,900<small>${{ en: '18,400 miles, clean title', es: '18,400 millas, título limpio' }[l]}</small></span></div>
+        ${pick('term', TERMS.map(m => `${m} ${l === 'es' ? 'meses' : 'mo'}`), 1)}
+        <div class="a-total"><span>${{ en: 'Monthly payment', es: 'Pago mensual' }[l]}<small>${{ en: '$4,000 down, estimated', es: 'Estimado, $4,000 inicial' }[l]}</small></span><b data-out="total">${money(monthly(CAR.price, CAR.down, 60))}</b></div>`,
+      cta: { en: 'Book a test drive', es: 'Agendar prueba' }[l],
+      done: { en: 'Test drive booked', es: 'Prueba agendada' }[l],
+    }),
+    site: {
+      h: { en: 'Find it tonight. Drive it tomorrow.', es: 'Encuéntralo hoy. Manéjalo mañana.' },
+      p: { en: 'Live inventory, real payments and test drives in one tap.', es: 'Inventario en vivo, pagos claros y prueba de manejo en un toque.' },
+      cta: { en: 'See inventory', es: 'Ver inventario' },
+      nav: { en: ['Inventory', 'Financing', 'Trade-in'], es: ['Inventario', 'Financiamiento', 'Tu usado'] },
+    },
+    desk: {
+      metric: { en: ['Buyers this week', '68'], es: ['Compradores esta semana', '68'] },
+      bars: [45, 40, 58, 66, 84, 96, 50],
+      rows: [
+        [{ en: 'Sport sedan 2023', es: 'Sedán deportivo 2023' }, 'Marcus B.', { en: 'Test drive, 4 PM', es: 'Prueba, 4 PM' }, 'ok'],
+        [{ en: 'Family SUV 2022', es: 'SUV familiar 2022' }, 'Elena R.', { en: 'Pre-approved', es: 'Preaprobado' }, 'ok'],
+        [{ en: 'Pickup 2021', es: 'Pickup 2021' }, 'Joe P.', { en: 'New lead', es: 'Cliente nuevo' }, 'new'],
+      ],
+    },
+  },
+  {
+    id: 'barber',
+    label: { en: 'Barber or salon', es: 'Barbería o salón' },
+    sample: { en: 'Oak Street Barbers', es: 'Barbería Central' },
+    kind: { en: 'Cuts, color and beard', es: 'Cortes, color y barba' },
+    art: poleArt,
+    app: l => ({
+      title: { en: 'Choose your barber', es: 'Elige tu barbero' }[l],
+      body: `<div class="a-people" data-group="barber">${BARBERS.map(([n, h], i) => `<button type="button" data-pick="${i}" aria-pressed="${i === 0}"><i>${n[0]}</i><b>${n}</b><small>${h} PM</small></button>`).join('')}</div>
+        <div class="a-line"><span>${{ en: 'Cut and beard', es: 'Corte y barba' }[l]}<small>${{ en: '$10 deposit holds your chair', es: 'Apártala con $10' }[l]}</small></span><b>$45</b></div>`,
+      cta: `${{ en: 'Book', es: 'Reservar con' }[l]} <span data-out="slot">Leo, 2:30</span>`,
+      done: { en: 'Your chair is held', es: 'Tu silla está apartada' }[l],
+    }),
+    site: {
+      h: { en: 'Your chair is waiting.', es: 'Tu silla te espera.' },
+      p: { en: 'Pick your barber and your time. No calls, no waiting in line.', es: 'Elige barbero y hora. Sin llamar y sin hacer fila.' },
+      cta: { en: 'Book a chair', es: 'Reservar silla' },
+      nav: { en: ['Barbers', 'Services', 'Shop'], es: ['Barberos', 'Servicios', 'Tienda'] },
+    },
+    desk: {
+      metric: { en: ['Chairs booked today', '31 / 36'], es: ['Sillas reservadas hoy', '31 / 36'] },
+      bars: [30, 44, 52, 60, 88, 100, 36],
+      rows: [
+        [{ en: 'Cut and beard', es: 'Corte y barba' }, 'Andre K.', { en: 'With Leo, 2:30', es: 'Con Leo, 2:30' }, 'ok'],
+        [{ en: 'Color', es: 'Color' }, 'Paula V.', { en: 'With Mia, 3:15', es: 'Con Mia, 3:15' }, 'ok'],
+        [{ en: 'Kids cut', es: 'Corte de niño' }, 'Sam R.', { en: 'Waitlist', es: 'En espera' }, 'new'],
+      ],
+    },
+  },
+  {
+    id: 'restaurant',
+    label: { en: 'Restaurant', es: 'Restaurante' },
+    sample: { en: 'Olivo Kitchen', es: 'Cocina Olivo' },
+    kind: { en: 'Pickup and catering', es: 'Para llevar y catering' },
+    art: platesArt,
+    app: l => ({
+      title: { en: 'Order for pickup', es: 'Pide para llevar' }[l],
+      body: `<div class="a-items">${DISHES.map(([n, p], i) => `<div class="a-item">${plate(i)}<span>${n[l]}<small>$${p}</small></span>${stepper(i, i === 0 ? 1 : 0, l, n[l])}</div>`).join('')}</div>`,
+      cta: `${{ en: 'Order', es: 'Pedir' }[l]} <span data-out="total">$14</span>`,
+      done: { en: 'Sent to the kitchen', es: 'Enviado a la cocina' }[l],
+    }),
+    site: {
+      h: { en: 'Order straight from our kitchen.', es: 'Pide directo a nuestra cocina.' },
+      p: { en: 'Pickup in 20 minutes, or let us cook for your next event.', es: 'Recoge en 20 minutos, o cocinamos para tu próximo evento.' },
+      cta: { en: 'Order now', es: 'Pedir ahora' },
+      nav: { en: ['Menu', 'Catering', 'Reserve'], es: ['Menú', 'Catering', 'Reservar'] },
+    },
+    desk: {
+      metric: { en: ['Direct orders today', '87'], es: ['Pedidos directos hoy', '87'] },
+      bars: [42, 38, 50, 62, 90, 98, 76],
+      rows: [
+        [{ en: '2 bowls, 1 tart', es: '2 bowls, 1 tarta' }, 'Nina S.', { en: 'Ready', es: 'Listo' }, 'ok'],
+        [{ en: 'Catering for 40', es: 'Catering para 40' }, 'Oak Dental', { en: 'Quote approved', es: 'Cotización aprobada' }, 'ok'],
+        [{ en: 'Grilled fish', es: 'Pescado a la plancha' }, 'Omar L.', { en: 'Cooking', es: 'En cocina' }, 'new'],
+      ],
+    },
+  },
+  {
+    id: 'legal',
+    label: { en: 'Law, tax or real estate', es: 'Legal, taxes o real estate' },
+    sample: { en: 'Vega Tax & Law', es: 'Vega Legal y Taxes' },
+    kind: { en: 'Client portal', es: 'Portal de clientes' },
+    art: signArt,
+    app: l => ({
+      title: { en: 'Two steps left', es: 'Te faltan dos pasos' }[l],
+      body: `<div class="a-checks">${[{ en: 'Photo ID', es: 'Identificación' }, { en: 'Last tax return', es: 'Última declaración' }, { en: 'Bank statements', es: 'Estados de cuenta' }].map((n, i) => `<button type="button" data-check aria-pressed="${i === 0}"><i>${icon('check')}</i>${n[l]}</button>`).join('')}</div>`,
+      cta: { en: 'Sign and send', es: 'Firmar y enviar' }[l],
+      done: { en: 'Signed and received', es: 'Firmado y recibido' }[l],
+    }),
+    site: {
+      h: { en: 'Your case, organized from day one.', es: 'Tu caso, en orden desde el primer día.' },
+      p: { en: 'Upload documents, sign and book your paid consultation online.', es: 'Sube documentos, firma y agenda tu consulta pagada en línea.' },
+      cta: { en: 'Book a consultation', es: 'Agendar consulta' },
+      nav: { en: ['Services', 'Team', 'Client login'], es: ['Servicios', 'Equipo', 'Mi portal'] },
+    },
+    desk: {
+      metric: { en: ['Paid consultations', '19'], es: ['Consultas pagadas', '19'] },
+      bars: [66, 58, 74, 70, 82, 24, 12],
+      rows: [
+        [{ en: 'Business tax filing', es: 'Taxes de empresa' }, 'Ruiz LLC', { en: 'Documents complete', es: 'Documentos listos' }, 'ok'],
+        [{ en: 'Home closing', es: 'Cierre de casa' }, 'The Parkers', { en: 'Signed', es: 'Firmado' }, 'ok'],
+        [{ en: 'First consultation', es: 'Primera consulta' }, 'Aisha N.', { en: 'Tomorrow, 11 AM', es: 'Mañana, 11 AM' }, 'new'],
+      ],
+    },
+  },
+  {
+    id: 'distributor',
+    label: { en: 'Distributor', es: 'Distribuidora' },
+    sample: { en: 'Costa Supply', es: 'Distribuidora Costa' },
+    kind: { en: 'Wholesale orders', es: 'Pedidos al por mayor' },
+    art: () => boxesArt(3),
+    app: l => ({
+      title: { en: 'Reorder in seconds', es: 'Repite tu pedido' }[l],
+      body: `<div class="a-items">${STOCK.map(([n, u, p], i) => `<div class="a-item"><span>${n[l]}<small>${u[l]}, $${p}</small></span>${stepper(i, i === 0 ? 2 : 1, l, n[l])}</div>`).join('')}</div>
+        <div class="a-line"><span>${{ en: 'Next route', es: 'Próxima ruta' }[l]}<small>${{ en: 'Tomorrow, 7 to 9 AM', es: 'Mañana, 7 a 9 AM' }[l]}</small></span></div>`,
+      cta: `${{ en: 'Place order', es: 'Hacer pedido' }[l]} <span data-out="total">$158</span>`,
+      done: { en: 'On tomorrow’s route', es: 'En la ruta de mañana' }[l],
+    }),
+    site: {
+      h: { en: 'Restock before you run out.', es: 'Repón antes de que se acabe.' },
+      p: { en: 'Your prices, your usual order and your delivery day, online.', es: 'Tus precios, tu pedido de siempre y tu día de entrega, en línea.' },
+      cta: { en: 'Open my account', es: 'Entrar a mi cuenta' },
+      nav: { en: ['Catalog', 'Routes', 'Invoices'], es: ['Catálogo', 'Rutas', 'Facturas'] },
+    },
+    desk: {
+      metric: { en: ['Orders on route', '14'], es: ['Pedidos en ruta', '14'] },
+      bars: [80, 62, 74, 58, 90, 44, 10],
+      rows: [
+        [{ en: 'Weekly order', es: 'Pedido semanal' }, 'Café Luna', { en: 'Out for delivery', es: 'En camino' }, 'ok'],
+        [{ en: '40 boxes, paper cups', es: '40 cajas de vasos' }, 'North Deli', { en: 'Invoiced', es: 'Facturado' }, 'ok'],
+        [{ en: 'Cooking oil', es: 'Aceite de cocina' }, { en: 'Warehouse', es: 'Almacén' }, { en: 'Low stock', es: 'Poco inventario' }, 'new'],
+      ],
+    },
+  },
+];
+
+/* ---------- Screens ---------- */
+
+export function appScreen(ind, l) {
+  const a = ind.app(l);
+  return `<div class="scr t-${ind.id}" data-ind="${ind.id}">
+    <div class="a-status" aria-hidden="true"><b>9:41</b><span>${icon('signal')}${icon('battery')}</span></div>
+    <div class="a-top"><span class="a-ico" data-ini aria-hidden="true"></span><span class="a-id"><b data-name></b><small>${tr(ind.kind, l)}</small></span></div>
+    <div class="a-art">${ind.art()}</div>
+    <p class="a-title">${a.title}</p>
+    <div class="a-body">${a.body}</div>
+    <button type="button" class="a-cta" data-go><span class="go">${a.cta}</span><span class="ok">${icon('check')}${a.done}</span></button>
+    <div class="a-tabs" aria-hidden="true">${icon('home')}${icon('cal')}${icon('chat')}${icon('user')}</div>
+  </div>`;
+}
+
+export function siteScreen(ind, l) {
+  const s = ind.site;
+  return `<div class="web t-${ind.id}">
+    <div class="w-nav"><b data-name></b><span>${s.nav[l].map(x => `<i>${x}</i>`).join('')}</span></div>
+    <div class="w-hero"><div><p class="w-h">${s.h[l]}</p><p class="w-p">${s.p[l]}</p><span class="w-cta">${s.cta[l]}</span></div><div class="w-art">${ind.art()}</div></div>
+  </div>`;
+}
+
+export function deskScreen(ind, l) {
+  const d = ind.desk;
+  const week = l === 'es' ? 'LMMJVSD' : 'MTWTFSS';
+  return `<div class="ops t-${ind.id}">
+    <div class="o-top"><b data-name></b><span>${l === 'es' ? 'Hoy' : 'Today'}</span></div>
+    <div class="o-sum"><p><span>${d.metric[l][0]}</span><b>${d.metric[l][1]}</b></p>
+      <div class="o-bars" aria-hidden="true">${d.bars.map((h, i) => `<i style="--h:${h}%"${i === 4 ? ' class="hi"' : ''}><s>${week[i]}</s></i>`).join('')}</div></div>
+    <ul class="o-rows">${d.rows.map(([what, who, st, tone]) => `<li><span><b>${tr(what, l)}</b><small>${tr(who, l)}</small></span><em class="${tone}">${tr(st, l)}</em></li>`).join('')}</ul>
+  </div>`;
+}
+
+export function platformScreen(ind, l) {
+  const tenants = INDUSTRIES.filter(x => x !== ind);
+  const ini = n => n.split(' ').filter(w => /\w/.test(w)).slice(0, 2).map(w => w[0]).join('');
+  return `<div class="plat">
+    <div class="o-top"><b data-name></b><span>${l === 'es' ? 'Cuentas' : 'Accounts'}</span></div>
+    <div class="p-grid">${tenants.map(x => `<div class="t-${x.id}"><i>${ini(x.sample[l])}</i><p><b>${x.sample[l]}</b><small>${x.kind[l]}</small></p></div>`).join('')}</div>
+    <div class="p-foot"><span>${l === 'es' ? '6 cuentas activas' : '6 active accounts'}</span><b>${icon('plus')}${l === 'es' ? 'Nueva cuenta' : 'New account'}</b></div>
+  </div>`;
+}
+
+/* ---------- Live behaviour: read the controls, write the outputs ---------- */
+
+export function updateApp(scr, lang) {
+  const out = (k, v) => { const e = scr.querySelector(`[data-out="${k}"]`); if (e) e.textContent = v; };
+  const on = g => [...scr.querySelectorAll(`[data-group="${g}"] [data-pick]`)].findIndex(b => b.getAttribute('aria-pressed') === 'true');
+  const qty = () => [...scr.querySelectorAll('[data-qty]')].map(b => +b.textContent);
+  switch (scr.dataset.ind) {
+    case 'contractor': {
+      const v = +scr.querySelector('[data-range]').value;
+      out('size', `${v.toLocaleString('en-US')} sq ft`);
+      out('total', money(v * 6.5));
+      scr.style.setProperty('--k', (0.84 + ((v - 1000) / 3000) * 0.28).toFixed(3));
+      scr.style.setProperty('--fill', `${((v - 1000) / 3000) * 100}%`);
+      break;
+    }
+    case 'clinic': out('slot', `${DAYS[lang][on('day')]} ${TIMES[on('time')]}`); break;
+    case 'dealer': out('total', money(monthly(CAR.price, CAR.down, TERMS[on('term')]))); break;
+    case 'barber': out('slot', BARBERS[on('barber')].join(', ')); break;
+    case 'restaurant': out('total', money(qty().reduce((s, q, i) => s + q * DISHES[i][1], 0))); break;
+    case 'distributor': {
+      const q = qty();
+      out('total', money(q.reduce((s, n, i) => s + n * STOCK[i][2], 0)));
+      const n = q.reduce((a, b) => a + b, 0);
+      scr.querySelectorAll('.box').forEach((b, i) => b.classList.toggle('on', i < n));
+      break;
+    }
+  }
+}
