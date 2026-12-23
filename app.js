@@ -1190,7 +1190,7 @@ const other = now().id === 'other';
 const under = types.parentElement.id === 'after';
 if (other) trade.focus({ preventScroll: !under }); // under the phone, the browser has to bring the field above the keyboard
 else if (under) showBoth();
-centerChip(other ? trade : c, calm ? 'auto' : 'smooth');
+centerType(+c.dataset.type, types);
 if (other && under) setTimeout(centerChip, 450, trade, calm ? 'auto' : 'smooth'); // iPhones move the row again to make room for the keyboard, and leave the field against the edge
 if (opening && types.parentElement.classList.contains('hero-copy') && root.classList.contains('rest')) takeOff(); // on a computer, next to the phoenix: the answer brings the app
 });
@@ -1202,6 +1202,10 @@ function centerChip(c, behavior) {
 const row = c.parentElement;
 if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
 }
+function centerType(i, touched) {
+for (const row of [$('#pick'), types]) centerChip(row === types && i === GENERAL ? trade : $$('.chip', row)[i], row === touched && !calm ? 'smooth' : 'auto');
+}
+const keepType = () => { if (state.touched) centerType(state.ind); }; // again when the rows change of width or of place
 const clean = v => v.replace(/\s+/g, ' ').trim();
 const setName = v => {
 state.name = clean(v).slice(0, 28);
@@ -1224,7 +1228,7 @@ $('#pick').addEventListener('click', e => {
 const c = e.target.closest('.chip');
 if (!c) return;
 chooseType(+c.dataset.type);
-centerChip(c, calm ? 'auto' : 'smooth');
+centerType(+c.dataset.type, $('#pick'));
 if (state.name) seeApp(); else if (!calm) replay($('#see'), 'nod');
 });
 const typesL = $('.types-l'), typesText = typesL.innerHTML;
@@ -1298,8 +1302,7 @@ if (flying) setTimeout(() => { if (!asking) sayCover(1); }, calm ? 0 : 1500); el
 function answerWhich(i) {
 if (!asking) return;
 chooseType(i);
-centerChip($$('#pick .chip')[i], 'auto');
-centerChip(i === GENERAL ? trade : $$('.chip', types)[i], 'auto');
+centerType(i);
 shutWhich(true);
 setTimeout(takeOff, calm ? 0 : 260); // when the question is the bar again: with the page already moving they would not meet
 }
@@ -1480,6 +1483,7 @@ history.replaceState(null, '', u);
 settleTypes();
 paintDemo();
 if (opening) opening.refit(); else homeChips(); // the headline can take another line: the phoenix keeps to the space it leaves
+keepType();
 }
 $$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 $('[data-home]').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
@@ -1523,7 +1527,7 @@ function homeChips(geo) {
 const wide = innerWidth >= 1000;
 const above = !wide && geo?.on && geo.roomy;
 const home = wide ? $('.hero-copy') : above ? stage : $('#after');
-if (types.parentNode !== home) home.insertBefore(types, wide ? $('.hero-cta') : above ? null : home.firstChild);
+if (types.parentNode !== home) { home.insertBefore(types, wide ? $('.hero-cta') : above ? null : home.firstChild); keepType(); }
 }
 function wakeMark() {
 const mark = $('#mark'), { dir, v } = $('#film').dataset, N = 24;
@@ -1602,7 +1606,7 @@ trade.value = (query.get('trade') || '').slice(0, 30); state.trade = clean(trade
 if (state.lang === 'es') document.title = TITLES.es;
 if (!opening) { homeChips(); addEventListener('resize', () => homeChips(), { passive: true }); }
 paintDemo();
-if (type > 0) { centerChip(now().id === 'other' ? trade : $$('.chip', types)[type], 'auto'); centerChip($$('#pick .chip')[type], 'auto'); }
+keepType();
 queue();
-document.fonts?.ready.then(fitName);
+document.fonts?.ready.then(() => { fitName(); keepType(); });
 })();
