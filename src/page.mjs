@@ -17,6 +17,9 @@ const SYMBOLS = {
   cal: [24, stroke('M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7')],
   chat: [24, stroke('M4 5h16v11.500h-9L6.500 20v-3.500H4z')],
   user: [24, stroke('M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.7-4 3.600-6 7.500-6s6.800 2 7.500 6')],
+  clock: [24, stroke('M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2')],
+  next: [24, stroke('M9.500 5.500L16 12l-6.500 6.500').replace('stroke-width="2"', 'stroke-width="2.6"')],
+  heart: [24, '<path d="M12 20.3S3.6 15.400 3.600 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.400 2.700c0 6.100-8.400 11-8.400 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
   signal: [24, '<path fill="currentColor" d="M2 15h3.500v4H2zM7.300 12h3.500v7H7.300zM12.700 9h3.500v10h-3.500zM18 5.500h3.500V19H18z"/>'],
   battery: [24, '<rect x="1.500" y="7" width="18.500" height="10.500" rx="3" fill="none" stroke="currentColor" stroke-width="1.500"/><rect x="3.500" y="9" width="12.500" height="6.500" rx="1.500" fill="currentColor"/><path d="M21.500 10.500v3.500" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>'],
 };
@@ -29,7 +32,7 @@ const mark = cls => `<svg class="${cls}" viewBox="0 0 513 615" aria-hidden="true
 const PHONE = '+1 (862) 440-5126';
 const first = INDUSTRIES[0];
 
-const chips = INDUSTRIES.map((x, i) => `<button type="button" class="chip" data-type="${i}" aria-pressed="${i === 0}">${t(x.label.en, x.label.es)}</button>`).join('');
+const chips = INDUSTRIES.map((x, i) => `<button type="button" class="chip" data-type="${i}" aria-pressed="${i === 0}">${t(x.label.en, x.label.es)}</button>`).join('') + '<input id="trade" class="chip" type="text" maxlength="30" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">';
 
 const shots = [
   {
@@ -39,7 +42,7 @@ const shots = [
   },
   {
     h: t('The system your team works from', 'El sistema con el que trabaja tu equipo'),
-    p: t('Quotes, bookings, stock and payments in one place, instead of spreadsheets and lost messages.', 'Cotizaciones, citas, inventario y cobros en un solo lugar, en vez de hojas de Excel y mensajes perdidos.'),
+    p: t(`<span data-runs>${first.runs.en}</span> in one place, instead of spreadsheets and lost messages.`, `<span data-runs>${first.runs.es}</span> en un solo lugar, en vez de hojas de Excel y mensajes perdidos.`),
     v: `<div class="frame"><div id="desk">${both(l => deskScreen(first, l))}</div></div>`,
   },
   {
@@ -61,19 +64,22 @@ const faq = [
   [t('How long does it take?', '¿Cuánto tarda?'), t('You try a first version in 7 to 14 days. The launch date depends on size: a website is quicker than an app with payments, users and an admin panel. Your quote includes the timeline for your project.', 'Pruebas una primera versión en 7 a 14 días. La fecha de lanzamiento depende del tamaño: un sitio web es más rápido que una app con pagos, usuarios y panel de control. Tu cotización incluye los tiempos de tu proyecto.')],
   [t('Who owns the app and the code?', '¿De quién son la app y el código?'), t('You do. The code, the design and the domain are yours, and we do not charge monthly fees per employee. You only pay outside services you use, such as hosting or card processing.', 'Tuyos. El código, el diseño y el dominio son tuyos, y no cobramos mensualidades por empleado. Solo pagas los servicios externos que uses, como el hosting o el cobro con tarjeta.')],
   [t('What happens after launch?', '¿Qué pasa después del lanzamiento?'), t('If you want us to maintain it or keep adding to it, we include that in your quote. If you prefer to continue with someone else, you can, because the code is yours.', 'Si quieres que la mantengamos o le sigamos agregando cosas, lo incluimos en tu cotización. Si prefieres seguir con otra persona, puedes hacerlo, porque el código es tuyo.')],
-  [t('My business is not in the demo. Can you help?', 'Mi negocio no está en la demo. ¿Pueden ayudarme?'), t('Yes. The seven examples are there to give you an idea. Every project is designed from scratch around how your business works.', 'Sí. Los siete ejemplos son para darte una idea. Cada proyecto se diseña desde cero según cómo funciona tu negocio.')],
+  [t('Does this page create my app?', '¿Esta página me crea la app?'), t('No. What you see here is an example with your name. Our team designs and builds your app from scratch, after you tell us what you need and approve the quote.', 'No. Lo que ves aquí es un ejemplo con tu nombre. Tu app la diseña y la construye nuestro equipo desde cero, después de que nos cuentes qué necesitas y apruebes la cotización.')],
+  [t('My business is not on the list. Can you help?', 'Mi negocio no está en la lista. ¿Pueden ayudarme?'), t('Yes. The examples are only there to give you an idea. Tell us what you do and we design around how your business works.', 'Sí. Los ejemplos son solo para darte una idea. Cuéntanos a qué te dedicas y diseñamos según cómo funciona tu negocio.')],
 ];
 
 const needs = [['App', 'App'], ['Website', 'Sitio web'], ['Internal tool or CRM', 'Herramienta interna o CRM'], ['SaaS platform', 'Plataforma SaaS'], ['AI and automation', 'IA y automatización']];
 
 export const META = {
-  en: { title: 'Fenix Solutions | Custom apps, websites and business software', desc: 'Type your business name and see it as an app. Fenix Solutions designs and builds custom apps, websites, internal tools and SaaS platforms, with a fixed quote in 24 hours.', og: 'og-en.png', url: 'https://fenixsolutions.app/' },
-  es: { title: 'Fenix Solutions | Apps, sitios web y software a la medida', desc: 'Escribe el nombre de tu negocio y míralo hecho app. Fenix Solutions diseña y construye apps, sitios web, herramientas internas y plataformas SaaS, con precio fijo en 24 horas.', og: 'og-es.png', url: 'https://fenixsolutions.app/es/' },
+  en: { title: 'Fenix Solutions | Custom apps, websites and business software', desc: 'Fenix Solutions designs and builds custom apps, websites, internal tools and SaaS platforms for businesses. See an example with your name and get a fixed quote in 24 hours.', og: 'og-en.jpg', url: 'https://fenixsolutions.app/' },
+  es: { title: 'Fenix Solutions | Apps, sitios web y software a la medida', desc: 'Fenix Solutions diseña y construye apps, sitios web, herramientas internas y plataformas SaaS para negocios. Mira un ejemplo con tu nombre y recibe tu precio fijo en 24 horas.', og: 'og-es.jpg', url: 'https://fenixsolutions.app/es/' },
 };
 
 export function page({ lang, css, fit, jsHash, film, root }) {
   const m = META[lang];
-  const pic = f => `${root}assets/fenix/${f}.webp?v=${film}`;
+  const pic = f => `${root}assets/fenix/${f}?v=${film}`;
+  // The phoenix at rest. AVIF is 40% lighter at the same quality; browsers without it take the WebP
+  const phoenix = attr => `<picture><source type="image/avif" srcset="${pic('f00.avif')}"><img src="${pic('f00.webp')}" width="1080" height="1920" ${attr} alt=""></picture>`;
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -97,9 +103,10 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="${root}assets/favicon.png">
 <link rel="apple-touch-icon" href="${root}assets/apple-touch-icon.png">
-<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${pic('f00')}">
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" href="${pic('f00.avif')}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yygg_vb.woff2">
 <style>${css}</style>
+<noscript><style>.a-reel{background:url(${pic('m/broker.webp')}) center/cover}.w-hero{background:#0E0B09 url(${pic('m/broker.webp')}) bottom/100% auto no-repeat}.a-id b{font-size:1.18em}</style></noscript>
 <script defer src="${root}app.js?v=${jsHash}"></script>
 </head>
 <body>
@@ -117,19 +124,20 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 <section class="hero" id="top">
   <div class="hero-copy">
     <h1>${t('Your business deserves its own app.', 'Tu negocio merece su propia app.')}</h1>
-    <p class="lead">${t('Custom apps, websites and business software. Type your name and try yours.', 'Apps, sitios web y software a la medida. Escribe tu nombre y prueba la tuya.')}</p>
-    <div class="field"><label for="biz">${t('Your business name', 'El nombre de tu negocio')}</label><div class="ask"><input id="biz" type="text" maxlength="28" placeholder="${first.sample[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="see" id="see">${t('See my app', 'Ver mi app')}</button></div></div>
+    <p class="lead">${t('We build custom apps, websites and business software. Type your name to see an example.', 'Hacemos apps, sitios web y software a la medida. Escribe tu nombre y mira un ejemplo.')}</p>
+    <div class="field"><label for="biz">${t('Your business name', 'El nombre de tu negocio')}</label><div class="ask"><input id="biz" type="text" maxlength="28" placeholder="${first.sample[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="see" id="see">${t('See example', 'Ver ejemplo')}</button></div></div>
     <div class="chips" role="group" aria-label="${lang === 'es' ? 'Tipo de negocio' : 'Type of business'}" id="types">${chips}</div>
     <div class="hero-cta">
-      <a class="btn" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span>${t('I want this for', 'Quiero esto para')} <b data-target>${t('my business', 'mi negocio')}</b></span></a>
+      <a class="btn" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span>${t('Get a quote for', 'Cotizar para')} <b data-target>${t('my business', 'mi negocio')}</b></span></a>
       <a class="link" href="tel:+18624405126">${t('or call us', 'o llámanos')}</a>
     </div>
   </div>
   <div class="track" id="track"><div class="stage" id="stage">
-    <div class="film" id="film" data-dir="${root}assets/fenix/" data-v="${film}" aria-hidden="true"><img src="${pic('f00')}" width="1080" height="1920" fetchpriority="high" alt=""></div>
-    <div class="phone"><img class="rim" src="${pic('f71')}" width="1080" height="1920" loading="lazy" alt=""><div class="island" aria-hidden="true"></div><div class="screen" id="app">${both(l => appScreen(first, l))}</div></div>
+    <div class="film" id="film" data-dir="${root}assets/fenix/" data-v="${film}" aria-hidden="true">${phoenix('fetchpriority="high"')}</div>
+    <div class="phone"><i class="rim" aria-hidden="true"></i><div class="island" aria-hidden="true"></div><div class="glass"><div class="screen" id="app">${both(l => appScreen(first, l))}</div></div><div class="shade" aria-hidden="true"><i class="veil"></i></div></div>
+    <p class="hint">${t('It’s an example. Try it', 'Es un ejemplo. Pruébalo')}</p>
   </div></div>
-  <div class="after" id="after"><p class="note">${t('Concept demo with sample data. Tap it.', 'Demo conceptual, datos de ejemplo. Tócala.')}</p></div>
+  <div class="after" id="after"><p class="note">${t('An example with sample data. Our team designs and builds yours.', 'Un ejemplo con datos de muestra. La tuya la diseña y construye nuestro equipo.')}</p></div>
 </section>
 <script>${fit}</script>
 
@@ -166,14 +174,14 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
       <li><a data-vcf href="${root}fenix-solutions.vcf"><span>${t('Keep our card', 'Guarda la tarjeta')}</span><b>${t('Save contact', 'Guardar contacto')}</b></a></li>
     </ul>
   </div>
-  <div class="close-mark" id="mark" aria-hidden="true"><img src="${pic('f00')}" width="1080" height="1920" loading="lazy" alt=""></div>
+  <div class="close-mark" id="mark" aria-hidden="true">${phoenix('loading="lazy"')}</div>
 </section>
 </main>
 
 <footer class="foot"><div class="wrap"><span>${mark('mark')}© Fenix Solutions</span></div></footer>
 
 <div class="dock" id="dock">
-  <a class="dock-wa" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span><small>${t('I want this for', 'Quiero esto para')}</small><b data-target>${t('my business', 'mi negocio')}</b></span></a>
+  <a class="dock-wa" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span><small>${t('Get a quote for', 'Cotizar para')}</small><b data-target>${t('my business', 'mi negocio')}</b></span></a>
   <a class="dock-i" href="tel:+18624405126"><span class="vh">${t('Call', 'Llamar')}</span>${icon('phone')}</a>
   <a class="dock-i" data-vcf href="${root}fenix-solutions.vcf"><span class="vh">${t('Save contact', 'Guardar contacto')}</span>${icon('save')}</a>
 </div>

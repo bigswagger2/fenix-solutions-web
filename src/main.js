@@ -1,4 +1,5 @@
-import { INDUSTRIES, appScreen, siteScreen, deskScreen, platformScreen, updateApp } from './demo.js';
+import { INDUSTRIES, icon, appScreen, siteScreen, deskScreen, dayFigure, platformScreen, openBooks, addAccount, changePlan, updateApp } from './demo.js';
+import { reader, agenda, messages, answer, account, teamRows } from './tabs.js';
 import { openFilm } from './film.js';
 
 const WA = '18624405126';
@@ -14,9 +15,10 @@ const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
 const query = new URLSearchParams(location.search);
 
-const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', touched: false };
+const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', trade: '', touched: false };
 const app = $('#app');
 const biz = $('#biz');
+const trade = $('#trade'); // what they do, when their business is not on the list
 const stage = $('#stage');
 let opening = null; // the film; it stays null with reduced motion or when saving data
 
@@ -35,28 +37,33 @@ function paintName() {
   $$('[data-ini]').forEach(e => { e.dataset.ini = initials(n); });
   targets.forEach(([el, html]) => { if (state.name) el.textContent = state.name; else el.innerHTML = html; });
   biz.placeholder = INDUSTRIES[state.ind].sample[state.lang];
+  trade.placeholder = trade.ariaLabel = state.lang === 'es' ? '¿A qué te dedicas?' : 'What do you do?';
+  if (now().id === 'other' && state.trade) $('[data-kind]', app).textContent = state.trade;
   fitName();
   paintLinks();
 }
 
-// Long names shrink to stay on one line inside the phone.
+// Long names shrink to stay on one line inside the phone, at the top and on the sign of the shop.
 function fitName() {
-  const b = $('.a-id b', app);
-  if (!b) return;
-  b.style.fontSize = '';
-  const over = b.scrollWidth / b.clientWidth;
-  if (over > 1) b.style.fontSize = `${Math.max(0.95, 1.36 / over - 0.01).toFixed(3)}em`;
+  for (const [where, size, least] of [['.a-id b', 1.36, 0.84], ['.a-sign', 1.9, 0.95]]) {
+    const b = $(where, app);
+    if (!b) continue;
+    b.style.fontSize = '';
+    const text = document.createRange();
+    text.selectNodeContents(b);
+    const over = text.getBoundingClientRect().width / b.getBoundingClientRect().width; // to the fraction of a pixel, or the last letters turn into dots
+    if (over > 0.995) b.style.fontSize = `${Math.max(least, size / over - 0.02).toFixed(3)}em`;
+  }
 }
 
 /* ---------- WhatsApp, SMS and email carry what the visitor already told us ---------- */
 
 function message(withNeeds) {
   const es = state.lang === 'es';
-  const type = INDUSTRIES[state.ind].label[state.lang];
+  const ind = INDUSTRIES[state.ind];
+  const type = ind.id === 'other' ? state.trade : state.touched ? ind.label[state.lang] : ''; // only what they chose or wrote themselves
   let m = es ? 'Hola Fenix Solutions, vi su web.' : 'Hi Fenix Solutions, I saw your website.';
-  if (state.name) m += es ? ` Quiero algo así para ${state.name} (${type}).` : ` I want something like this for ${state.name} (${type}).`;
-  else if (state.touched) m += es ? ` Quiero algo así para mi negocio (${type}).` : ` I want something like this for my business (${type}).`;
-  else m += es ? ' Quiero cotizar un proyecto para mi negocio.' : ' I would like a quote for my business.';
+  m += `${es ? ' Quiero una cotización para' : ' I would like a quote for'} ${state.name || (es ? 'mi negocio' : 'my business')}${type && ` (${type})`}.`;
   const needs = $$('#needs [aria-pressed="true"]').map(b => NEEDS[state.lang][+b.dataset.need]);
   if (withNeeds && needs.length) m += `\n${es ? 'Necesito' : 'I need'}: ${needs.join(', ')}.`;
   return encodeURIComponent(m);
@@ -69,23 +76,66 @@ function paintLinks() {
 
 /* ---------- Demo ---------- */
 
+let memo;  // what the visitor has done in the business on show: the app and the team's software share it
+let books; // the accounts of the platform
+const now = () => INDUSTRIES[state.ind];
+const scr = () => app.firstElementChild;
+const read = k => reader(scr(), state.lang)(k);
+const names = box => {
+  $$('[data-name]', box).forEach(e => { e.textContent = shown(); });
+  $$('[data-ini]', box).forEach(e => { e.dataset.ini = initials(shown()); });
+};
+
 function paintDemo() {
-  const ind = INDUSTRIES[state.ind];
+  const ind = now();
+  memo = { tab: 0, did: false, said: [], set: {}, flip: {}, told: {}, at: 0, day: -1 };
+  books = openBooks(ind);
   app.innerHTML = appScreen(ind, state.lang);
   $('#site').innerHTML = siteScreen(ind, state.lang);
-  $('#desk').innerHTML = deskScreen(ind, state.lang);
-  $('#plat').innerHTML = platformScreen(ind, state.lang);
-  updateApp(app.firstElementChild, state.lang);
-  $$('#types .chip').forEach((c, i) => c.setAttribute('aria-pressed', String(i === state.ind)));
+  $$('[data-runs]').forEach(e => { e.textContent = ind.runs[state.lang]; });
+  updateApp(scr(), state.lang);
+  paintDesk();
+  paintPlat();
+  hang();
+  $$('#types button').forEach((c, i) => c.setAttribute('aria-pressed', String(i === state.ind)));
+  $('#types').classList.toggle('other', ind.id === 'other');
   paintName();
+  teach();
 }
+function paintDesk() {
+  $('#desk').innerHTML = deskScreen(now(), state.lang, teamRows(now(), state.lang, memo, read), memo);
+  names($('#desk'));
+}
+function paintPlat() {
+  $('#plat').innerHTML = platformScreen(now(), state.lang, books);
+  names($('#plat'));
+}
+
+/* ---------- Photos: after the first screen is painted, first the business on show and then its neighbours ---------- */
+
+const reel = $('#film');
+let light = false;
+let landed = calm; // the phone has arrived: the rest of its photos can come
+const sharp = matchMedia('(min-width: 900px)').matches ? 'n' : 'm'; // large pictures for computers, lighter ones for phones
+const develop = id => `${reel.dataset.dir}${sharp}/${id}.${/avif/.test($('img', reel).currentSrc) ? 'avif' : 'webp'}?v=${reel.dataset.v}`;
+function hang() {
+  if (!light) return;
+  $$('img[data-ph]').forEach(m => {
+    if (m.src || ('late' in m.dataset && !landed)) return;
+    m.src = develop(m.dataset.ph);
+    m.decode().then(() => m.classList.add('in'), () => {});
+  });
+}
+const lightUp = () => { light = true; hang(); };
+const stock = () => setTimeout(() => INDUSTRIES.forEach(x => { new Image().src = develop(x.photo); }), 300); // the other businesses, once the opening is complete
+if (document.readyState === 'complete') lightUp(); else addEventListener('load', lightUp, { once: true });
 
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 let swap;
 function chooseType(i) {
   if (i === state.ind) return;
   state.ind = i;
-  state.touched = true;
+  state.touched = light = true;
   clearTimeout(swap);
   if (calm) return paintDemo();
   replay(app, 'wipe');
@@ -95,43 +145,206 @@ function chooseType(i) {
 $('#types').addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (!c) return;
+  if (c === trade) return;
   chooseType(+c.dataset.type);
-  $$('#types .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-  centerChip(c, calm ? 'auto' : 'smooth');
+  if (!state.touched) { state.touched = true; paintLinks(); } // they confirmed the type that was already on show
+  $$('#types button').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+  const other = now().id === 'other';
+  c.parentElement.classList.toggle('other', other);
+  if (other) trade.focus({ preventScroll: true });
+  centerChip(other ? trade : c, calm ? 'auto' : 'smooth');
 });
 function centerChip(c, behavior) {
   const row = c.parentElement;
   if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
 }
 
-const setName = v => { state.name = v.replace(/\s+/g, ' ').trim().slice(0, 28); paintName(); };
+const clean = v => v.replace(/\s+/g, ' ').trim();
+const setName = v => { state.name = clean(v).slice(0, 28); paintName(); };
 biz.addEventListener('input', () => {
   setName(biz.value);
   if (!calm) replay($('.a-id b', app), 'hot');
 });
+trade.addEventListener('input', () => { state.trade = clean(trade.value).slice(0, 30); paintName(); });
+trade.addEventListener('keydown', e => { if (e.key === 'Enter') trade.blur(); });
 const seeApp = () => { biz.blur(); if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
 biz.addEventListener('keydown', e => { if (e.key === 'Enter') seeApp(); });
 $('#see').addEventListener('click', seeApp);
 
-app.addEventListener('input', () => updateApp(app.firstElementChild, state.lang));
+/* ---------- The app answers to every touch ---------- */
+
+const flip = (b, attr = 'aria-pressed') => { const on = b.getAttribute(attr) !== 'true'; b.setAttribute(attr, String(on)); return on; };
+const views = [null, agenda, messages, account];
+
+function paintView() {
+  $('.a-view', app).innerHTML = views[memo.tab](now().id, state.lang, memo, read);
+  if (memo.tab === 2) lastWord();
+}
+// The conversation stays on its last message and what goes above fades out.
+function lastWord() {
+  const talk = $('.v-talk', app);
+  talk.scrollTop = talk.scrollHeight;
+  talk.classList.toggle('more', talk.scrollHeight > talk.clientHeight + 1);
+}
+function openTab(k) {
+  if (k === memo.tab) return;
+  memo.tab = k;
+  scr().classList.toggle('away', k > 0);
+  $$('[data-tab]', app).forEach((b, i) => {
+    if (i === k) { b.setAttribute('aria-current', 'true'); b.classList.remove('dot'); } else b.removeAttribute('aria-current');
+  });
+  if (k) paintView();
+}
+
+// The main button. What is booked here shows up in the agenda of the app and in the team's software.
+function book(on) {
+  if (on === memo.did) return;
+  if (now().id === 'logistics') { // confirming a delivery moves the truck to the next stop
+    const stops = $$('[data-check]', app);
+    if (on) { memo.stop = stops.find(c => c.getAttribute('aria-pressed') !== 'true'); memo.stop?.setAttribute('aria-pressed', 'true'); }
+    else { memo.stop?.setAttribute('aria-pressed', 'false'); memo.stop = null; }
+    updateApp(scr(), state.lang);
+  }
+  memo.did = on;
+  $('.a-cta', app).classList.toggle('did', on);
+  scr().classList.toggle('signed', on);
+  $('[data-tab="1"]', app).classList.toggle('dot', on && memo.tab !== 1);
+  if (memo.tab === 1) paintView();
+  paintDesk();
+}
+
+function ask(i) {
+  const [q, a] = answer(now().id, i, state.lang, read);
+  const talk = $('.v-talk', app);
+  const bubble = (cls, text) => {
+    const p = document.createElement('p');
+    p.className = cls; p.textContent = text;
+    talk.append(p); lastWord();
+    return p;
+  };
+  memo.said.push(i);
+  $(`[data-ask="${i}"]`, app).remove();
+  bubble('me new', q);
+  const p = bubble('new', '');
+  p.innerHTML = '<i></i><i></i><i></i>';
+  setTimeout(() => { p.textContent = a; if (talk.isConnected) lastWord(); }, calm ? 0 : 950);
+}
+
+// Photos pass with a finger; a touch or the arrow also brings the next one
+function turnPhoto() {
+  const r = $('.a-reel', app), n = Math.round(r.scrollLeft / r.clientWidth) + 1;
+  r.scrollTo({ left: n > 2 ? 0 : n * r.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+}
+app.addEventListener('scroll', e => {
+  if (e.target.className === 'a-reel') $('.a-cnt', app).textContent = `${Math.round(e.target.scrollLeft / e.target.clientWidth) + 1} / 3`;
+}, { capture: true, passive: true });
+
+app.addEventListener('input', () => updateApp(scr(), state.lang));
 app.addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (!b) return;
-  const scr = app.firstElementChild;
-  const cta = $('.a-cta', scr);
+  if (!b) { if (e.target.closest('.a-reel')) turnPhoto(); return; }
+  const d = b.dataset;
   app.classList.remove('fresh');
-  if (b === cta) {
-    cta.classList.toggle('did');
-    scr.classList.toggle('signed', cta.classList.contains('did'));
-    return;
+  if ('tab' in d) openTab(+d.tab);
+  else if ('next' in d) turnPhoto();
+  else if ('fav' in d) flip(b);
+  else if ('go' in d) book(!memo.did);
+  else if ('ask' in d) ask(+d.ask);
+  else if ('set' in d) { memo.set[d.set] = flip(b); paintDesk(); }
+  else if ('flip' in d) memo.flip[d.flip] = flip(b, 'aria-checked');
+  else {
+    if (/clinic|legal|logistics|restaurant/.test(now().id)) { memo.stop = null; book(false); } // a change in the order, a new confirmation
+    if (d.pick) $$('[data-pick]', b.closest('[data-group]')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (d.step) { const q = $(`[data-qty="${d.row}"]`, app); q.textContent = Math.min(9, Math.max(0, +q.textContent + +d.step)); }
+    if ('check' in d) flip(b);
+    updateApp(scr(), state.lang);
+    if (memo.did) paintDesk();
   }
-  cta.classList.remove('did');
-  scr.classList.remove('signed');
-  if (b.dataset.pick) $$('[data-pick]', b.closest('[data-group]')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  if (b.dataset.step) { const q = $(`[data-qty="${b.dataset.row}"]`, scr); q.textContent = Math.min(9, Math.max(0, +q.textContent + +b.dataset.step)); }
-  if ('check' in b.dataset) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-  updateApp(scr, state.lang);
 });
+
+/* ---------- So do the website, the software and the platform ---------- */
+
+$('#site').addEventListener('click', e => {
+  const b = e.target.closest('[data-cta]');
+  if (b) b.classList.toggle('did', flip(b));
+});
+
+$('#desk').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset, desk = $('#desk');
+  const back = Object.keys(d)[0];
+  if ('at' in d) memo.at = +d.at;
+  if ('bar' in d) memo.day = memo.day === +d.bar ? -1 : +d.bar;
+  if ('tell' in d) { if (d.tell in memo.told) delete memo.told[d.tell]; else memo.told[d.tell] = 1; }
+  paintDesk();
+  const same = $$(`[data-${back}]`, desk).find(x => x.dataset[back] === d[back]);
+  same?.focus({ preventScroll: true });
+  if (!calm) replay('at' in d ? $('.o-rows', desk) : 'bar' in d ? $('.kpi b', desk) : same.lastChild, 'hop');
+});
+
+$('#plat').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if ('new' in b.dataset) addAccount(books, now()); else changePlan(books, +b.dataset.acc);
+  paintPlat();
+  if (!calm) replay($$('.kpi b', $('#plat'))[1], 'hop');
+  $('new' in b.dataset ? '[data-new]' : `[data-acc="${b.dataset.acc}"]`, $('#plat')).focus({ preventScroll: true });
+});
+
+/* ---------- The page shows by itself what can be touched ----------
+   A light fingertip uses one control of each example, once, until the visitor touches any of them. */
+
+let handled = calm;
+let turn = 0;
+const taught = new Set();
+const SHOW = { broker: '[data-range]', dealer: '[data-pick="2"]', contractor: '[data-pick="1"]', clinic: '[data-pick="3"]', legal: '[data-check][aria-pressed="false"]', logistics: '[data-go]', restaurant: '[data-row="1"][data-step="1"]', other: '[data-pick="1"]' };
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+async function demonstrate(key, box, find, here) {
+  const mine = ++turn, ok = () => mine === turn && !handled && here() && !document.hidden;
+  if (handled || taught.has(key)) return;
+  await wait(1100);
+  const el = ok() && find();
+  if (!el) return;
+  taught.add(key);
+  const R = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const tip = document.createElement('i');
+  tip.className = 'tip';
+  box.append(tip);
+  const go = (x, y) => { tip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+  const y = r.top - R.top + r.height / 2;
+  const slider = el.type === 'range';
+  const knob = parseFloat(getComputedStyle(el).fontSize) * 1.8;
+  const at = () => r.left - R.left + knob / 2 + (r.width - knob) * ((el.value - el.min) / (el.max - el.min));
+  const x = () => (slider ? at() : r.left - R.left + r.width / 2);
+  go(x(), y + (slider ? 0 : 26));
+  void tip.offsetWidth;
+  tip.classList.add('in');
+  await wait(420);
+  if (ok()) { tip.classList.add('tap'); go(x(), y); await wait(260); }
+  if (ok() && slider) {
+    const from = +el.value, t0 = performance.now();
+    await new Promise(done => {
+      const step = t => {
+        const p = Math.min(1, (t - t0) / 2300);
+        if (!ok()) return done();
+        el.value = from + 15 * (1 - Math.cos(2 * Math.PI * p)) / 2;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        go(at(), y);
+        if (p < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+  } else if (ok()) { el.click(); await wait(180); }
+  tip.classList.remove('tap', 'in');
+  setTimeout(() => tip.remove(), 400);
+}
+function teach() {
+  const id = now().id;
+  if (landed && stage.classList.contains('on')) demonstrate(id, app, () => $(SHOW[id], app), () => stage.classList.contains('on') && now().id === id && memo.tab === 0);
+}
+addEventListener('pointerdown', e => { if (e.target.closest('#app, .deck')) { handled = true; root.classList.add('handled'); } }, { passive: true, capture: true });
 
 $('#needs').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -170,8 +383,10 @@ let typing = false;
 let closing = false;
 const syncDock = () => dock.classList.toggle('off', typing || closing);
 const touch = matchMedia('(pointer: coarse)').matches;
-biz.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
-biz.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
+for (const field of [biz, trade]) {
+  field.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
+  field.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
+}
 new IntersectionObserver(([e]) => { closing = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -45% 0px' }).observe($('#contact'));
 
 /* ---------- Scroll: three products change hands in the scene ---------- */
@@ -209,8 +424,8 @@ function wakeMark(paintLoop) {
   const mark = $('#mark');
   const cv = document.createElement('canvas');
   const cx = cv.getContext('2d', { alpha: false });
-  let on = false;
-  const beat = t => { if (on) { paintLoop(cx, t, 1, 0, 0, cv.width, cv.height); requestAnimationFrame(beat); } };
+  let on = false, drew = 0;
+  const beat = t => { if (on) { if (t - drew > 28) { drew = t; paintLoop(cx, t, 1, 0, 0, cv.width, cv.height); } requestAnimationFrame(beat); } };
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !on) { on = true; if (!cv.parentNode) { cv.width = 720; cv.height = 818; paintLoop(cx, 0, 1, 0, 0, 720, 818); mark.append(cv); } requestAnimationFrame(beat); }
     on = e.isIntersecting;
@@ -219,6 +434,8 @@ function wakeMark(paintLoop) {
 
 let ticking = false;
 let look = [0, 0];
+let card = -1;
+let near = 9; // how far the card on show is from its place
 
 function frame() {
   ticking = false;
@@ -232,6 +449,11 @@ function frame() {
   if (r.top > vh || r.bottom < 0) return;
   const p = clamp(-r.top / (r.height - vh)) * 3;
   const active = Math.min(2, Math.floor(p + 0.28));
+  near = Math.abs(p - active);
+  if (active !== card && near < 0.12) {
+    card = active;
+    if (card) demonstrate(`card${card}`, shots[card].firstElementChild, () => $(card === 1 ? '[data-tell]' : '[data-new]', shots[card]), () => card === active && near < 0.4);
+  }
   const wide = innerWidth >= 1000;
   shots.forEach((s, i) => {
     const enter = i === 0 ? 1 : ease(clamp((p - i + 0.72) / 0.72));
@@ -250,7 +472,7 @@ const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(fram
 
 if (!calm) {
   root.classList.add('live');
-  opening = openFilm({ onLayout: homeChips, onAlive: wakeMark });
+  opening = openFilm({ onLayout: homeChips, onAlive: wakeMark, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue, { passive: true });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -258,15 +480,16 @@ if (!calm) {
   }
 }
 
-/* ---------- Start. Links like /?for=Rivera+Roofing&type=contractor open already personalised ---------- */
+/* ---------- Start. Links like /?for=Rivera+Roofing&type=contractor, or /?for=Iron+Gym&type=other&trade=Gym, open already personalised ---------- */
 
 const type = INDUSTRIES.findIndex(x => x.id === query.get('type'));
 if (type > 0) { state.ind = type; state.touched = true; }
 const preset = query.get('for');
 if (preset) { biz.value = preset.slice(0, 28); state.name = biz.value.trim(); }
+trade.value = (query.get('trade') || '').slice(0, 30); state.trade = clean(trade.value);
 if (state.lang === 'es') document.title = TITLES.es;
 if (!opening) { homeChips(); addEventListener('resize', () => homeChips(), { passive: true }); }
 paintDemo();
-if (type > 0) centerChip($$('#types .chip')[type], 'auto');
+if (type > 0) centerChip(now().id === 'other' ? trade : $$('#types .chip')[type], 'auto');
 queue();
 document.fonts?.ready.then(fitName);

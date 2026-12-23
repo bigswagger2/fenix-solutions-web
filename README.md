@@ -1,17 +1,26 @@
 # Fenix Solutions: landing
 
-Sitio estático, sin frameworks ni dependencias. Se publica tal cual: `index.html`, `es/index.html`, `app.js`, `fenix-solutions.vcf` y `assets/`.
+Sitio estático, sin frameworks ni dependencias: `index.html`, `es/index.html`, `app.js`, `fenix-solutions.vcf` y `assets/`.
 
 ## Editar
 
 | Qué quieres cambiar | Archivo |
 | --- | --- |
 | Textos, preguntas, pasos, contacto | `src/page.mjs` (cada texto va una vez por idioma: `t('English', 'Español')`) |
-| Los 7 negocios de la demo | `src/demo.js` |
+| Los negocios del ejemplo y la app que ve cada uno | `src/demo.js` (pantalla de inicio) y `src/tabs.js` (las otras secciones, el chat, el panel) |
 | Colores, tamaños, animaciones | `src/styles.css` |
 | Comportamiento | `src/main.js` |
 | Apertura: el fénix que se vuelve teléfono | `src/film.js`, y `src/fit.js` para su tamaño y lugar |
-| Imágenes de la apertura | `assets/fenix/`: `f00` a `f71` son el cambio, `i00` a `i23` el fénix en reposo |
+
+Imágenes, en `assets/fenix/`:
+
+| Archivo | Qué es |
+| --- | --- |
+| `f00` | La primera imagen del fénix, la que se ve al abrir |
+| `i00` a `i23` | El fénix en reposo |
+| `b/` y `s/` | El vuelo, 39 imágenes: `b` para pantallas nítidas y computadoras, `s` para las demás |
+| `m/` y `n/` | Las fotos de los negocios, en dos tamaños |
+| `fuego` | El fuego con el que se dibuja la línea del teléfono |
 
 Después de editar:
 
@@ -21,7 +30,6 @@ node build.mjs
 
 Eso regenera `index.html`, `es/index.html` y `app.js`. No los edites a mano: se sobrescriben.
 
-La última imagen (`f71`) y el teléfono real encajan al milímetro: si cambias la película, el marco debe quedar en el mismo sitio.
 Con movimiento reducido, ahorro de datos o sin JavaScript se ve el fénix quieto y el teléfono debajo.
 
 ## Ver localmente
@@ -33,10 +41,30 @@ python3 -m http.server 4173
 - Inglés: http://127.0.0.1:4173/
 - Español: http://127.0.0.1:4173/?lang=es
 
+## Publicar y volver atrás
+
+fenixsolutions.app lo responde un Worker de Cloudflare llamado `fenix-solutions`; su código es `worker.js`. Entrega los archivos de una versión guardada, la que dice `VERSION`. Subir cambios aquí no cambia la web por sí solo.
+
+Para publicar:
+
+1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.0.1`). Una etiqueta ya usada no se mueve nunca.
+2. Sube los cambios y la etiqueta.
+3. Pon esa etiqueta en `VERSION` y despliega `worker.js` en Cloudflare.
+
+Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
+
+| Etiqueta | Qué es |
+| --- | --- |
+| `v1.0.0` | La primera landing |
+| `v2.0.0` | El rediseño con la app de ejemplo a nombre del visitante |
+| `v3.0.0` | El fénix que se vuelve teléfono |
+
+Si añades un tipo de archivo o una página nueva, añádelos también en `worker.js`: lo que no está en su lista responde 404.
+
 ## Enlaces personalizados para prospectos
 
-La demo puede abrirse con el nombre y el rubro del cliente ya puestos:
+El ejemplo puede abrirse con el nombre y el tipo de negocio ya puestos:
 
 `https://fenixsolutions.app/?lang=es&type=contractor&for=Rivera+Roofing`
 
-Rubros (`type`): `contractor`, `clinic`, `dealer`, `barber`, `restaurant`, `legal`, `distributor`.
+Tipos (`type`): `broker`, `dealer`, `contractor`, `clinic`, `legal`, `logistics`, `restaurant` y `other`. Con `other` se puede decir a qué se dedica: `&type=other&trade=Imprenta`.

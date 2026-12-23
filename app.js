@@ -6,117 +6,62 @@ const monthly = (price, down, months, apr = 0.079) => {
 const r = apr / 12;
 return ((price - down) * r) / (1 - (1 + r) ** -months);
 };
-const roofArt = () => {
-let tiles = '';
-for (let r = 0; r < 5; r++) {
-const y = 26 + r * 9;
-const half = 52 + r * 9.6;
-for (let x = 150 - half + (r % 2 ? 7 : 0); x < 150 + half - 4; x += 14) tiles += `M${x.toFixed(1)} ${y}v7`;
-tiles += `M${(150 - half).toFixed(1)} ${y + 8}H${(150 + half).toFixed(1)}`;
-}
-return `<svg viewBox="34 0 232 130" class="art-svg" aria-hidden="true">
-<circle cx="246" cy="8" r="13" fill="var(--acc2)"/>
-<path d="M-300 500V112C-150 124-60 122 0 108c38-14 74-12 112-4s120 8 188-8c80-16 180-6 300 10v394z" fill="var(--soft2)"/>
-<g class="house"><path d="M82 66h136v52H82z" fill="#fff"/>
-<g class="roof"><path d="M100 20h100l50 48H50z" fill="var(--acc)"/>
-<path d="${tiles}" stroke="#fff" stroke-opacity=".34" stroke-width="1.6" fill="none"/></g>
-<path d="M138 84h24v34h-24z" fill="var(--ink)"/><path d="M96 82h26v18H96zM178 82h26v18h-26z" fill="var(--soft)"/></g>
-</svg>`;
-};
-const flowerArt = () => {
-let p = '';
-for (let i = 0; i < 9; i++) p += `<ellipse cx="150" cy="34" rx="17" ry="35" transform="rotate(${i * 40} 150 68)" fill="var(--acc)" fill-opacity="${i % 2 ? 0.5 : 0.78}"/>`;
-return `<svg viewBox="0 0 300 130" class="art-svg" aria-hidden="true"><circle cx="66" cy="112" r="58" fill="var(--soft2)"/><circle cx="252" cy="20" r="44" fill="var(--soft2)"/><g class="bloom"><g class="flower">${p}<circle cx="150" cy="68" r="12" fill="var(--acc2)"/></g></g></svg>`;
-};
-const carArt = () => `<svg viewBox="0 0 300 130" class="art-svg" aria-hidden="true">
-<path d="M-300 106h900v400h-900z" fill="var(--soft2)"/><g class="car"><ellipse cx="152" cy="109" rx="132" ry="6" fill="#000" fill-opacity=".4"/>
-<path d="M14 82c-2-12 4-20 20-23l44-7c18-14 40-26 72-27 34-1 56 11 78 26 24 2 48 6 58 15 6 6 5 16 0 20l-24 2a22 22 0 0 0-44 0l-114 1a22 22 0 0 0-44 0l-36-1c-6-1-9-3-10-6z" fill="var(--acc)"/>
-<path d="M94 51c14-11 31-18 52-19l2 20zM156 32c24 0 41 8 55 19l-53 1z" fill="var(--bg)"/>
-<path d="M272 62l14 6-12 3zM18 66l14-3-3 7z" fill="#fff"/>
-<g class="wheel"><circle cx="82" cy="89" r="18" fill="#050507"/><circle cx="82" cy="89" r="10" fill="#C9D0D6"/><path d="M82 79v20M72 89h20" stroke="#050507" stroke-width="2.4"/></g>
-<g class="wheel"><circle cx="240" cy="88" r="18" fill="#050507"/><circle cx="240" cy="88" r="10" fill="#C9D0D6"/><path d="M240 78v20M230 88h20" stroke="#050507" stroke-width="2.4"/></g></g>
-</svg>`;
-const poleArt = () => '<div class="pole" aria-hidden="true"><i></i></div>';
-const BOX_POS = [[150, 88], [112, 88], [188, 88], [131, 66], [169, 66], [150, 44], [74, 88], [226, 88], [93, 66], [207, 66]];
-const boxesArt = n => `<svg viewBox="58 14 184 112" class="art-svg" aria-hidden="true"><path d="M-300 108h900v400h-900z" fill="var(--soft2)"/>${BOX_POS.map(([x, y], i) => `<g class="box${i < n ? ' on' : ''}"><path d="M${x - 18} ${y - 2}h36v22h-36z" fill="#D8A66A"/><path d="M${x - 18} ${y - 2}h36v5h-36z" fill="#B98448"/><path d="M${x - 5} ${y - 2}h10v9h-10z" fill="#F3E3C8"/></g>`).join('')}</svg>`;
-const PLATES = [
-'<circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="17" fill="#55672A"/><circle cx="18" cy="19" r="6" fill="#E9B44C"/><circle cx="31" cy="21" r="5" fill="#C8452F"/><circle cx="24" cy="31" r="6.5" fill="#F4E9CF"/>',
-'<circle cx="24" cy="24" r="23" fill="#fff"/><path d="M8 25c7-10 20-11 27-2l6-5v14l-6-5c-7 8-20 7-27-2z" fill="#D98B5F"/><circle cx="15" cy="24" r="1.7" fill="#2B2412"/><path d="M22 34c5 3 10 2 13-1" stroke="#55672A" stroke-width="3" fill="none" stroke-linecap="round"/>',
-'<circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="16" fill="#C9974B"/><circle cx="24" cy="24" r="13" fill="#F6D857"/><path d="M24 11v26M11 24h26M15 15l18 18M33 15L15 33" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>',
-];
-const plate = i => `<svg viewBox="0 0 48 48" class="plate" aria-hidden="true">${PLATES[i]}</svg>`;
-const platesArt = () => `<div class="plates" aria-hidden="true">${plate(1)}${plate(0)}${plate(2)}</div>`;
-const signArt = () => `<svg viewBox="0 0 300 130" class="art-svg" aria-hidden="true">
-<g class="doc"><path d="M70 14h132l28 28v88H70z" fill="#fff"/><path d="M202 14l28 28h-28z" fill="var(--soft2)"/>
-<path d="M90 40h84M90 54h118M90 68h100" stroke="var(--soft2)" stroke-width="6" stroke-linecap="round"/>
-<path d="M90 112h120" stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.6"/>
-<path class="ink" pathLength="1" d="M96 106c10-26 20-30 18-12s-6 16 6 2 14-10 12 0 8 4 14-6 10-6 8 2 12 2 20-8 14 2 32-4" fill="none" stroke="var(--acc2)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>
-</svg>`;
+const photo = (id, cls = ' on', late = '') => `<img class="ph${cls}" data-ph="${id}"${late} alt="" decoding="async" draggable="false">`;
+const gallery = (id, l) => `<div class="a-reel">${photo(id)}${photo(`${id}-1`, ' on', ' data-late')}${photo(`${id}-2`, ' on', ' data-late')}</div><span class="a-cnt" aria-hidden="true">1 / 3</span><button type="button" class="a-next" data-next aria-label="${l === 'es' ? 'Siguiente foto' : 'Next photo'}">${icon('next')}</button><button type="button" class="a-fav" data-fav aria-pressed="false" aria-label="${l === 'es' ? 'Guardar' : 'Save'}">${icon('heart')}</button>`;
+const INK = 'M10 47C17 26 30 5 37 9c6 4-9 31-18 39-6 5-8-1 1-11C31 25 45 21 46 27c1 6-10 16-6 19 5 3 12-13 19-16 5-2 0 12 4 14 6 2 10-12 17-14 5-1-1 12 4 13 8 1 13-18 21-30 4-6 9-3 5 8-4 12-11 23-5 26 8 3 17-13 26-15 6-1 1 11 7 11 10 0 19-13 40-15 17-1 31 2 44-3';
+const sheet = l => `<div class="sheet" aria-hidden="true"><b>${{ en: 'Engagement letter', es: 'Carta de servicios' }[l]}</b>
+<p>${{ en: 'I accept the services and fees described in this letter.', es: 'Acepto los servicios y honorarios descritos en esta carta.' }[l]}</p>
+<div class="sig"><svg viewBox="0 0 224 58"><path class="ink" pathLength="1" d="${INK}"/></svg></div>
+<p class="sig-l"><span>${{ en: 'Client signature', es: 'Firma del cliente' }[l]}</span><span>${{ en: 'Today', es: 'Hoy' }[l]}</span></p></div>`;
+const WAY = 'M248 678L489 640Q504 638 502 622L474 446Q472 430 487 428L841 372Q857 369 854 354L826 178Q824 162 840 159L982 137';
+const route = `<svg class="way" viewBox="0 0 1200 804" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${['way-c', 'way-l', 'way-d'].map(c => `<path class="${c}" pathLength="1" d="${WAY}"/>`).join('')}${[[499, 603], [761, 385], [946, 143]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20"/>`).join('')}<path class="way-h" pathLength="1" d="${WAY}"/><path class="way-t" pathLength="1" d="${WAY}"/></svg>`;
 const pick = (group, items, on) => `<div class="a-pick" data-group="${group}">${items.map((x, i) => `<button type="button" data-pick="${i}" aria-pressed="${i === on}">${x}</button>`).join('')}</div>`;
 const stepper = (i, q, lang, what) => `<span class="a-step"><button type="button" data-step="-1" data-row="${i}" aria-label="${lang === 'es' ? 'Quitar' : 'Remove'} ${what}">${icon('minus')}</button><b data-qty="${i}">${q}</b><button type="button" data-step="1" data-row="${i}" aria-label="${lang === 'es' ? 'Agregar' : 'Add'} ${what}">${icon('plus')}</button></span>`;
 const DAYS = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'] };
 const TIMES = ['10:00', '1:30', '4:00'];
+const ROOFS = [[{ en: 'Asphalt', es: 'Asfalto' }, 6.5], [{ en: 'Metal', es: 'Metal' }, 13], [{ en: 'Tile', es: 'Teja' }, 16]];
+const HOME = { price: 1295000, rate: 0.065, months: 360 };
 const TERMS = [48, 60, 72];
 const CAR = { price: 32900, down: 4000 };
-const BARBERS = [['Leo', '2:30'], ['Mia', '3:15'], ['Chris', '4:00']];
 const DISHES = [[{ en: 'House bowl', es: 'Bowl fresco' }, 14], [{ en: 'Grilled fish', es: 'Pescado' }, 19], [{ en: 'Lemon tart', es: 'Tarta' }, 8]];
-const STOCK = [[{ en: 'Cooking oil', es: 'Aceite de cocina' }, { en: '6 bottles', es: '6 botellas' }, 48], [{ en: 'Paper cups', es: 'Vasos de papel' }, { en: '1,000 units', es: '1,000 unidades' }, 62]];
+const STOPS = [['North Deli', '9:20'], ['Café Luna', '10:05'], ['Oak Dental', '10:45']];
+const ALONG = [0.02, 0.24, 0.62, 0.97]; // how far the truck is after each delivery
+const PAPERS = [{ en: 'Photo ID', es: 'Identificación' }, { en: 'Last tax return', es: 'Declaración' }, { en: 'Bank statements', es: 'Estados de cuenta' }];
+const left = (n, l) => (n === 0 ? { en: 'Ready to sign', es: 'Todo listo para firmar' } : n === 1 ? { en: 'One document left', es: 'Te falta un documento' } : { en: `${n} documents left`, es: `Te faltan ${n} documentos` })[l];
 const INDUSTRIES = [
 {
-id: 'contractor',
-label: { en: 'Contractor', es: 'Contratista' },
-sample: { en: 'Rivera Roofing', es: 'Rivera Roofing' },
-kind: { en: 'Roofing and remodeling', es: 'Techos y remodelación' },
-art: roofArt,
+id: 'broker',
+label: { en: 'Broker or real estate', es: 'Broker o real estate' },
+sample: { en: 'Harbor Realty Group', es: 'Harbor Realty Group' },
+kind: { en: 'Homes and commercial', es: 'Residencial y comercial' },
+photo: 'broker',
+art: l => gallery('broker', l),
 app: l => ({
-title: { en: 'Get your roof estimate', es: 'Calcula tu techo' }[l],
-body: `<label class="a-range"><span>${{ en: 'Roof size', es: 'Tamaño del techo' }[l]}<b data-out="size">2,200 sq ft</b></span><input type="range" min="1000" max="4000" step="100" value="2200" data-range></label>
-<div class="a-total"><span>${{ en: 'Your estimate', es: 'Tu estimado' }[l]}<small>${{ en: 'Materials and labor', es: 'Con mano de obra' }[l]}</small></span><b data-out="total">$14,300</b></div>`,
-cta: { en: 'Request inspection', es: 'Pedir inspección' }[l],
-done: { en: 'Inspection requested', es: 'Inspección solicitada' }[l],
+title: '142 Maple Ave',
+side: money(HOME.price),
+spec: { en: ['5 bd', '4 ba', '3,850\u00a0sq\u00a0ft'], es: ['5 hab', '4 baños', '3,850\u00a0sq\u00a0ft'] }[l],
+body: `<label class="a-range"><span>${{ en: 'Down payment', es: 'Pago inicial' }[l]}<b data-out="down">20%, $259,000</b></span><input type="range" min="5" max="40" step="1" value="20" data-range></label>
+<div class="a-total"><span>${{ en: 'Monthly payment', es: 'Pago mensual' }[l]}<small>${{ en: '30 years at 6.5%', es: '30 años al 6.5%' }[l]}</small></span><b data-out="total">${money(monthly(HOME.price, HOME.price * 0.2, HOME.months, HOME.rate))}</b></div>`,
+cta: { en: 'Schedule a showing', es: 'Agendar visita' }[l],
+done: { en: 'Showing scheduled', es: 'Visita agendada' }[l],
 }),
 site: {
-h: { en: 'A new roof, with the price up front.', es: 'Techo nuevo, con el precio claro.' },
-p: { en: 'Get your estimate in a minute and pick your inspection day.', es: 'Calcula tu estimado en un minuto y elige el día de inspección.' },
-cta: { en: 'Get my estimate', es: 'Calcular mi techo' },
-nav: { en: ['Projects', 'Services', 'Reviews'], es: ['Proyectos', 'Servicios', 'Reseñas'] },
+h: { en: 'The right property, without the runaround.', es: 'La propiedad correcta, sin tantas vueltas.' },
+p: { en: 'Search listings, schedule showings and sign offers online, with one agent.', es: 'Busca propiedades, agenda visitas y firma ofertas en línea, con un solo agente.' },
+cta: { en: 'See listings', es: 'Ver propiedades' },
+done: { en: '28 near you', es: '28 cerca de ti' },
+nav: { en: ['Buy', 'Sell', 'Commercial'], es: ['Comprar', 'Vender', 'Comercial'] },
 },
+runs: { en: 'Listings, showings, offers and commissions', es: 'Propiedades, visitas, ofertas y comisiones' },
+peers: 'Realty Properties Homes Estates Realty Homes',
 desk: {
-metric: { en: ['Signed this week', '$41,300'], es: ['Firmado esta semana', '$41,300'] },
-bars: [38, 52, 44, 70, 61, 88, 74],
+kpi: { en: [['Under contract this week', '$2.5M'], ['Showings today', '14'], ['Open offers', '6']], es: [['En contrato esta semana', '$2.5M'], ['Visitas hoy', '14'], ['Ofertas abiertas', '6']] },
+bars: [34, 48, 42, 66, 90, 58, 30], all: 2500, unit: 5, say: n => `$${n}K`,
 rows: [
-[{ en: 'Full roof, 3,200 sq ft', es: 'Techo completo, 3,200 sq ft' }, 'Karen T.', { en: 'Deposit paid', es: 'Inicial pagado' }, 'ok'],
-[{ en: 'Kitchen remodel', es: 'Remodelación de cocina' }, 'Luis M.', { en: 'Signed', es: 'Firmado' }, 'ok'],
-[{ en: 'Gutter repair', es: 'Reparación de canales' }, 'Dana W.', { en: 'Quote sent', es: 'Cotización enviada' }, 'new'],
-],
-},
-},
-{
-id: 'clinic',
-label: { en: 'Clinic or MedSpa', es: 'Clínica o MedSpa' },
-sample: { en: 'Alma MedSpa', es: 'Alma MedSpa' },
-kind: { en: 'Skin and wellness', es: 'Piel y bienestar' },
-art: flowerArt,
-app: l => ({
-title: { en: 'Book your visit', es: 'Agenda tu visita' }[l],
-body: `<div class="a-line"><span>${{ en: 'Facial consultation', es: 'Consulta facial' }[l]}<small>45 min</small></span><b>$120</b></div>
-${pick('day', DAYS[l], 1)}${pick('time', TIMES, 1)}`,
-cta: `${{ en: 'Confirm', es: 'Confirmar' }[l]} <span data-out="slot">${DAYS[l][1]} 1:30</span>`,
-done: { en: 'Booked, reminder scheduled', es: 'Lista, con recordatorio' }[l],
-}),
-site: {
-h: { en: 'Feel good in your own skin.', es: 'Siéntete bien en tu piel.' },
-p: { en: 'See treatments, choose your specialist and book day or night.', es: 'Mira los tratamientos, elige especialista y agenda a cualquier hora.' },
-cta: { en: 'Book a consultation', es: 'Agendar consulta' },
-nav: { en: ['Treatments', 'Team', 'Prices'], es: ['Tratamientos', 'Equipo', 'Precios'] },
-},
-desk: {
-metric: { en: ['Visits this week', '64'], es: ['Citas esta semana', '64'] },
-bars: [60, 72, 55, 80, 92, 40, 18],
-rows: [
-[{ en: 'Laser session', es: 'Sesión láser' }, 'Rachel T.', { en: 'Checked in', es: 'En recepción' }, 'ok'],
-[{ en: 'Facial consultation', es: 'Consulta facial' }, 'Sofía M.', { en: 'Form complete', es: 'Ficha lista' }, 'ok'],
-[{ en: 'Follow-up', es: 'Seguimiento' }, 'Carlos D.', { en: 'Reminder sent', es: 'Aviso enviado' }, 'new'],
+['142 Maple Ave', 'The Parkers, $1,295,000', { en: 'Offer accepted', es: 'Oferta aceptada' }, 'ok'],
+[{ en: 'Office, suite 300', es: 'Oficina, suite 300' }, 'Ruiz LLC, $1.2M', { en: 'Contract signed', es: 'Contrato firmado' }, 'ok'],
+['38 Oak Court', 'Aisha N., $540,000', { en: 'Showing, 4 PM', es: 'Visita, 4 PM' }, 'new'],
+['17 Mill Street', 'Omar L., $515,000', { en: 'Closing Friday', es: 'Cierra el viernes' }, 'ok'],
 ],
 },
 },
@@ -125,11 +70,13 @@ id: 'dealer',
 label: { en: 'Car dealer', es: 'Dealer de carros' },
 sample: { en: 'Norte Motors', es: 'Norte Motors' },
 kind: { en: 'Used and certified cars', es: 'Carros usados y certificados' },
-art: carArt,
+photo: 'dealer',
+art: l => gallery('dealer', l),
 app: l => ({
-title: { en: '2023 sport sedan', es: 'Sedán deportivo 2023' }[l],
-body: `<div class="a-line"><span>$32,900<small>${{ en: '18,400 miles, clean title', es: '18,400 millas, título limpio' }[l]}</small></span></div>
-${pick('term', TERMS.map(m => `${m} ${l === 'es' ? 'meses' : 'mo'}`), 1)}
+title: { en: 'Sport sedan 2023', es: 'Sedán Sport 2023' }[l],
+side: money(CAR.price),
+spec: { en: ['18,400 mi', 'AWD', 'Clean title'], es: ['18,400 mi', 'AWD', 'Título limpio'] }[l],
+body: `${pick('term', TERMS.map(m => `${m} ${l === 'es' ? 'meses' : 'mo'}`), 1)}
 <div class="a-total"><span>${{ en: 'Monthly payment', es: 'Pago mensual' }[l]}<small>${{ en: '$4,000 down, estimated', es: 'Estimado, $4,000 inicial' }[l]}</small></span><b data-out="total">${money(monthly(CAR.price, CAR.down, 60))}</b></div>`,
 cta: { en: 'Book a test drive', es: 'Agendar prueba' }[l],
 done: { en: 'Test drive booked', es: 'Prueba agendada' }[l],
@@ -138,44 +85,156 @@ site: {
 h: { en: 'Find it tonight. Drive it tomorrow.', es: 'Encuéntralo hoy. Manéjalo mañana.' },
 p: { en: 'Live inventory, real payments and test drives in one tap.', es: 'Inventario en vivo, pagos claros y prueba de manejo en un toque.' },
 cta: { en: 'See inventory', es: 'Ver inventario' },
+done: { en: '62 in stock', es: '62 disponibles' },
 nav: { en: ['Inventory', 'Financing', 'Trade-in'], es: ['Inventario', 'Financiamiento', 'Tu usado'] },
 },
+runs: { en: 'Inventory, test drives, financing and deliveries', es: 'Inventario, pruebas de manejo, financiamiento y entregas' },
+peers: 'Motors Auto Cars Motors Auto Cars',
 desk: {
-metric: { en: ['Buyers this week', '68'], es: ['Compradores esta semana', '68'] },
-bars: [45, 40, 58, 66, 84, 96, 50],
+kpi: { en: [['New leads this week', '68'], ['Test drives today', '9'], ['In stock', '62']], es: [['Interesados esta semana', '68'], ['Pruebas hoy', '9'], ['En inventario', '62']] },
+bars: [45, 40, 58, 66, 96, 84, 50], all: 68,
 rows: [
-[{ en: 'Sport sedan 2023', es: 'Sedán deportivo 2023' }, 'Marcus B.', { en: 'Test drive, 4 PM', es: 'Prueba, 4 PM' }, 'ok'],
-[{ en: 'Family SUV 2022', es: 'SUV familiar 2022' }, 'Elena R.', { en: 'Pre-approved', es: 'Preaprobado' }, 'ok'],
-[{ en: 'Pickup 2021', es: 'Pickup 2021' }, 'Joe P.', { en: 'New lead', es: 'Cliente nuevo' }, 'new'],
+[{ en: 'Sport sedan 2023', es: 'Sedán Sport 2023' }, 'Marcus B., $32,900', { en: 'Test drive, 4 PM', es: 'Prueba, 4 PM' }, 'ok'],
+[{ en: 'Family SUV 2022', es: 'SUV familiar 2022' }, 'Elena R., $28,400', { en: 'Pre-approved', es: 'Preaprobado' }, 'ok'],
+['Pickup 2021', 'Joe P., $30,700', { en: 'New lead', es: 'Cliente nuevo' }, 'new'],
+[{ en: 'Hybrid 2024', es: 'Híbrido 2024' }, 'Karen T., $27,900', { en: 'Delivered', es: 'Entregado' }, 'ok'],
 ],
 },
 },
 {
-id: 'barber',
-label: { en: 'Barber or salon', es: 'Barbería o salón' },
-sample: { en: 'Oak Street Barbers', es: 'Barbería Central' },
-kind: { en: 'Cuts, color and beard', es: 'Cortes, color y barba' },
-art: poleArt,
+id: 'contractor',
+label: { en: 'Contractor', es: 'Contratista' },
+sample: { en: 'Rivera Roofing', es: 'Rivera Roofing' },
+kind: { en: 'Roofing and remodeling', es: 'Techos y remodelación' },
+photo: 'roof-0',
+art: () => ROOFS.map((_, i) => photo(`roof-${i}`, i ? '' : ' on')).join(''),
 app: l => ({
-title: { en: 'Choose your barber', es: 'Elige tu barbero' }[l],
-body: `<div class="a-people" data-group="barber">${BARBERS.map(([n, h], i) => `<button type="button" data-pick="${i}" aria-pressed="${i === 0}"><i>${n[0]}</i><b>${n}</b><small>${h} PM</small></button>`).join('')}</div>
-<div class="a-line"><span>${{ en: 'Cut and beard', es: 'Corte y barba' }[l]}<small>${{ en: '$10 deposit holds your chair', es: 'Apártala con $10' }[l]}</small></span><b>$45</b></div>`,
-cta: `${{ en: 'Book', es: 'Reservar con' }[l]} <span data-out="slot">Leo, 2:30</span>`,
-done: { en: 'Your chair is held', es: 'Tu silla está apartada' }[l],
+title: { en: 'Get your roof estimate', es: 'Calcula tu techo' }[l],
+body: `${pick('roof', ROOFS.map(r => r[0][l]), 0)}
+<label class="a-range"><span>${{ en: 'Roof size', es: 'Tamaño del techo' }[l]}<b data-out="size">2,200 sq ft</b></span><input type="range" min="1000" max="4000" step="50" value="2200" data-range></label>
+<div class="a-total"><span>${{ en: 'Your estimate', es: 'Tu estimado' }[l]}<small>${{ en: 'Materials and labor', es: 'Con mano de obra' }[l]}</small></span><b data-out="total">$14,300</b></div>`,
+cta: { en: 'Request inspection', es: 'Pedir inspección' }[l],
+done: { en: 'Inspection requested', es: 'Inspección solicitada' }[l],
 }),
 site: {
-h: { en: 'Your chair is waiting.', es: 'Tu silla te espera.' },
-p: { en: 'Pick your barber and your time. No calls, no waiting in line.', es: 'Elige barbero y hora. Sin llamar y sin hacer fila.' },
-cta: { en: 'Book a chair', es: 'Reservar silla' },
-nav: { en: ['Barbers', 'Services', 'Shop'], es: ['Barberos', 'Servicios', 'Tienda'] },
+h: { en: 'A new roof, with the price up front.', es: 'Techo nuevo, con el precio claro.' },
+p: { en: 'Get your estimate in a minute and pick your inspection day.', es: 'Calcula tu estimado en un minuto y elige el día de inspección.' },
+cta: { en: 'Get my estimate', es: 'Calcular mi techo' },
+done: { en: 'About $14,300', es: 'Unos $14,300' },
+nav: { en: ['Projects', 'Services', 'Reviews'], es: ['Proyectos', 'Servicios', 'Reseñas'] },
 },
+runs: { en: 'Estimates, crews, job photos and payments', es: 'Estimados, cuadrillas, fotos de obra y cobros' },
+peers: 'Roofing Builders Exteriors Masonry Roofing Homes',
 desk: {
-metric: { en: ['Chairs booked today', '31 / 36'], es: ['Sillas reservadas hoy', '31 / 36'] },
-bars: [30, 44, 52, 60, 88, 100, 36],
+kpi: { en: [['Signed this week', '$41,300'], ['Crews out today', '4'], ['To collect', '$18,600']], es: [['Firmado esta semana', '$41,300'], ['Cuadrillas hoy', '4'], ['Por cobrar', '$18,600']] },
+bars: [38, 52, 44, 70, 88, 61, 30], all: 41300, unit: 50, say: money,
 rows: [
-[{ en: 'Cut and beard', es: 'Corte y barba' }, 'Andre K.', { en: 'With Leo, 2:30', es: 'Con Leo, 2:30' }, 'ok'],
-[{ en: 'Color', es: 'Color' }, 'Paula V.', { en: 'With Mia, 3:15', es: 'Con Mia, 3:15' }, 'ok'],
-[{ en: 'Kids cut', es: 'Corte de niño' }, 'Sam R.', { en: 'Waitlist', es: 'En espera' }, 'new'],
+[{ en: 'Full roof, 3,200\u00a0sq\u00a0ft', es: 'Techo completo, 3,200\u00a0sq\u00a0ft' }, 'Karen T., $20,800', { en: 'Deposit paid', es: 'Inicial pagado' }, 'ok'],
+[{ en: 'Kitchen remodel', es: 'Remodelación de cocina' }, 'Luis M., $18,900', { en: 'Signed', es: 'Firmado' }, 'ok'],
+[{ en: 'Gutter repair', es: 'Reparación de canales' }, 'Dana W., $950', { en: 'Quote sent', es: 'Cotización enviada' }, 'new'],
+[{ en: 'Two windows', es: 'Dos ventanas' }, 'Ana G., $1,600', { en: 'Signed', es: 'Firmado' }, 'ok'],
+],
+},
+},
+{
+id: 'clinic',
+label: { en: 'Clinic or MedSpa', es: 'Clínica o MedSpa' },
+sample: { en: 'Alma MedSpa', es: 'Alma MedSpa' },
+kind: { en: 'Skin and wellness', es: 'Piel y bienestar' },
+photo: 'clinic',
+art: () => photo('clinic'),
+app: l => ({
+title: { en: 'Book your visit', es: 'Agenda tu visita' }[l],
+body: `<div class="a-line"><span>${{ en: 'Facial consultation', es: 'Consulta facial' }[l]}<small>${{ en: '45 min with a specialist', es: '45 min con especialista' }[l]}</small></span><b>$120</b></div>
+${pick('day', DAYS[l].map((d, i) => `<small>${d}</small>${11 + i}`), 1)}${pick('time', TIMES, 1)}`,
+cta: `${{ en: 'Confirm', es: 'Confirmar' }[l]} <span data-out="slot">${DAYS[l][1]} 12, 1:30</span>`,
+done: { en: 'Booked, reminder scheduled', es: 'Lista, con recordatorio' }[l],
+}),
+site: {
+h: { en: 'Feel good in your own skin.', es: 'Siéntete bien en tu piel.' },
+p: { en: 'See treatments, choose your specialist and book day or night.', es: 'Mira los tratamientos, elige especialista y agenda a cualquier hora.' },
+cta: { en: 'Book a consultation', es: 'Agendar consulta' },
+done: { en: 'Next: Tue 1:30', es: 'Próxima: mar 1:30' },
+nav: { en: ['Treatments', 'Team', 'Prices'], es: ['Tratamientos', 'Equipo', 'Precios'] },
+},
+runs: { en: 'Bookings, client records, reminders and payments', es: 'Citas, fichas de clientes, recordatorios y pagos' },
+peers: 'Aesthetics Skin MedSpa Dental Clinic Skin',
+desk: {
+kpi: { en: [['Visits this week', '64'], ['Visits today', '12'], ['Collected today', '$2,860']], es: [['Citas esta semana', '64'], ['Citas hoy', '12'], ['Cobrado hoy', '$2,860']] },
+bars: [60, 72, 55, 80, 92, 40, 18], all: 64,
+rows: [
+[{ en: 'Laser session', es: 'Sesión láser' }, 'Rachel T., 10:00', { en: 'Checked in', es: 'En recepción' }, 'ok'],
+[{ en: 'Facial consultation', es: 'Consulta facial' }, 'Sofía M., 1:30', { en: 'Form complete', es: 'Ficha lista' }, 'ok'],
+[{ en: 'Follow-up', es: 'Seguimiento' }, 'Carlos D., 4:00', { en: 'Reminder sent', es: 'Aviso enviado' }, 'new'],
+[{ en: 'Skin peel', es: 'Peeling' }, 'Dana W., 5:15', { en: 'Paid', es: 'Pagado' }, 'ok'],
+],
+},
+},
+{
+id: 'legal',
+label: { en: 'Law or tax', es: 'Legal o taxes' },
+sample: { en: 'Vega Tax & Law', es: 'Vega Legal y Taxes' },
+kind: { en: 'Client portal', es: 'Portal de clientes' },
+photo: 'legal',
+art: sheet,
+app: l => ({
+title: `<span data-out="left">${left(1, l)}</span>`,
+body: `<div class="a-checks">${PAPERS.map((n, i) => `<button type="button" data-check aria-pressed="${i < 2}"><i>${icon('check')}</i><b>${n[l]}</b><small class="y">${{ en: 'Received', es: 'Recibido' }[l]}</small><small class="n">${{ en: 'Upload', es: 'Subir' }[l]}</small></button>`).join('')}</div>`,
+cta: { en: 'Sign and send', es: 'Firmar y enviar' }[l],
+done: { en: 'Signed and received', es: 'Firmado y recibido' }[l],
+}),
+site: {
+h: { en: 'Your case, organized from day one.', es: 'Tu caso, en orden desde el primer día.' },
+p: { en: 'Upload documents, sign and book your paid consultation online.', es: 'Sube documentos, firma y agenda tu consulta pagada en línea.' },
+cta: { en: 'Book a consultation', es: 'Agendar consulta' },
+done: { en: 'Next: Thu 11 AM', es: 'Próxima: jue 11 AM' },
+nav: { en: ['Services', 'Team', 'Client login'], es: ['Servicios', 'Equipo', 'Mi portal'] },
+},
+runs: { en: 'Cases, documents, signatures and invoices', es: 'Casos, documentos, firmas y facturas' },
+peers: 'Law Tax Legal Law Tax Legal',
+desk: {
+kpi: { en: [['Paid consultations', '19'], ['Open cases', '37'], ['To sign', '5']], es: [['Consultas pagadas', '19'], ['Casos activos', '37'], ['Por firmar', '5']] },
+bars: [66, 58, 74, 70, 82, 24, 12], all: 19,
+rows: [
+[{ en: 'Business tax filing', es: 'Taxes de empresa' }, 'Ruiz LLC, $1,450', { en: 'Documents complete', es: 'Documentos listos' }, 'ok'],
+[{ en: 'Business contract', es: 'Contrato de negocio' }, 'The Parkers, $900', { en: 'Signed', es: 'Firmado' }, 'ok'],
+[{ en: 'First consultation', es: 'Primera consulta' }, 'Aisha N., $150', { en: 'Tomorrow, 11 AM', es: 'Mañana, 11 AM' }, 'new'],
+[{ en: 'Personal return', es: 'Declaración personal' }, 'Luis M., $320', { en: 'Filed', es: 'Presentada' }, 'ok'],
+],
+},
+},
+{
+id: 'logistics',
+label: { en: 'Logistics or wholesale', es: 'Logística o distribución' },
+sample: { en: 'Costa Logistics', es: 'Costa Logistics' },
+kind: { en: 'Dispatch and deliveries', es: 'Despacho y entregas' },
+photo: 'logistics',
+art: () => `${photo('map')}${route}`,
+app: l => ({
+title: { en: 'Route 4, truck 12', es: 'Ruta 4, camión 12' }[l],
+side: '<span data-out="count">2 / 3</span>',
+spec: { en: ['18 miles', 'On time', 'Marco D.'], es: ['18 millas', 'A tiempo', 'Marco D.'] }[l],
+body: `<div class="a-checks">${STOPS.map(([n, h], i) => `<button type="button" data-check aria-pressed="${i < 2}"><i>${icon('check')}</i><b>${n}</b><small class="y">${{ en: 'Delivered', es: 'Entregado' }[l]}</small><small class="n">${h}</small></button>`).join('')}</div>`,
+cta: { en: 'Confirm delivery', es: 'Confirmar entrega' }[l],
+done: { en: 'Customer notified', es: 'Cliente avisado' }[l],
+}),
+site: {
+h: { en: 'Every order tracked, from dock to door.', es: 'Cada pedido, a la vista de principio a fin.' },
+p: { en: 'Your customers reorder, see their prices and follow the truck without calling.', es: 'Tus clientes repiten pedidos, ven sus precios y siguen el camión sin llamar.' },
+cta: { en: 'Track an order', es: 'Rastrear pedido' },
+done: { en: 'Arrives 10:45', es: 'Llega 10:45' },
+nav: { en: ['Services', 'Coverage', 'Client login'], es: ['Servicios', 'Cobertura', 'Mi cuenta'] },
+},
+runs: { en: 'Orders, routes, drivers and invoices', es: 'Pedidos, rutas, choferes y facturas' },
+peers: 'Freight Transport Logistics Supply Freight Transport',
+desk: {
+kpi: { en: [['Deliveries today', '42 / 48'], ['Trucks out', '11'], ['To invoice', '$9,240']], es: [['Entregas hoy', '42 / 48'], ['Camiones en ruta', '11'], ['Por facturar', '$9,240']] },
+bars: [72, 64, 80, 76, 94, 40, 12], top: 48,
+rows: [
+[{ en: 'Route 4, truck 12', es: 'Ruta 4, camión 12' }, { en: 'Marco D., 18 miles', es: 'Marco D., 18 millas' }, { en: 'On time', es: 'A tiempo' }, 'ok'],
+[{ en: 'Weekly order, 40 boxes', es: 'Pedido semanal, 40 cajas' }, 'North Deli, $1,180', { en: 'Invoiced', es: 'Facturado' }, 'ok'],
+[{ en: 'Route 7, truck 3', es: 'Ruta 7, camión 3' }, { en: 'Elena R., 26 miles', es: 'Elena R., 26 millas' }, { en: '15 min late', es: '15 min tarde' }, 'new'],
+[{ en: 'Pickup, 12 pallets', es: 'Recogida, 12 pallets' }, 'Café Luna, $2,400', { en: 'Scheduled', es: 'Programada' }, 'ok'],
 ],
 },
 },
@@ -184,10 +243,12 @@ id: 'restaurant',
 label: { en: 'Restaurant', es: 'Restaurante' },
 sample: { en: 'Olivo Kitchen', es: 'Cocina Olivo' },
 kind: { en: 'Pickup and catering', es: 'Para llevar y catering' },
-art: platesArt,
+photo: 'restaurant',
+art: () => photo('restaurant'),
 app: l => ({
 title: { en: 'Order for pickup', es: 'Pide para llevar' }[l],
-body: `<div class="a-items">${DISHES.map(([n, p], i) => `<div class="a-item">${plate(i)}<span>${n[l]}<small>$${p}</small></span>${stepper(i, i === 0 ? 1 : 0, l, n[l])}</div>`).join('')}</div>`,
+side: '20 min',
+body: `<div class="a-items">${DISHES.map(([n, p], i) => `<div class="a-item"><i class="a-th">${photo(`dish-${i}`)}</i><span>${n[l]}<small>$${p}</small></span>${stepper(i, i === 0 ? 1 : 0, l, n[l])}</div>`).join('')}</div>`,
 cta: `${{ en: 'Order', es: 'Pedir' }[l]} <span data-out="total">$14</span>`,
 done: { en: 'Sent to the kitchen', es: 'Enviado a la cocina' }[l],
 }),
@@ -195,160 +256,346 @@ site: {
 h: { en: 'Order straight from our kitchen.', es: 'Pide directo a nuestra cocina.' },
 p: { en: 'Pickup in 20 minutes, or let us cook for your next event.', es: 'Recoge en 20 minutos, o cocinamos para tu próximo evento.' },
 cta: { en: 'Order now', es: 'Pedir ahora' },
+done: { en: '20 minutes', es: '20 minutos' },
 nav: { en: ['Menu', 'Catering', 'Reserve'], es: ['Menú', 'Catering', 'Reservar'] },
 },
+runs: { en: 'Orders, catering, stock and payments', es: 'Pedidos, catering, inventario y cobros' },
+peers: 'Kitchen Grill Bistro Pizza Kitchen Café',
 desk: {
-metric: { en: ['Direct orders today', '87'], es: ['Pedidos directos hoy', '87'] },
-bars: [42, 38, 50, 62, 90, 98, 76],
+kpi: { en: [['Direct orders today', '87'], ['Sales today', '$2,940'], ['Bookings today', '26']], es: [['Pedidos directos hoy', '87'], ['Ventas hoy', '$2,940'], ['Reservas hoy', '26']] },
+bars: [42, 38, 50, 62, 98, 90, 76], top: 87,
 rows: [
-[{ en: '2 bowls, 1 tart', es: '2 bowls, 1 tarta' }, 'Nina S.', { en: 'Ready', es: 'Listo' }, 'ok'],
-[{ en: 'Catering for 40', es: 'Catering para 40' }, 'Oak Dental', { en: 'Quote approved', es: 'Cotización aprobada' }, 'ok'],
-[{ en: 'Grilled fish', es: 'Pescado a la plancha' }, 'Omar L.', { en: 'Cooking', es: 'En cocina' }, 'new'],
+[{ en: '2 bowls, 1 tart', es: '2 bowls, 1 tarta' }, 'Nina S., $36', { en: 'Ready', es: 'Listo' }, 'ok'],
+[{ en: 'Catering for 40', es: 'Catering para 40' }, 'Oak Dental, $760', { en: 'Quote approved', es: 'Cotización aprobada' }, 'ok'],
+[{ en: 'Grilled fish', es: 'Pescado a la plancha' }, 'Omar L., $19', { en: 'Cooking', es: 'En cocina' }, 'new'],
+[{ en: '3 fish, 1 bowl', es: '3 pescados, 1 bowl' }, 'Ana G., $71', { en: 'On the way', es: 'En camino' }, 'ok'],
 ],
 },
 },
 {
-id: 'legal',
-label: { en: 'Law, tax or real estate', es: 'Legal, taxes o real estate' },
-sample: { en: 'Vega Tax & Law', es: 'Vega Legal y Taxes' },
-kind: { en: 'Client portal', es: 'Portal de clientes' },
-art: signArt,
+id: 'other', // whoever is not on the list: a simple example with their name, and its button asks for a quote
+label: { en: 'Another business', es: 'Otro negocio' },
+sample: { en: 'Your business', es: 'Tu negocio' },
+kind: { en: 'What you do', es: 'A lo que te dedicas' },
+photo: 'other',
+art: () => `${photo('other')}<b class="a-sign" data-name aria-hidden="true"></b>`,
 app: l => ({
-title: { en: 'Two steps left', es: 'Te faltan dos pasos' }[l],
-body: `<div class="a-checks">${[{ en: 'Photo ID', es: 'Identificación' }, { en: 'Last tax return', es: 'Última declaración' }, { en: 'Bank statements', es: 'Estados de cuenta' }].map((n, i) => `<button type="button" data-check aria-pressed="${i === 0}"><i>${icon('check')}</i>${n[l]}</button>`).join('')}</div>`,
-cta: { en: 'Sign and send', es: 'Firmar y enviar' }[l],
-done: { en: 'Signed and received', es: 'Firmado y recibido' }[l],
+title: { en: 'Book online', es: 'Reserva en línea' }[l],
+side: { en: 'Open now', es: 'Abierto' }[l],
+body: `${pick('what', { en: ['Visit', 'Order', 'Quote'], es: ['Cita', 'Pedido', 'Precio'] }[l], 0)}${pick('day', DAYS[l].map((d, i) => `<small>${d}</small>${11 + i}`), 1)}
+<p class="a-note">${{ en: 'Yours does what you need.<br>Tell us and we quote it.', es: 'La tuya hace lo que necesites.<br>Cuéntanos y la cotizamos.' }[l]}</p>`,
+quote: { en: 'Get my quote', es: 'Pedir mi cotización' }[l],
 }),
 site: {
-h: { en: 'Your case, organized from day one.', es: 'Tu caso, en orden desde el primer día.' },
-p: { en: 'Upload documents, sign and book your paid consultation online.', es: 'Sube documentos, firma y agenda tu consulta pagada en línea.' },
-cta: { en: 'Book a consultation', es: 'Agendar consulta' },
-nav: { en: ['Services', 'Team', 'Client login'], es: ['Servicios', 'Equipo', 'Mi portal'] },
+h: { en: 'What you need, when you need it.', es: 'Lo que necesitas, cuando lo necesitas.' },
+p: { en: 'See our services, book online and pay without calling.', es: 'Mira nuestros servicios, reserva en línea y paga sin llamar.' },
+cta: { en: 'Book now', es: 'Reservar' },
+done: { en: 'Next: Tue 10 AM', es: 'Próxima: mar 10 AM' },
+nav: { en: ['Services', 'About', 'Contact'], es: ['Servicios', 'Nosotros', 'Contacto'] },
 },
+runs: { en: 'Bookings, customers, messages and payments', es: 'Citas, clientes, mensajes y cobros' },
+peers: 'Studio Services Group Works Supply Co',
 desk: {
-metric: { en: ['Paid consultations', '19'], es: ['Consultas pagadas', '19'] },
-bars: [66, 58, 74, 70, 82, 24, 12],
+kpi: { en: [['Requests this week', '46'], ['Visits today', '9'], ['To collect', '$3,480']], es: [['Solicitudes esta semana', '46'], ['Citas hoy', '9'], ['Por cobrar', '$3,480']] },
+bars: [52, 60, 48, 74, 92, 44, 20], all: 46,
 rows: [
-[{ en: 'Business tax filing', es: 'Taxes de empresa' }, 'Ruiz LLC', { en: 'Documents complete', es: 'Documentos listos' }, 'ok'],
-[{ en: 'Home closing', es: 'Cierre de casa' }, 'The Parkers', { en: 'Signed', es: 'Firmado' }, 'ok'],
-[{ en: 'First consultation', es: 'Primera consulta' }, 'Aisha N.', { en: 'Tomorrow, 11 AM', es: 'Mañana, 11 AM' }, 'new'],
-],
-},
-},
-{
-id: 'distributor',
-label: { en: 'Distributor', es: 'Distribuidora' },
-sample: { en: 'Costa Supply', es: 'Distribuidora Costa' },
-kind: { en: 'Wholesale orders', es: 'Pedidos al por mayor' },
-art: () => boxesArt(3),
-app: l => ({
-title: { en: 'Reorder in seconds', es: 'Repite tu pedido' }[l],
-body: `<div class="a-items">${STOCK.map(([n, u, p], i) => `<div class="a-item"><span>${n[l]}<small>${u[l]}, $${p}</small></span>${stepper(i, i === 0 ? 2 : 1, l, n[l])}</div>`).join('')}</div>
-<div class="a-line"><span>${{ en: 'Next route', es: 'Próxima ruta' }[l]}<small>${{ en: 'Tomorrow, 7 to 9 AM', es: 'Mañana, 7 a 9 AM' }[l]}</small></span></div>`,
-cta: `${{ en: 'Place order', es: 'Hacer pedido' }[l]} <span data-out="total">$158</span>`,
-done: { en: 'On tomorrow’s route', es: 'En la ruta de mañana' }[l],
-}),
-site: {
-h: { en: 'Restock before you run out.', es: 'Repón antes de que se acabe.' },
-p: { en: 'Your prices, your usual order and your delivery day, online.', es: 'Tus precios, tu pedido de siempre y tu día de entrega, en línea.' },
-cta: { en: 'Open my account', es: 'Entrar a mi cuenta' },
-nav: { en: ['Catalog', 'Routes', 'Invoices'], es: ['Catálogo', 'Rutas', 'Facturas'] },
-},
-desk: {
-metric: { en: ['Orders on route', '14'], es: ['Pedidos en ruta', '14'] },
-bars: [80, 62, 74, 58, 90, 44, 10],
-rows: [
-[{ en: 'Weekly order', es: 'Pedido semanal' }, 'Café Luna', { en: 'Out for delivery', es: 'En camino' }, 'ok'],
-[{ en: '40 boxes, paper cups', es: '40 cajas de vasos' }, 'North Deli', { en: 'Invoiced', es: 'Facturado' }, 'ok'],
-[{ en: 'Cooking oil', es: 'Aceite de cocina' }, { en: 'Warehouse', es: 'Almacén' }, { en: 'Low stock', es: 'Poco inventario' }, 'new'],
+[{ en: 'New request', es: 'Solicitud nueva' }, 'Elena R., 9:10 AM', { en: 'To answer', es: 'Por responder' }, 'new'],
+[{ en: 'First visit', es: 'Primera cita' }, 'Marcus B., 11:00 AM', { en: 'Confirmed', es: 'Confirmada' }, 'ok'],
+[{ en: 'Invoice 1042', es: 'Factura 1042' }, 'Dana W., $480', { en: 'Paid', es: 'Pagada' }, 'ok'],
+[{ en: 'Quote', es: 'Cotización' }, 'Luis M., $1,250', { en: 'Approved', es: 'Aprobada' }, 'ok'],
 ],
 },
 },
 ];
+const TABS = [['home', { en: 'Home', es: 'Inicio' }], ['cal', { en: 'Calendar', es: 'Agenda' }], ['chat', { en: 'Messages', es: 'Mensajes' }], ['user', { en: 'Account', es: 'Cuenta' }]];
 function appScreen(ind, l) {
 const a = ind.app(l);
 return `<div class="scr t-${ind.id}" data-ind="${ind.id}">
 <div class="a-status" aria-hidden="true"><b>9:41</b><span>${icon('signal')}${icon('battery')}</span></div>
-<div class="a-top"><span class="a-ico" data-ini aria-hidden="true"></span><span class="a-id"><b data-name></b><small>${tr(ind.kind, l)}</small></span></div>
-<div class="a-art">${ind.art()}</div>
-<p class="a-title">${a.title}</p>
+<div class="a-top"><span class="a-ico" data-ini aria-hidden="true"></span><span class="a-id"><b data-name></b><small data-kind>${tr(ind.kind, l)}</small></span></div>
+<div class="a-art">${ind.art(l)}</div>
+<div class="a-head"><p class="a-title">${a.title}</p>${a.side ? `<b>${a.side}</b>` : ''}</div>${a.spec ? `
+<p class="a-spec">${a.spec.map(x => `<span>${x}</span>`).join('')}</p>` : ''}
 <div class="a-body">${a.body}</div>
-<button type="button" class="a-cta" data-go><span class="go">${a.cta}</span><span class="ok">${icon('check')}${a.done}</span></button>
-<div class="a-tabs" aria-hidden="true">${icon('home')}${icon('cal')}${icon('chat')}${icon('user')}</div>
+${a.quote ? `<a class="a-cta" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}${a.quote}</a>` : `<button type="button" class="a-cta" data-go><span class="go">${a.cta}</span><span class="ok">${icon('check')}${a.done}</span></button>`}
+<div class="a-view"></div>
+<div class="a-tabs">${TABS.map(([id, name], i) => `<button type="button" data-tab="${i}"${i ? '' : ' aria-current="true"'}${i === 2 ? ' class="dot"' : ''} aria-label="${name[l]}">${icon(id)}</button>`).join('')}</div>
 </div>`;
 }
 function siteScreen(ind, l) {
 const s = ind.site;
 return `<div class="web t-${ind.id}">
 <div class="w-nav"><b data-name></b><span>${s.nav[l].map(x => `<i>${x}</i>`).join('')}</span></div>
-<div class="w-hero"><div><p class="w-h">${s.h[l]}</p><p class="w-p">${s.p[l]}</p><span class="w-cta">${s.cta[l]}</span></div><div class="w-art">${ind.art()}</div></div>
+<div class="w-hero">${photo(ind.photo)}<div><p class="w-h">${s.h[l]}</p><p class="w-p">${s.p[l]}</p><button type="button" class="w-cta" data-cta aria-pressed="false"><span class="go">${s.cta[l]}</span><span class="ok">${icon('check')}${s.done[l]}</span></button></div></div>
 </div>`;
 }
-function deskScreen(ind, l) {
-const d = ind.desk;
-const week = l === 'es' ? 'LMMJVSD' : 'MTWTFSS';
-return `<div class="ops t-${ind.id}">
-<div class="o-top"><b data-name></b><span>${l === 'es' ? 'Hoy' : 'Today'}</span></div>
-<div class="o-sum"><p><span>${d.metric[l][0]}</span><b>${d.metric[l][1]}</b></p>
-<div class="o-bars" aria-hidden="true">${d.bars.map((h, i) => `<i style="--h:${h}%"${i === 4 ? ' class="hi"' : ''}><s>${week[i]}</s></i>`).join('')}</div></div>
-<ul class="o-rows">${d.rows.map(([what, who, st, tone]) => `<li><span><b>${tr(what, l)}</b><small>${tr(who, l)}</small></span><em class="${tone}">${tr(st, l)}</em></li>`).join('')}</ul>
+const kpis = list => list.map(([k, v]) => `<p class="kpi"><span>${k}</span><b>${v}</b></p>`).join('');
+const dayFigure = (d, i) => {
+if (d.top) return String(Math.round((d.bars[i] / d.bars[4]) * d.top));
+const upTo = n => Math.round((d.bars.slice(0, n).reduce((a, b) => a + b, 0) / d.bars.reduce((a, b) => a + b)) * (d.all / (d.unit || 1)));
+return (d.say || String)((upTo(i + 1) - upTo(i)) * (d.unit || 1));
+};
+const ownRows = (ind, l) => ind.desk.rows.map(([what, who, st, tone]) => [tr(what, l), tr(who, l), tr(st, l), tone]);
+const SIDE = { en: ['Today', 'Calendar', 'Messages', 'Customers'], es: ['Hoy', 'Agenda', 'Mensajes', 'Clientes'] };
+function deskScreen(ind, l, rows = ownRows(ind, l), { at = 0, told = {}, day = -1 } = {}) {
+const d = ind.desk, es = l === 'es';
+const week = es ? 'LMMJVSD' : 'MTWTFSS';
+const n = Object.keys(told).length;
+const names = [...'0123456'].map(i => new Date(2027, 0, 11 + +i).toLocaleDateString(l, { weekday: 'long' }).replace(/^./, c => c.toUpperCase()));
+const top = day < 0 ? d.kpi[l] : [[names[day], dayFigure(d, day)], ...d.kpi[l].slice(1)];
+return `<div class="ops t-${ind.id}"><div class="o-nav"><i data-ini aria-hidden="true"></i>${['home', 'cal', 'chat', 'user'].map((x, i) => `<button type="button" data-at="${i}" aria-pressed="${i === at}" aria-label="${SIDE[l][i]}">${icon(x)}</button>`).join('')}</div>
+<div class="o-top"><b data-name></b><span>${n ? (es ? `${n} ${n > 1 ? 'avisos enviados' : 'aviso enviado'}` : `${n} ${n > 1 ? 'notices' : 'notice'} sent`) : SIDE[l][at]}</span></div>
+${kpis(top)}
+<div class="o-week"><span>${es ? 'Por día' : 'By day'}</span><div class="o-bars">${d.bars.map((h, i) => `<button type="button" data-bar="${i}" style="--h:${h}%"${i === (day < 0 ? 4 : day) ? ' class="hi"' : ''} aria-pressed="${i === day}" aria-label="${names[i]}: ${dayFigure(d, i)}"><s aria-hidden="true">${week[i]}</s></button>`).join('')}</div></div>
+<ul class="o-rows">${rows.map(([what, who, st, tone]) => `<li><button type="button" data-tell="${what}" aria-pressed="${what in told}"><span><b>${what}</b><small>${who}</small></span><em class="${what in told ? 'told' : tone}">${what in told ? icon('check') + (es ? 'Avisado' : 'Notified') : st}</em></button></li>`).join('')}</ul>
 </div>`;
 }
-function platformScreen(ind, l) {
-const tenants = INDUSTRIES.filter(x => x !== ind);
-const ini = n => n.split(' ').filter(w => /\w/.test(w)).slice(0, 2).map(w => w[0]).join('');
-return `<div class="plat">
-<div class="o-top"><b data-name></b><span>${l === 'es' ? 'Cuentas' : 'Accounts'}</span></div>
-<div class="p-grid">${tenants.map(x => `<div class="t-${x.id}"><i>${ini(x.sample[l])}</i><p><b>${x.sample[l]}</b><small>${x.kind[l]}</small></p></div>`).join('')}</div>
-<div class="p-foot"><span>${l === 'es' ? '6 cuentas activas' : '6 active accounts'}</span><b>${icon('plus')}${l === 'es' ? 'Nueva cuenta' : 'New account'}</b></div>
+const STEMS = ['Maple', 'Summit', 'Oakview', 'Crown', 'Lakeside', 'Bluebird', 'Granite', 'Willow', 'Sterling'];
+const PLANS = [[{ en: 'Basic', es: 'Básico' }, 99], ['Pro', 299], [{ en: 'Business', es: 'Empresa' }, 599]];
+const TAKEN = [[1, 12], [1, 8], [2, 24], [0, 6], [1, 15], [0, 4]]; // plan and users of the accounts on show
+const openBooks = ind => {
+const kinds = ind.peers.split(' ');
+return { n: 48, sum: 14352, fresh: 5, just: -1, list: INDUSTRIES.filter(x => x !== ind && x.id !== 'other').slice(0, 6).map((x, i) => ({ c: x.id, name: `${STEMS[i]} ${kinds[i]}`, plan: TAKEN[i][0], users: TAKEN[i][1] })) };
+};
+function addAccount(b, ind) {
+const k = b.n++ - 48, kinds = ind.peers.split(' ');
+b.fresh++; b.sum += PLANS[1][1]; b.just = 0;
+b.list = [{ c: b.list.at(-1).c, name: `${STEMS[6 + (k % 3)]} ${kinds[k % 6]}`, plan: 1, users: 3 }, ...b.list.slice(0, 5)];
+}
+function changePlan(b, i) {
+const a = b.list[i], was = PLANS[a.plan][1];
+a.plan = (a.plan + 1) % 3; b.sum += PLANS[a.plan][1] - was; b.just = i;
+}
+function platformScreen(ind, l, b = openBooks(ind)) {
+const es = l === 'es';
+return `<div class="plat t-${ind.id}">
+<div class="o-top"><b data-name></b><button type="button" data-new>${icon('plus')}${es ? 'Nueva cuenta' : 'New account'}</button></div>
+<div class="p-kpi">${kpis(es ? [['Cuentas', b.n], ['Ingresos al mes', money(b.sum)], ['Nuevas', b.fresh]] : [['Accounts', b.n], ['Monthly revenue', money(b.sum)], ['New', b.fresh]])}</div>
+<div class="p-grid">${b.list.map((x, i) => `<button type="button" data-acc="${i}" class="t-${x.c}${i === b.just ? ' just' : ''}"><i>${x.name.replace(/(\w)\w* (.).*/, '$1$2')}</i><span><b>${x.name}</b><small>${tr(PLANS[x.plan][0], l)}, ${x.users} ${es ? 'usuarios' : 'users'}</small></span></button>`).join('')}</div>
 </div>`;
 }
 function updateApp(scr, lang) {
 const out = (k, v) => { const e = scr.querySelector(`[data-out="${k}"]`); if (e) e.textContent = v; };
 const on = g => [...scr.querySelectorAll(`[data-group="${g}"] [data-pick]`)].findIndex(b => b.getAttribute('aria-pressed') === 'true');
 const qty = () => [...scr.querySelectorAll('[data-qty]')].map(b => +b.textContent);
+const range = scr.querySelector('[data-range]');
+if (range) scr.style.setProperty('--fill', `${((range.value - range.min) / (range.max - range.min)) * 100}%`);
 switch (scr.dataset.ind) {
 case 'contractor': {
-const v = +scr.querySelector('[data-range]').value;
-out('size', `${v.toLocaleString('en-US')} sq ft`);
-out('total', money(v * 6.5));
-scr.style.setProperty('--k', (0.84 + ((v - 1000) / 3000) * 0.28).toFixed(3));
-scr.style.setProperty('--fill', `${((v - 1000) / 3000) * 100}%`);
+const kind = on('roof');
+out('size', `${(+range.value).toLocaleString('en-US')}\u00a0sq\u00a0ft`);
+out('total', money(range.value * ROOFS[kind][1]));
+scr.querySelectorAll('.a-art .ph').forEach((p, i) => p.classList.toggle('on', i === kind));
 break;
 }
-case 'clinic': out('slot', `${DAYS[lang][on('day')]} ${TIMES[on('time')]}`); break;
+case 'broker': {
+const down = (HOME.price * range.value) / 100;
+out('down', `${range.value}%, ${money(down)}`);
+out('total', money(monthly(HOME.price, down, HOME.months, HOME.rate)));
+break;
+}
 case 'dealer': out('total', money(monthly(CAR.price, CAR.down, TERMS[on('term')]))); break;
-case 'barber': out('slot', BARBERS[on('barber')].join(', ')); break;
-case 'restaurant': out('total', money(qty().reduce((s, q, i) => s + q * DISHES[i][1], 0))); break;
-case 'distributor': {
-const q = qty();
-out('total', money(q.reduce((s, n, i) => s + n * STOCK[i][2], 0)));
-const n = q.reduce((a, b) => a + b, 0);
-scr.querySelectorAll('.box').forEach((b, i) => b.classList.toggle('on', i < n));
+case 'clinic': out('slot', `${DAYS[lang][on('day')]} ${11 + on('day')}, ${TIMES[on('time')]}`); break;
+case 'restaurant': {
+const sum = qty().reduce((s, q, i) => s + q * DISHES[i][1], 0);
+out('total', money(sum));
+scr.querySelector('.a-cta').disabled = !sum;
+break;
+}
+case 'legal': out('left', left(scr.querySelectorAll('[data-check][aria-pressed="false"]').length, lang)); break;
+case 'logistics': {
+const n = scr.querySelectorAll('[data-check][aria-pressed="true"]').length;
+out('count', `${n} / ${STOPS.length}`);
+scr.style.setProperty('--go', ALONG[n]);
 break;
 }
 }
 }
-const FILM = 72;
+const NOW = -1, PICKED = -2; // days of the new entry: today, or the day chosen on the first screen
+const LIFE = {
+broker: {
+cal: [['Your showings', 'Tus visitas'], [NOW, 0, '142 Maple Ave', ['4:30 PM, your agent', '4:30 PM, con agente']],
+[2, 13, '38 Oak Court', ['4:00 PM, 3 bd', '4:00 PM, 3 hab'], 1], [4, 15, '17 Mill Street', ['11:00 AM, 4 bd', '11:00 AM, 4 hab']],
+[0, 18, ['Sign the offer', 'Firmar la oferta'], ['9:30 AM, online', '9:30 AM, en línea']]],
+chat: [['Your agent', 'Tu agente'], ['Hi. Would you like to see 142 Maple Ave this week?', 'Hola. ¿Quieres ver 142 Maple Ave esta semana?'],
+[['Is it still available?', '¿Sigue disponible?'], ['Yes. It already has two showings, so I would go this week.', 'Sí. Ya tiene dos visitas, yo iría esta semana.']],
+[['What would I pay a month?', '¿Cuánto pagaría al mes?'], ['With {cash} down, {total} a month.', 'Con {cash} de inicial, {total} al mes.']],
+[['I want to make an offer', 'Quiero hacer una oferta'], ['Great. I will prepare it and you can sign it right here.', 'Perfecto. La preparo y la firmas aquí mismo.']]],
+me: [[['Pre-approval', 'Preaprobado'], '$1.1M'], [['Saved homes', 'Guardadas'], '{saved}'],
+[['Price drops', 'Bajas de precio'], 1], [['New homes nearby', 'Casas nuevas cerca'], 1], [['Showing reminders', 'Recordar mis visitas']]],
+},
+dealer: {
+cal: [['Your appointments', 'Tus citas'], [NOW, 0, ['Test drive', 'Prueba de manejo'], ['5:30 PM, sport sedan', '5:30 PM, sedán Sport']],
+[2, 13, ['Trade-in value', 'Avalúo del usado'], '10:00 AM, 20 min', 1], [3, 14, ['Paperwork', 'Firma de papeles'], ['2:30 PM, online', '2:30 PM, en línea']],
+[5, 16, ['Pick up your car', 'Entrega del carro'], ['11:00 AM, all set', '11:00 AM, todo listo']]],
+chat: [['Sales', 'Ventas'], ['Hi. The sport sedan is here. What would you like to know?', 'Hola. El sedán Sport está aquí. ¿Qué quieres saber?'],
+[['Do you take my car?', '¿Reciben mi carro?'], ['Yes. Send three photos and you get a value today.', 'Sí. Mándame tres fotos y hoy te doy un valor.']],
+[['How much a month?', '¿Cuánto queda al mes?'], ['{total} a month for {term} months, with $4,000 down.', '{total} al mes a {term} meses, con $4,000 de inicial.']],
+[['Can I see its history?', '¿Puedo ver su historial?'], ['Yes. One owner, no accidents and a clean title.', 'Sí. Un solo dueño, sin accidentes y título limpio.']]],
+me: [[['Your trade-in', 'Tu usado'], '$14,200'], [['Saved cars', 'Guardados'], '{saved}'],
+[['Price drops', 'Bajas de precio'], 1], [['New arrivals', 'Recién llegados'], 1], [['Service reminders', 'Avisos de servicio']]],
+},
+contractor: {
+cal: [['Your project', 'Tu obra'], [3, 14, ['Roof inspection', 'Inspección'], '{roof}, {size}'],
+[0, 18, ['Materials arrive', 'Llega el material'], ['8:00 AM, driveway', '8:00 AM, a tu casa']], [1, 19, ['Installation', 'Instalación'], ['7:30 AM, crew of 5', '7:30 AM, 5 personas']],
+[2, 20, ['Final walkthrough', 'Revisión final'], ['3:00 PM, with you', '3:00 PM, contigo']]],
+chat: [['Your crew', 'Tu equipo de obra'], ['Hi. What would you like to know about your roof?', 'Hola. ¿Qué quieres saber de tu techo?'],
+[['How long does it take?', '¿Cuánto tarda?'], ['About two days, and we clean up every evening.', 'Unos dos días, y limpiamos cada tarde.']],
+[['How much is this one?', '¿Cuánto cuesta este?'], ['{roof}, {size}: {total} with labor.', '{roof}, {size}: {total} con mano de obra.']],
+[['Is there a warranty?', '¿Tiene garantía?'], ['Yes, in writing. Ten years on labor.', 'Sí, por escrito. Diez años en mano de obra.']]],
+me: [[['Estimate', 'Tu estimado'], '{total}'], [['Job photos', 'Fotos'], '12'],
+[['Daily photos', 'Fotos cada día'], 1], [['Arrival alerts', 'Avisar al llegar'], 1], [['Pay in stages', 'Pagar por etapas']]],
+},
+clinic: {
+cal: [['Your appointments', 'Tus citas'], [PICKED, 0, ['Facial consult', 'Consulta facial'], '{time}, 45 min'],
+[2, 20, ['Laser session', 'Sesión láser'], '10:00 AM, 30 min', 1], [2, 27, ['Follow-up', 'Seguimiento'], '4:00 PM, 15 min'], [4, 29, ['Skin peel', 'Peeling'], '1:30 PM, 45 min']],
+chat: [['Front desk', 'Recepción'], ['Hi. Any questions before your visit?', 'Hola. ¿Alguna duda antes de tu cita?'],
+[['How do I prepare?', '¿Cómo me preparo?'], ['Come without makeup and arrive ten minutes early.', 'Ven sin maquillaje y llega diez minutos antes.']],
+[['Can I change the time?', '¿Puedo cambiar la hora?'], ['Of course. It is set for {slot}, and you can change it in Home.', 'Claro. Está para {slot} y la cambias en Inicio.']],
+[['Where do I park?', '¿Dónde me estaciono?'], ['Behind the building, free for patients.', 'Detrás del edificio, gratis para pacientes.']]],
+me: [[['Health form', 'Ficha médica'], ['Done', 'Lista']], [['Visits', 'Visitas'], '6'],
+[['Day-before reminder', 'Avisar un día antes'], 1], [['Care tips', 'Consejos de cuidado'], 1], [['Special offers', 'Promociones']]],
+},
+legal: {
+cal: [['Key dates', 'Fechas clave'], [NOW, 0, ['Engagement letter', 'Carta de servicios'], ['Signed by you', 'Firmada por ti']],
+[3, 14, ['Video call', 'Videollamada'], '11:00 AM, 30 min', 1], [0, 18, ['Your documents', 'Tus documentos'], ['{papers} received', '{papers} recibidos']],
+[4, 29, ['Final review', 'Revisión final'], ['Before 5:00 PM', 'Antes de las 5 PM']]],
+chat: [['Your legal team', 'Tu equipo legal'], ['Hi. Your case is open. How can we help?', 'Hola. Tu caso está abierto. ¿En qué te ayudo?'],
+[['What am I missing?', '¿Qué me falta?'], ['I checked your case: {left}.', 'Revisé tu caso: {left}.']],
+[['When will it be ready?', '¿Cuándo estará listo?'], ['Five business days after you sign.', 'Cinco días hábiles después de tu firma.']],
+[['Can I pay in two parts?', '¿Puedo pagar en dos partes?'], ['Yes. Half today and half when it is filed.', 'Sí. La mitad hoy y la mitad al presentarla.']]],
+me: [[['Documents', 'Documentos'], '{papers}'], [['Balance', 'Saldo'], '$600'],
+[['Case updates', 'Avances del caso'], 1], [['Deadline reminders', 'Fechas límite'], 1], [['Copy my accountant', 'Copia a mi contador']]],
+},
+logistics: {
+cal: [['Next loads', 'Próximas cargas'], [NOW, 0, '{stop}', ['Delivered', 'Entregado']],
+[2, 13, ['Pickup', 'Recogida'], '7:00 AM, 12 pallets', 1], [3, 14, ['Route 7', 'Ruta 7'], ['8:15 AM, 6 stops', '8:15 AM, 6 paradas']],
+[4, 15, ['Oil change', 'Cambio de aceite'], ['4:00 PM, truck 12', '4:00 PM, camión 12']]],
+chat: [['Dispatch', 'Despacho'], ['How is route 4 going?', '¿Cómo va la ruta 4?'],
+[['Running ten minutes late', 'Voy diez minutos tarde'], ['Got it. The customer already has the new time.', 'Recibido. El cliente ya tiene la hora nueva.']],
+[['What is my next stop?', '¿Qué parada sigue?'], '{next}'],
+[['Nobody is at the door', 'No hay nadie en la puerta'], ['Take a photo of the delivery and continue.', 'Toma una foto de la entrega y sigue.']]],
+me: [[['Deliveries', 'Entregas'], '38'], [['On time', 'A tiempo'], '97%'],
+[['Live location', 'Ubicación en vivo'], 1], [['Photo on delivery', 'Foto en cada entrega'], 1], [['Avoid tolls', 'Evitar peajes']]],
+},
+restaurant: {
+cal: [['Your orders', 'Tus pedidos'], [NOW, 0, ['Pickup order', 'Para llevar'], ['{total}, in 20 min', '{total}, en 20 min']],
+[4, 15, ['Table for 4', 'Mesa para 4'], ['7:30 PM, patio', '7:30 PM, terraza'], 1], [5, 16, ['Catering for 40', 'Catering para 40'], ['1:00 PM, delivered', '1:00 PM, a domicilio']],
+[0, 18, ['Lunch for 12', 'Almuerzo para 12'], ['12:30 PM, weekly', '12:30 PM, cada lunes']]],
+chat: [['The kitchen', 'La cocina'], ['Hi. What can we make for you?', 'Hola. ¿Qué te preparamos?'],
+[['Anything gluten free?', '¿Tienen algo sin gluten?'], ['Yes, the house bowl and the grilled fish.', 'Sí, el bowl fresco y el pescado.']],
+[['Do you cater events?', '¿Hacen catering?'], ['Yes, from ten people. Send us the date.', 'Sí, desde diez personas. Mándanos la fecha.']],
+[['How long will my order take?', '¿Cuánto tarda mi pedido?'], ['Twenty minutes. We let you know when it is ready.', 'Veinte minutos. Te avisamos cuando esté listo.']]],
+me: [[['Points', 'Puntos'], '240'], [['Orders', 'Pedidos'], '12'],
+[['Order alerts', 'Avisos del pedido'], 1], [['No cutlery', 'Sin cubiertos'], 1], [['Repeat on Fridays', 'Repetir los viernes']]],
+},
+other: {
+cal: [['Your bookings', 'Tus reservas'], [PICKED, 0, '{what}', ['10:00 AM, 30 min', '10:00 AM, 30 min']],
+[2, 13, ['First visit', 'Primera cita'], '11:00 AM, 45 min', 1], [4, 15, ['Follow-up', 'Seguimiento'], '3:00 PM, 20 min'], [0, 18, ['Delivery', 'Entrega'], ['9:00 AM, all set', '9:00 AM, todo listo']]],
+chat: [['Our team', 'Nuestro equipo'], ['Hi. How can we help?', 'Hola. ¿En qué te ayudamos?'],
+[['Are you open today?', '¿Abren hoy?'], ['Yes, until 6 PM. You can book right here.', 'Sí, hasta las 6 PM. Puedes reservar aquí mismo.']],
+[['How much is it?', '¿Cuánto cuesta?'], ['Tell us what you need and you get a price today.', 'Dinos qué necesitas y hoy te damos el precio.']],
+[['Can I pay online?', '¿Puedo pagar en línea?'], ['Yes, by card, right from the app.', 'Sí, con tarjeta, desde la app.']]],
+me: [[['Visits', 'Visitas'], '4'], [['Points', 'Puntos'], '120'],
+[['Reminders', 'Recordatorios'], 1], [['News', 'Novedades'], 1], [['Special offers', 'Promociones']]],
+},
+};
+const WEEK = [['Mon', 'Lun'], ['Tue', 'Mar'], ['Wed', 'Mié'], ['Thu', 'Jue'], ['Fri', 'Vie'], ['Sat', 'Sáb']];
+const say = (x, l, read) => (typeof x === 'string' ? x : x[l === 'es' ? 1 : 0]).replace(/\{(\w+)\}/g, (_, k) => read(k));
+const tick = `<i class="tick">${icon('check')}</i>`;
+function reader(scr, l) {
+const out = k => scr.querySelector(`[data-out="${k}"]`)?.textContent || '';
+const chosen = g => scr.querySelector(`[data-group="${g}"] [aria-pressed="true"]`);
+const checks = [...scr.querySelectorAll('[data-check]')];
+const done = checks.filter(c => c.getAttribute('aria-pressed') === 'true').length;
+const next = checks.find(c => c.getAttribute('aria-pressed') !== 'true');
+const last = checks.filter(c => c !== next && c.getAttribute('aria-pressed') === 'true').pop();
+const extra = {
+go: () => scr.querySelector('.a-cta .go')?.textContent || { en: 'New booking', es: 'Nueva reserva' }[l],
+what: () => chosen('what').textContent,
+cash: () => out('down').split(', ')[1],
+term: () => chosen('term').textContent.split(' ')[0],
+roof: () => chosen('roof').textContent,
+time: () => { const t = chosen('time').textContent; return `${t} ${t[4] ? 'AM' : 'PM'}`; },
+left: () => out('left').replace(/^./, c => c.toLowerCase()),
+papers: () => `${done} / ${checks.length}`,
+stop: () => last.querySelector('b').textContent,
+next: () => (next ? `${next.querySelector('b').textContent}, ${next.querySelector('.n').textContent}. ${l === 'es' ? 'El cliente ya sabe que vas.' : 'The customer knows you are coming.'}` : { en: 'None. Route 4 is complete.', es: 'Ninguna. La ruta 4 está completa.' }[l]),
+saved: () => String(2 + (scr.querySelector('[data-fav]')?.getAttribute('aria-pressed') === 'true')),
+day: () => chosen('day').childNodes[0].textContent,
+date: () => chosen('day').childNodes[1].textContent,
+};
+return k => (extra[k] ? extra[k]() : out(k));
+}
+const block = (d, n, l, read) => {
+const day = d === NOW ? { en: 'Today', es: 'Hoy' }[l] : d === PICKED ? read('day') : say(WEEK[d], l);
+return `<span class="v-day"><small>${day}</small>${d === NOW ? icon('clock') : d === PICKED ? read('date') : n}</span>`;
+};
+const entry = ([d, n, what, when, on], i, l, read, cls = '') => `<button type="button" class="v-row${cls}" ${cls ? 'data-go' : `data-set="${i}"`} aria-pressed="${!!on}">${block(d, n, l, read)}<span class="v-what"><b>${say(what, l, read)}</b><small>${say(when, l, read)}</small></span>${tick}</button>`;
+function agenda(id, l, memo, read) {
+const [title, fresh, ...rows] = LIFE[id].cal;
+return `<p class="v-h">${say(title, l)}</p>${memo.did ? entry([...fresh, 1], 0, l, read, ' v-new')
+: `<button type="button" class="v-row v-add" data-go><span class="v-day">${icon('plus')}</span><span class="v-what"><b>${read('go')}</b></span></button>`}
+${rows.map((r, i) => entry(i in memo.set ? [...r.slice(0, 4), memo.set[i]] : r, i, l, read)).join('')}`;
+}
+function messages(id, l, memo, read) {
+const [who, hello, ...pairs] = LIFE[id].chat;
+const talk = memo.said.map(i => `<p class="me">${say(pairs[i][0], l)}</p><p>${say(pairs[i][1], l, read)}</p>`).join('');
+return `<p class="v-h">${say(who, l)}<small>${l === 'es' ? 'Responde al instante, día y noche' : 'Answers right away, day and night'}</small></p>
+<div class="v-talk" aria-live="polite"><p>${say(hello, l)}</p>${talk}</div>
+<div class="v-ask">${pairs.map(([q], i) => (memo.said.includes(i) ? '' : `<button type="button" data-ask="${i}">${say(q, l)}</button>`)).join('')}</div>`;
+}
+const answer = (id, i, l, read) => LIFE[id].chat[i + 2].map(x => say(x, l, read));
+function account(id, l, memo, read) {
+const me = LIFE[id].me;
+return `<p class="v-h">${l === 'es' ? 'Tu cuenta' : 'Your account'}</p>
+<div class="v-figs">${me.slice(0, 2).map(([k, v]) => `<p><small>${say(k, l)}</small><b>${say(v, l, read)}</b></p>`).join('')}</div>
+${me.slice(2).map(([k, on], i) => `<button type="button" class="v-sw" role="switch" data-flip="${i}" aria-checked="${!!(i in memo.flip ? memo.flip[i] : on)}"><b>${say(k, l)}</b><i></i></button>`).join('')}`;
+}
+const standing = (on, l) => (on ? [{ en: 'Confirmed', es: 'Listo' }[l], 'ok'] : [{ en: 'To confirm', es: 'Por confirmar' }[l], 'new']);
+function teamRows(ind, l, memo, read) {
+const { at } = memo;
+const { cal, chat } = LIFE[ind.id];
+const own = ownRows(ind, l);
+const fresh = memo.did ? [[say(cal[1][2], l, read), { en: 'From the phone', es: 'Desde el teléfono' }[l], { en: 'Just in', es: 'Acaba de llegar' }[l], 'new']] : [];
+const people = own.map(r => r[1].split(', '));
+if (at === 1) return [...fresh, ...cal.slice(2).map(([d, n, what, when, on], i) => [say(what, l), `${say(WEEK[d], l)} ${n}, ${say(when, l, read)}`, ...standing(i in memo.set ? memo.set[i] : on, l)])].slice(0, 4);
+if (at === 2) return chat.slice(2).map(([q], i) => [say(q, l), people[i][0], ...(i < 2 ? [{ en: 'Answered', es: 'Respondido' }[l], 'ok'] : [{ en: 'New', es: 'Nuevo' }[l], 'new'])]);
+if (at === 3) return own.map((r, i) => [people[i][0], r[0], people[i][1], 'ok']);
+return [...fresh, ...own].slice(0, 4);
+}
 const LOOP = 24;
 const BREATH = 4600;
-const BAND = [346 / 1920, 1228 / 1920];
-function openFilm({ onLayout, onAlive }) {
+const FLIGHT = [[5,25,24,67,77,55,41,30],[8,24,24,69,78,55,41,30],[11,23,24,72,79,55,41,31],[14,21,23,76,81,56,41,31],[16,19,23,79,82,56,41,31],[18,18,23,82,82,56,40,33],[20,18,22,83,84,58,42,30],[22,17,21,84,86,59,42,30],[23,16,21,86,87,59,42,30],[25,15,19,87,90,62,43,29],[26,15,17,87,93,63,42,30],[28,14,15,87,96,67,40,33],[29,14,13,87,98,67,40,33],[31,15,11,85,101,71,39,35],[32,15,9,84,103,73,40,31],[33,16,9,82,104,73,40,31],[35,13,7,85,108,76,39,32],[36,14,7,83,109,76,39,37],[38,15,6,80,111,86,43,28],[40,15,7,80,111,85,43,28],[41,19,7,75,112,86,47,24],[43,17,8,80,111,71,37,40],[44,16,9,84,111,72,37,35],[45,13,10,90,109,66,39,37],[47,8,15,102,105,62,36,40],[48,5,18,110,102,59,36,44],[49,2,20,116,97,63,44,29],[50,1,21,119,96,62,44,29],[51,0,21,120,97,63,44,29],[52,0,21,120,98,63,44,29],[54,0,28,120,92,56,42,32],[55,0,27,120,92,58,42,33],[56,3,27,117,93,60,41,35],[58,4,25,114,93,66,41,32],[59,4,24,116,96,69,40,39],[61,4,23,112,93,73,46,28],[63,4,22,111,97,78,46,26],[64,11,22,104,98,79,46,22],[66,16,21,94,99,81,50,19]];
+const LAST = 66;                        // the last frame
+const SIDE_PX = 1600;
+const STILL = [244, -144, 1080, 1920];  // where the still goes in that square,
+const BAND = [244, 202, 1080, 1228];    // and where the loop goes
+const BIRD = FLIGHT.length + 1;         // picture 0 is the still
+const FLY = .64;                        // the part of the scroll that the flight takes
+const EDGE = [340, 620];           // half the width and half the height of the canvas of the line
+const BRUSH = [120, 520, 36, 50, 8]; // its size, what is inside the edge, what goes ahead of the head, and how many there are
+const ARC = 45 * Math.PI, FOOT = 166, FLANK = 882, HALF = 2 * (FOOT + ARC) + FLANK; // from the middle of the foot to the middle of the top
+function openFilm({ onLayout, onAlive, onLand, onFirst, onFull }) {
 const root = document.documentElement;
-const [hero, track, stage, box, copy] = ['#top', '#track', '#stage', '#film', '.hero-copy'].map(s => document.querySelector(s));
+const [hero, track, stage, box, copy, phone, veil, rim] = ['#top', '#track', '#stage', '#film', '.hero-copy', '.phone', '.veil', '.rim'].map(s => document.querySelector(s));
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const soft = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 const still = box.querySelector('img');
-const cv = document.createElement('canvas');
-const cx = cv.getContext('2d', { alpha: false });
-const film = [];
-const loop = [];
-let geo = {}, cur = 0, goal = 0, seen = -1, frozen = null, held = 0, ride = 0, busy = false;
-let alive = false, breath = 0, mix = 0, born = 0, before = 0;
-const order = [];
-for (const step of [6, 2, 1]) for (let i = step === 6 ? 6 : 0; i < FILM; i += step) if (i && !order.includes(i)) order.push(i);
-order.splice(4, 0, ...order.splice(order.indexOf(FILM - 1), 1));
-const beats = Array.from({ length: LOOP }, (_, i) => i);
+const sheet = alpha => { const c = document.createElement('canvas'); return [c, c.getContext('2d', { alpha })]; };
+const [cv, cx] = sheet(true); // the bird
+const [ev, ex] = sheet(true);  // the line
+cv.width = cv.height = SIDE_PX;
+ev.className = 'edge'; ev.setAttribute('aria-hidden', 'true');
+const bird = [], loop = [];
+let brush = null;
+let geo = {}, cur = 0, goal = 0, frozen = null, held = 0, ride = 0;
+let LIT = .24; // when the fire starts
+let alive = false, raf = 0, last = 0, drew = 0, mix = 0, born = 0, shown = -1, lit = false;
+/* Pictures: the brush, a coarse flight, the photo of the example, the loop and then the rest. A visitor who is already scrolling gets the flight first.
+Sharp screens and computers take the 1080 px set; the others one that weighs a third less and looks the same on them. */
+const set = innerWidth >= 500 || devicePixelRatio > 2.7 ? 'b/' : 's/';
+const two = i => String(i).padStart(2, '0');
 const fetchPic = name => new Promise(done => {
 const m = new Image();
 m.fetchPriority = 'low';
@@ -356,109 +603,230 @@ m.onload = () => done(m);
 m.onerror = () => done(null);
 m.src = `${box.dataset.dir}${name}.webp?v=${box.dataset.v}`;
 });
-const again = new Set();
-const two = i => String(i).padStart(2, '0');
+const flight = [], beats = Array.from({ length: LOOP }, (_, i) => i), again = new Set();
+for (const step of [5, 2, 1]) for (let i = step; i < BIRD; i += step) if (!flight.includes(i)) flight.push(i);
+const ROUGH = flight.length - Math.floor(FLIGHT.length / 5); // what is left once one picture of every five is on its way
+let first = false, busy = 0;
 async function worker() {
-while (order.length || beats.length) {
-const breathing = beats.length && (!order.length || (order.length <= FILM - 13 && goal === 0));
-const i = (breathing ? beats : order).shift();
-const name = (breathing ? 'i' : 'f') + two(i);
+busy++;
+while (flight.length || beats.length) {
+if (!first && flight.length <= ROUGH) { first = true; onFirst(); }
+const breathing = beats.length && (!flight.length || (flight.length <= ROUGH && goal === 0));
+const i = (breathing ? beats : flight).shift(), name = breathing ? `i${two(i)}` : set + two(i);
 const m = await fetchPic(name);
-if (!m) { if (!again.has(name)) { again.add(name); (breathing ? beats : order).push(i); } continue; } // one more try on a shaky connection
-if (breathing) { loop[i] = m; if (loop.filter(Boolean).length === LOOP) { alive = true; rest(); onAlive(paintLoop); } } else { film[i] = m; if (cur > 0) paint(true); }
+if (!m) { if (!again.has(name)) { again.add(name); (breathing ? beats : flight).push(i); } continue; } // one more try on a shaky connection
+if (breathing) { loop[i] = m; if (loop.filter(Boolean).length === LOOP) { alive = true; onAlive(paintLoop); wake(); } } else { bird[i] = m; shown = -1; wake(); }
 }
+if (!--busy) onFull();
 }
-function paint(force) {
-let i = Math.round(cur * (FILM - 1));
-for (let d = 1; !film[i] && d < FILM; d++) i = film[i - d] ? i - d : film[i + d] ? i + d : i;
-const m = film[i];
-if (!m || (i === seen && !force)) return;
-seen = i;
-if (cv.width !== m.naturalWidth) { cv.width = m.naturalWidth; cv.height = m.naturalHeight; }
-cx.drawImage(m, 0, 0);
-film[i + Math.sign(goal - cur) * 2]?.decode?.().catch(() => {});
+const frame = i => (i ? FLIGHT[i - 1][0] : 0);
+function paintBird(t) {
+const f = clamp(cur / FLY) * LAST;
+let i = 0;
+for (let n = 1; n < BIRD; n++) if (bird[n] && Math.abs(frame(n) - f) < Math.abs(frame(i) - f)) i = n;
+if (i === shown && !mix) return;
+if (mix < 1 || i !== shown) { draw(i); bird[i + 2 * Math.sign(goal - cur || 1)]?.decode?.().catch(() => {}); }
+shown = i;
+if (mix) paintLoop(cx, t - born, mix, ...BAND);
+}
+function draw(i) {
+cx.globalAlpha = 1;
+cx.clearRect(0, 0, SIDE_PX, SIDE_PX);
+if (!i) { cx.drawImage(still, ...STILL); return even(cx, ...STILL); }
+const u = SIDE_PX / 120, [, x, y, w, h, t, x2, w2] = FLIGHT[i - 1];
+cx.drawImage(bird[i], x * u, y * u, w * u, h * u);
+even(cx, x * u, y * u, w * u, h * u);
+cx.clearRect(x * u, (y + t) * u, (x2 - x) * u, (h - t) * u);
+cx.clearRect((x2 + w2) * u, (y + t) * u, (x + w - x2 - w2) * u, (h - t) * u);
+}
+function even(ctx, ...area) {
+ctx.globalCompositeOperation = 'lighten'; ctx.fillStyle = '#050507';
+ctx.fillRect(...area);
+ctx.globalCompositeOperation = 'source-over';
 }
 function paintLoop(ctx, t, alpha, x, y, w, h) {
-const p = (t / BREATH * LOOP) % LOOP, i = p | 0;
+if (!alive) return;
+const p = (Math.max(0, t) / BREATH * LOOP) % LOOP, i = p | 0;
 ctx.globalAlpha = alpha; ctx.drawImage(loop[i], x, y, w, h);
 ctx.globalAlpha = alpha * (p - i); ctx.drawImage(loop[(i + 1) % LOOP], x, y, w, h);
 ctx.globalAlpha = 1;
+even(ctx, x, y, w, h);
 }
-function rest() {
-if (!alive || breath || cur > .002 || scrollY > innerHeight * 3) return;
-born = before = performance.now(); mix = 1; breath = requestAnimationFrame(breathe);
+const edge = new Path2D(`M0 -531H-166A90 90 0 0 0 -256 -441V441A90 90 0 0 0 -166 531H166A90 90 0 0 0 256 441V-441A90 90 0 0 0 166 -531Z`);
+const [spark, sx] = sheet(true);
+spark.width = spark.height = 64;
+const g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+[[0, .95, '255,214,130'], [.16, .62, '250,168,62'], [.42, .20, '226,84,24'], [1, 0, '160,40,12']].forEach(([o, a, c]) => g.addColorStop(o, `rgba(${c},${a})`));
+sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
+function point(u) {
+if (u < FOOT) return [u, 531, Math.PI / 2];
+if (u < FOOT + ARC) { const f = (u - FOOT) / 90; return [166 + 90 * Math.sin(f), 441 + 90 * Math.cos(f), Math.PI / 2 - f]; }
+if (u < FOOT + ARC + FLANK) return [256, 441 - (u - FOOT - ARC), 0];
+if (u < HALF - FOOT) { const f = (u - FOOT - ARC - FLANK) / 90; return [166 + 90 * Math.cos(f), -441 - 90 * Math.sin(f), -f]; }
+return [HALF - u, -531, -Math.PI / 2];
 }
-function breathe(t) {
-breath = 0;
-if (scrollY > innerHeight * 3) return;
-const moving = cur > .002 || goal > .002;
-if (moving) { mix = Math.max(0, mix - (t - before) / 240); paint(true); }
-before = t;
-if (mix > 0) { paintLoop(cx, t - born, mix, 0, BAND[0] * cv.height, cv.width, BAND[1] * cv.height); breath = requestAnimationFrame(breathe); }
+const parts = [[0, FOOT], [FOOT, FOOT + ARC, 1], [FOOT + ARC, FOOT + ARC + FLANK], [FOOT + ARC + FLANK, HALF - FOOT, 1], [HALF - FOOT, HALF]];
+function stroke(k, side, n, h, alpha) {
+const [w, tall, inside, ahead] = BRUSH, top = h + ahead;
+const lay = (mid, from, to) => {
+const [x, y, turn] = point(mid), c = Math.cos(turn), s = Math.sin(turn);
+from = Math.max(from, top - tall); to = Math.min(to, top);
+if (to <= from) return;
+ex.setTransform(k * side * c, k * s, -k * side * s, k * c, k * (EDGE[0] + side * x), k * (EDGE[1] + y));
+ex.drawImage(brush, n * w, top - to, w, to - from, -inside, mid - to, w, to - from);
+};
+ex.globalAlpha = alpha;
+for (const [from, to, bend] of parts) {
+const a = Math.max(from, h + ahead - tall), b = Math.min(to, h + ahead);
+if (b <= a) continue;
+if (!bend) {
+const [x0, y0, x1, y1] = from === 0 ? [0, 491, FOOT, 620] : to === HALF ? [0, -620, FOOT, -491] : [216, -441, 340, 441];
+ex.save();
+ex.setTransform(k * side, 0, 0, k, k * EDGE[0], k * EDGE[1]);
+ex.beginPath(); ex.rect(x0, y0, x1 - x0, y1 - y0); ex.clip();
+lay((from + to) / 2, a - 9, b + 9);
+ex.restore();
+continue;
 }
+const step = ARC / 10, low = from === FOOT, last = Math.min(9, Math.floor((b - from) / step)), wing = (f, r) => (low ? [166 + r * Math.sin(f), 441 + r * Math.cos(f)] : [166 + r * Math.cos(f), -441 - r * Math.sin(f)]);
+for (let i = Math.floor((a - from) / step); i <= last; i++) {
+const q = from + step * i, f = (q - from) / 90;
+ex.save();
+ex.setTransform(k * side, 0, 0, k, k * EDGE[0], k * EDGE[1]);
+ex.beginPath(); ex.moveTo(...wing(f, 40)); ex.lineTo(...wing(f, 190)); ex.lineTo(...wing(f + step / 90, 190)); ex.lineTo(...wing(f + step / 90, 40)); ex.clip();
+lay(q + step / 2, q - 9, q + step + 9);
+ex.restore();
+}
+}
+}
+const embers = Array.from({ length: 26 }, (_, i) => { const r = n => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); }; return { side: i % 2 ? 1 : -1, born: r(12.9) * .96, size: .45 + .55 * r(78.2), sway: r(37.7) * 2 - 1, life: 190 + 340 * r(4.1) }; });
+function paintLine(t) {
+const k = ev.width / (2 * EDGE[0]), h = reach(cur), cool = clamp((cur - CLOSED) / (.97 - CLOSED));
+ex.setTransform(1, 0, 0, 1, 0, 0); ex.clearRect(0, 0, ev.width, ev.height);
+if (h <= 0 || cool >= 1) return;
+const y = point(Math.min(h, HALF))[1], ends = 1 - soft(cool), run = Math.min(h, HALF);
+const heat = ex.createLinearGradient(0, y, 0, y + 560);
+heat.addColorStop(0, 'rgb(238,122,34)'); heat.addColorStop(.3, 'rgb(205,72,20)'); heat.addColorStop(1, 'rgb(158,42,13)');
+ex.strokeStyle = heat;
+const long = h - 14; // it ends a little behind the tip of the flame, with a round end
+if (long < HALF) { ex.setLineDash([2 * Math.max(0, long), HALF * 4]); ex.lineDashOffset = Math.max(0, long) - HALF; }
+ex.lineCap = 'round';
+ex.setTransform(k, 0, 0, k, k * EDGE[0], k * EDGE[1]);
+if (long > 0) for (const [w, a] of [[34, .05], [20, .07], [10, .13], [4.6, .92]]) { ex.lineWidth = w; ex.globalAlpha = a * ends; ex.stroke(edge); }
+ex.setLineDash([]);
+ex.globalCompositeOperation = 'lighter'; // light adds up: the pieces of the brush join without seams
+if (brush) for (const side of [1, -1]) { // both sides start as one flame, then each burns its own way, and at the top they are one again
+const v = h / 58 + t / 130 + (side > 0 ? 0 : 8 * soft((h - 480) / 940)), n = Math.floor(v), f = v - n, fade = .74 * ends * soft(h / 120);
+stroke(k, side, n % BRUSH[4], h, fade * (1 - f)); stroke(k, side, (n + 1) % BRUSH[4], h, fade * f);
+}
+const dot = (x, y, w, tall, a) => { ex.globalAlpha = a; ex.drawImage(spark, x - w, y - tall, w * 2, tall * 2); };
+ex.setTransform(k, 0, 0, k, k * EDGE[0], k * EDGE[1]);
+const head = h < HALF ? 1 : clamp(1 - (h - HALF) / 260);
+if (head) { const p = point(run), near = soft(1 - Math.abs(p[0]) / 150), start = 1 - soft(h / 200); for (const side of [1, -1]) { dot(side * p[0], p[1], 92 + 60 * near, 92, .34 * head); if (start) dot(side * p[0], p[1], 16 + 40 * start, 12 + 10 * start, start * soft((cur - LIT) / .02)); } }
+for (const e of embers) {
+const from = e.born * HALF, q = (h - from) / e.life;
+if (q <= 0 || q >= 1) continue;
+const p = point(from), r = 3 + 3.4 * e.size;
+dot(e.side * p[0] + e.sway * 48 * q + 7 * Math.sin(q * 9 + from), p[1] - (70 + 190 * e.size) * q, r, r * (1.5 + e.size), (1 - q) ** 1.3 * e.size * ends);
+}
+ex.globalCompositeOperation = 'source-over';
+}
+const CLOSED = .76;
+const reach = c => (c < CLOSED ? HALF * clamp((c - LIT) / (CLOSED - LIT)) ** 1.3 : HALF + (c - CLOSED) * 2900);
 function measure() {
 hero.classList.toggle('play', innerHeight >= 480 || innerWidth >= 1000);
 geo = fit();
 geo.at = hero.offsetTop;
 geo.len = Math.max(1, track.offsetHeight - stage.offsetHeight);
 geo.on = hero.classList.contains('play');
+geo.unit = geo.pw / 512;
+climb();
+const k = geo.unit * Math.min(2, devicePixelRatio), w = Math.round(2 * EDGE[0] * k);
+if (ev.width !== w) { ev.width = w; ev.height = Math.round(2 * EDGE[1] * k); }
 onLayout(geo);
 }
+function climb() {
+const px = .72325 * geo.unit, seat = stage.getBoundingClientRect(), mid = seat.left + seat.width / 2;
+const room = geo.wide ? Math.min(2 * (innerWidth - mid) - 16, seat.width * 1.36) : innerWidth * 1.04;
+geo.far = Math.min(geo.s, room / (1436 * px));
+const from = geo.vh / 2 + geo.cy + geo.y - 10.4 * geo.unit * geo.s, high = Math.min(from - 6, 624 * px * size(.606) + 16), open = Math.min(high - 6, 361 * px * geo.far + 40);
+geo.path = [from, from - high, high - open, open + 690 * px * geo.far * .85 + 12];
+const down = v => geo.vh / 2 + geo.cy + v * geo.unit;
+for (LIT = .24; LIT < .4; LIT += .02) if (FLIGHT.every(([f, , y, , h, t]) => {
+const q = f / LAST, run = reach(q * FLY), low = rows => height(q) + (y + rows - 60) * 12 * px * size(q);
+return run <= 0 || (low(t) < down(point(Math.min(run, HALF))[1] - 60) && low(h) < down(1380 * (.785 - 1.01 * clamp((run - 235) / 1060)) - 531));
+})) break;
+}
+const size = q => (geo.s + (geo.far - geo.s) * soft(q / .76)) * (1 - .15 * soft((q - .76) / .24));
+const height = q => { const [y, a, b, c] = geo.path, x = clamp(q / .606); return y - a * (.6 * x + .4 * soft(x)) - b * soft((q - .56) / .24) - c * clamp((q - .72) / .28) ** 1.8; };
 const read = () => frozen ?? (geo.on ? clamp((scrollY - geo.at) / geo.len) : 0);
+const kept = new Map();
+const put = (el, name, value) => { const own = kept.get(el) || kept.set(el, {}).get(el); if (own[name] !== value) { own[name] = value; el.style.setProperty(name, value); } };
 function lay() {
-const k = soft(cur / .5), lit = soft((cur - .91) / .08), words = geo.wide ? 1 : 1 - soft(read() / .10);
-const put = (el, o) => { for (const n in o) el.style.setProperty(n, o[n]); };
-put(stage, {
-'--fs': (geo.s + (1 - geo.s) * k).toFixed(4),
-'--fy': `${(geo.y * (1 - k)).toFixed(1)}px`,
-'--on': lit.toFixed(3),
-'--lit': soft((cur - .94) / .06).toFixed(3),
-'--vis': lit > 0 ? 'visible' : 'hidden',
-});
-put(copy, { '--copy': words.toFixed(3), '--touch': words < .3 ? 'none' : 'auto', '--words': words < .01 ? 'hidden' : 'visible' });
-stage.classList.toggle('on', cur > .97);
-root.classList.toggle('rest', geo.on && cur < .93);
+const q = clamp(cur / FLY), big = size(q), h = reach(cur), words = geo.wide ? 1 : 1 - soft(read() / .10);
+put(box, '--fs', big.toFixed(4));
+put(box, '--fy', `${(height(q) - geo.vh / 2 - geo.cy + 10.4 * geo.unit * big).toFixed(1)}px`);
+put(box, 'visibility', q < 1 ? 'visible' : 'hidden');
+put(veil, 'transform', `translate3d(0, ${(-101 * clamp((h - 235) / 1060)).toFixed(2)}%, 0)`);
+put(phone, 'visibility', cur > LIT ? 'visible' : 'hidden');
+put(phone, 'opacity', soft((cur - LIT - .01) / .11).toFixed(3)); // little by little: the first flame keeps its whole glow
+put(rim, 'opacity', soft((cur - .80) / .13).toFixed(3));
+put(stage, '--lit', soft((cur - .80) / .12).toFixed(3));
+put(stage, '--vis', cur > .80 ? 'visible' : 'hidden');
+put(copy, '--copy', words.toFixed(3)); put(copy, '--touch', words < .3 ? 'none' : 'auto'); put(copy, '--words', words < .01 ? 'hidden' : 'visible');
+if (stage.classList.contains('on') !== cur > .88) onLand(stage.classList.toggle('on'));
+root.classList.toggle('rest', geo.on && cur < .85);
 root.classList.toggle('past', scrollY > geo.at + geo.len + geo.vh * .35);
 }
-function tick() {
-busy = false;
-goal = clamp((read() - .01) / .85);
-const d = goal - cur;
-cur = Math.abs(d) < .0008 ? goal : cur + d * .2;
-if (!breath) paint();
+function beat(t) {
+raf = 0;
+const dt = clamp(t - last, 0, 50); last = Math.max(last, t); // on a busy phone the time of a frame can be earlier than the last one
+goal = clamp((read() - .01) / .88);
+const d = goal - cur, before = cur;
+cur = Math.abs(d) < .0006 ? goal : cur + d * (1 - Math.exp(-dt / 75));
+const away = scrollY > innerHeight * 3, resting = alive && cur < .002 && !away, burning = cur > LIT && cur < .97 && !away;
+if (resting && !mix) born = t;
+mix = resting ? 1 : Math.max(0, mix - dt / 240);
+if (before !== cur || t - drew > 28 || shown < 0) {
+drew = t;
+if (cur < FLY + .03) try { paintBird(t); } catch { cv.remove(); still.style.visibility = ''; } // never a hole: if a drawing fails, the still comes back
+if (burning || lit) { paintLine(t); lit = burning; }
 lay();
-rest();
-if (cur !== goal) wake();
 }
-function wake() { if (!busy) { busy = true; requestAnimationFrame(tick); } }
+if (cur !== goal || resting || mix || burning) wake();
+}
+function wake() { if (!raf) { if (performance.now() - last > 60) last = performance.now() - 16; raf = requestAnimationFrame(beat); } }
+const glide = p => (p < .12 ? p * p / .24 : p < .7 ? p - .06 : .79 - (1 - p) ** 2 / .6) / .79;
 function play() {
-if (!geo.on) return document.querySelector('.phone').scrollIntoView({ block: 'center' });
-const from = scrollY, to = geo.at + geo.len * .93, t0 = performance.now(), id = ++ride;
+if (!geo.on) return phone.scrollIntoView({ block: 'center' });
+const from = scrollY, to = geo.at + geo.len * .94, t0 = performance.now(), id = ++ride;
 const go = t => {
 if (id !== ride) return;
-const p = clamp((t - t0) / 2900);
-scrollTo(0, from + (to - from) * soft(p));
+const p = clamp((t - t0) / 3200);
+scrollTo(0, from + (to - from) * glide(p));
 if (p < 1) requestAnimationFrame(go);
 };
 requestAnimationFrame(go);
 }
 let width = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== width || innerWidth >= 1000) { width = innerWidth; measure(); } wake(); }, { passive: true });
+addEventListener('resize', () => { if (innerWidth !== width || innerWidth >= 1000) { width = innerWidth; measure(); shown = -1; lit = true; } wake(); }, { passive: true });
 addEventListener('scroll', wake, { passive: true });
 for (const e of ['wheel', 'touchstart']) addEventListener(e, () => ride++, { passive: true });
 const start = () => {
-film[0] = still;
-paint(true);
+bird[0] = still;
+draw(0);
 box.append(cv);
-measure(); lay(); wake();
+still.style.visibility = 'hidden';
+fetchPic('fuego').then(m => { brush = m; });
 for (let i = 0; i < 6; i++) worker();
+wake();
 };
-if (still.complete && still.naturalWidth) start(); else still.addEventListener('load', start, { once: true });
+stage.prepend(ev);
 measure(); lay();
-document.fonts?.ready.then(() => { measure(); lay(); });
+if (still.complete && still.naturalWidth) start(); else still.addEventListener('load', start, { once: true });
+document.fonts?.ready.then(() => { measure(); lay(); wake(); });
 return {
 play,
-get geo() { return geo; },
 freeze(on) {
 if (on) { held = scrollY; frozen = read(); }
 else { frozen = null; if (Math.abs(scrollY - held) > 2) scrollTo(0, held); }
@@ -477,9 +845,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
 const query = new URLSearchParams(location.search);
-const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', touched: false };
+const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', trade: '', touched: false };
 const app = $('#app');
 const biz = $('#biz');
+const trade = $('#trade'); // what they do, when their business is not on the list
 const stage = $('#stage');
 let opening = null; // the film; it stays null with reduced motion or when saving data
 const initials = n => {
@@ -494,23 +863,28 @@ $$('[data-name]').forEach(e => { e.textContent = n; });
 $$('[data-ini]').forEach(e => { e.dataset.ini = initials(n); });
 targets.forEach(([el, html]) => { if (state.name) el.textContent = state.name; else el.innerHTML = html; });
 biz.placeholder = INDUSTRIES[state.ind].sample[state.lang];
+trade.placeholder = trade.ariaLabel = state.lang === 'es' ? '¿A qué te dedicas?' : 'What do you do?';
+if (now().id === 'other' && state.trade) $('[data-kind]', app).textContent = state.trade;
 fitName();
 paintLinks();
 }
 function fitName() {
-const b = $('.a-id b', app);
-if (!b) return;
+for (const [where, size, least] of [['.a-id b', 1.36, 0.84], ['.a-sign', 1.9, 0.95]]) {
+const b = $(where, app);
+if (!b) continue;
 b.style.fontSize = '';
-const over = b.scrollWidth / b.clientWidth;
-if (over > 1) b.style.fontSize = `${Math.max(0.95, 1.36 / over - 0.01).toFixed(3)}em`;
+const text = document.createRange();
+text.selectNodeContents(b);
+const over = text.getBoundingClientRect().width / b.getBoundingClientRect().width; // to the fraction of a pixel, or the last letters turn into dots
+if (over > 0.995) b.style.fontSize = `${Math.max(least, size / over - 0.02).toFixed(3)}em`;
+}
 }
 function message(withNeeds) {
 const es = state.lang === 'es';
-const type = INDUSTRIES[state.ind].label[state.lang];
+const ind = INDUSTRIES[state.ind];
+const type = ind.id === 'other' ? state.trade : state.touched ? ind.label[state.lang] : ''; // only what they chose or wrote themselves
 let m = es ? 'Hola Fenix Solutions, vi su web.' : 'Hi Fenix Solutions, I saw your website.';
-if (state.name) m += es ? ` Quiero algo así para ${state.name} (${type}).` : ` I want something like this for ${state.name} (${type}).`;
-else if (state.touched) m += es ? ` Quiero algo así para mi negocio (${type}).` : ` I want something like this for my business (${type}).`;
-else m += es ? ' Quiero cotizar un proyecto para mi negocio.' : ' I would like a quote for my business.';
+m += `${es ? ' Quiero una cotización para' : ' I would like a quote for'} ${state.name || (es ? 'mi negocio' : 'my business')}${type && ` (${type})`}.`;
 const needs = $$('#needs [aria-pressed="true"]').map(b => NEEDS[state.lang][+b.dataset.need]);
 if (withNeeds && needs.length) m += `\n${es ? 'Necesito' : 'I need'}: ${needs.join(', ')}.`;
 return encodeURIComponent(m);
@@ -520,22 +894,61 @@ $$('[data-wa]').forEach(a => { a.href = `https://wa.me/${WA}?text=${message(a.da
 $('[data-sms]').href = `sms:+${WA}?&body=${message(true)}`;
 $('[data-mail]').href = `mailto:hello@fenixsolutions.app?subject=${encodeURIComponent(state.lang === 'es' ? 'Cotización para mi negocio' : 'Quote for my business')}&body=${message(true)}`;
 }
+let memo;  // what the visitor has done in the business on show: the app and the team's software share it
+let books; // the accounts of the platform
+const now = () => INDUSTRIES[state.ind];
+const scr = () => app.firstElementChild;
+const read = k => reader(scr(), state.lang)(k);
+const names = box => {
+$$('[data-name]', box).forEach(e => { e.textContent = shown(); });
+$$('[data-ini]', box).forEach(e => { e.dataset.ini = initials(shown()); });
+};
 function paintDemo() {
-const ind = INDUSTRIES[state.ind];
+const ind = now();
+memo = { tab: 0, did: false, said: [], set: {}, flip: {}, told: {}, at: 0, day: -1 };
+books = openBooks(ind);
 app.innerHTML = appScreen(ind, state.lang);
 $('#site').innerHTML = siteScreen(ind, state.lang);
-$('#desk').innerHTML = deskScreen(ind, state.lang);
-$('#plat').innerHTML = platformScreen(ind, state.lang);
-updateApp(app.firstElementChild, state.lang);
-$$('#types .chip').forEach((c, i) => c.setAttribute('aria-pressed', String(i === state.ind)));
+$$('[data-runs]').forEach(e => { e.textContent = ind.runs[state.lang]; });
+updateApp(scr(), state.lang);
+paintDesk();
+paintPlat();
+hang();
+$$('#types button').forEach((c, i) => c.setAttribute('aria-pressed', String(i === state.ind)));
+$('#types').classList.toggle('other', ind.id === 'other');
 paintName();
+teach();
 }
+function paintDesk() {
+$('#desk').innerHTML = deskScreen(now(), state.lang, teamRows(now(), state.lang, memo, read), memo);
+names($('#desk'));
+}
+function paintPlat() {
+$('#plat').innerHTML = platformScreen(now(), state.lang, books);
+names($('#plat'));
+}
+const reel = $('#film');
+let light = false;
+let landed = calm; // the phone has arrived: the rest of its photos can come
+const sharp = matchMedia('(min-width: 900px)').matches ? 'n' : 'm'; // large pictures for computers, lighter ones for phones
+const develop = id => `${reel.dataset.dir}${sharp}/${id}.${/avif/.test($('img', reel).currentSrc) ? 'avif' : 'webp'}?v=${reel.dataset.v}`;
+function hang() {
+if (!light) return;
+$$('img[data-ph]').forEach(m => {
+if (m.src || ('late' in m.dataset && !landed)) return;
+m.src = develop(m.dataset.ph);
+m.decode().then(() => m.classList.add('in'), () => {});
+});
+}
+const lightUp = () => { light = true; hang(); };
+const stock = () => setTimeout(() => INDUSTRIES.forEach(x => { new Image().src = develop(x.photo); }), 300); // the other businesses, once the opening is complete
+if (document.readyState === 'complete') lightUp(); else addEventListener('load', lightUp, { once: true });
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 let swap;
 function chooseType(i) {
 if (i === state.ind) return;
 state.ind = i;
-state.touched = true;
+state.touched = light = true;
 clearTimeout(swap);
 if (calm) return paintDemo();
 replay(app, 'wipe');
@@ -544,41 +957,186 @@ swap = setTimeout(() => { paintDemo(); app.classList.add('fresh'); }, 270);
 $('#types').addEventListener('click', e => {
 const c = e.target.closest('.chip');
 if (!c) return;
+if (c === trade) return;
 chooseType(+c.dataset.type);
-$$('#types .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-centerChip(c, calm ? 'auto' : 'smooth');
+if (!state.touched) { state.touched = true; paintLinks(); } // they confirmed the type that was already on show
+$$('#types button').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+const other = now().id === 'other';
+c.parentElement.classList.toggle('other', other);
+if (other) trade.focus({ preventScroll: true });
+centerChip(other ? trade : c, calm ? 'auto' : 'smooth');
 });
 function centerChip(c, behavior) {
 const row = c.parentElement;
 if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
 }
-const setName = v => { state.name = v.replace(/\s+/g, ' ').trim().slice(0, 28); paintName(); };
+const clean = v => v.replace(/\s+/g, ' ').trim();
+const setName = v => { state.name = clean(v).slice(0, 28); paintName(); };
 biz.addEventListener('input', () => {
 setName(biz.value);
 if (!calm) replay($('.a-id b', app), 'hot');
 });
+trade.addEventListener('input', () => { state.trade = clean(trade.value).slice(0, 30); paintName(); });
+trade.addEventListener('keydown', e => { if (e.key === 'Enter') trade.blur(); });
 const seeApp = () => { biz.blur(); if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
 biz.addEventListener('keydown', e => { if (e.key === 'Enter') seeApp(); });
 $('#see').addEventListener('click', seeApp);
-app.addEventListener('input', () => updateApp(app.firstElementChild, state.lang));
+const flip = (b, attr = 'aria-pressed') => { const on = b.getAttribute(attr) !== 'true'; b.setAttribute(attr, String(on)); return on; };
+const views = [null, agenda, messages, account];
+function paintView() {
+$('.a-view', app).innerHTML = views[memo.tab](now().id, state.lang, memo, read);
+if (memo.tab === 2) lastWord();
+}
+function lastWord() {
+const talk = $('.v-talk', app);
+talk.scrollTop = talk.scrollHeight;
+talk.classList.toggle('more', talk.scrollHeight > talk.clientHeight + 1);
+}
+function openTab(k) {
+if (k === memo.tab) return;
+memo.tab = k;
+scr().classList.toggle('away', k > 0);
+$$('[data-tab]', app).forEach((b, i) => {
+if (i === k) { b.setAttribute('aria-current', 'true'); b.classList.remove('dot'); } else b.removeAttribute('aria-current');
+});
+if (k) paintView();
+}
+function book(on) {
+if (on === memo.did) return;
+if (now().id === 'logistics') { // confirming a delivery moves the truck to the next stop
+const stops = $$('[data-check]', app);
+if (on) { memo.stop = stops.find(c => c.getAttribute('aria-pressed') !== 'true'); memo.stop?.setAttribute('aria-pressed', 'true'); }
+else { memo.stop?.setAttribute('aria-pressed', 'false'); memo.stop = null; }
+updateApp(scr(), state.lang);
+}
+memo.did = on;
+$('.a-cta', app).classList.toggle('did', on);
+scr().classList.toggle('signed', on);
+$('[data-tab="1"]', app).classList.toggle('dot', on && memo.tab !== 1);
+if (memo.tab === 1) paintView();
+paintDesk();
+}
+function ask(i) {
+const [q, a] = answer(now().id, i, state.lang, read);
+const talk = $('.v-talk', app);
+const bubble = (cls, text) => {
+const p = document.createElement('p');
+p.className = cls; p.textContent = text;
+talk.append(p); lastWord();
+return p;
+};
+memo.said.push(i);
+$(`[data-ask="${i}"]`, app).remove();
+bubble('me new', q);
+const p = bubble('new', '');
+p.innerHTML = '<i></i><i></i><i></i>';
+setTimeout(() => { p.textContent = a; if (talk.isConnected) lastWord(); }, calm ? 0 : 950);
+}
+function turnPhoto() {
+const r = $('.a-reel', app), n = Math.round(r.scrollLeft / r.clientWidth) + 1;
+r.scrollTo({ left: n > 2 ? 0 : n * r.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+}
+app.addEventListener('scroll', e => {
+if (e.target.className === 'a-reel') $('.a-cnt', app).textContent = `${Math.round(e.target.scrollLeft / e.target.clientWidth) + 1} / 3`;
+}, { capture: true, passive: true });
+app.addEventListener('input', () => updateApp(scr(), state.lang));
 app.addEventListener('click', e => {
 const b = e.target.closest('button');
-if (!b) return;
-const scr = app.firstElementChild;
-const cta = $('.a-cta', scr);
+if (!b) { if (e.target.closest('.a-reel')) turnPhoto(); return; }
+const d = b.dataset;
 app.classList.remove('fresh');
-if (b === cta) {
-cta.classList.toggle('did');
-scr.classList.toggle('signed', cta.classList.contains('did'));
-return;
+if ('tab' in d) openTab(+d.tab);
+else if ('next' in d) turnPhoto();
+else if ('fav' in d) flip(b);
+else if ('go' in d) book(!memo.did);
+else if ('ask' in d) ask(+d.ask);
+else if ('set' in d) { memo.set[d.set] = flip(b); paintDesk(); }
+else if ('flip' in d) memo.flip[d.flip] = flip(b, 'aria-checked');
+else {
+if (/clinic|legal|logistics|restaurant/.test(now().id)) { memo.stop = null; book(false); } // a change in the order, a new confirmation
+if (d.pick) $$('[data-pick]', b.closest('[data-group]')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+if (d.step) { const q = $(`[data-qty="${d.row}"]`, app); q.textContent = Math.min(9, Math.max(0, +q.textContent + +d.step)); }
+if ('check' in d) flip(b);
+updateApp(scr(), state.lang);
+if (memo.did) paintDesk();
 }
-cta.classList.remove('did');
-scr.classList.remove('signed');
-if (b.dataset.pick) $$('[data-pick]', b.closest('[data-group]')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-if (b.dataset.step) { const q = $(`[data-qty="${b.dataset.row}"]`, scr); q.textContent = Math.min(9, Math.max(0, +q.textContent + +b.dataset.step)); }
-if ('check' in b.dataset) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-updateApp(scr, state.lang);
 });
+$('#site').addEventListener('click', e => {
+const b = e.target.closest('[data-cta]');
+if (b) b.classList.toggle('did', flip(b));
+});
+$('#desk').addEventListener('click', e => {
+const b = e.target.closest('button');
+if (!b) return;
+const d = b.dataset, desk = $('#desk');
+const back = Object.keys(d)[0];
+if ('at' in d) memo.at = +d.at;
+if ('bar' in d) memo.day = memo.day === +d.bar ? -1 : +d.bar;
+if ('tell' in d) { if (d.tell in memo.told) delete memo.told[d.tell]; else memo.told[d.tell] = 1; }
+paintDesk();
+const same = $$(`[data-${back}]`, desk).find(x => x.dataset[back] === d[back]);
+same?.focus({ preventScroll: true });
+if (!calm) replay('at' in d ? $('.o-rows', desk) : 'bar' in d ? $('.kpi b', desk) : same.lastChild, 'hop');
+});
+$('#plat').addEventListener('click', e => {
+const b = e.target.closest('button');
+if (!b) return;
+if ('new' in b.dataset) addAccount(books, now()); else changePlan(books, +b.dataset.acc);
+paintPlat();
+if (!calm) replay($$('.kpi b', $('#plat'))[1], 'hop');
+$('new' in b.dataset ? '[data-new]' : `[data-acc="${b.dataset.acc}"]`, $('#plat')).focus({ preventScroll: true });
+});
+/* ---------- The page shows by itself what can be touched ----------
+A light fingertip uses one control of each example, once, until the visitor touches any of them. */
+let handled = calm;
+let turn = 0;
+const taught = new Set();
+const SHOW = { broker: '[data-range]', dealer: '[data-pick="2"]', contractor: '[data-pick="1"]', clinic: '[data-pick="3"]', legal: '[data-check][aria-pressed="false"]', logistics: '[data-go]', restaurant: '[data-row="1"][data-step="1"]', other: '[data-pick="1"]' };
+const wait = ms => new Promise(done => setTimeout(done, ms));
+async function demonstrate(key, box, find, here) {
+const mine = ++turn, ok = () => mine === turn && !handled && here() && !document.hidden;
+if (handled || taught.has(key)) return;
+await wait(1100);
+const el = ok() && find();
+if (!el) return;
+taught.add(key);
+const R = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+const tip = document.createElement('i');
+tip.className = 'tip';
+box.append(tip);
+const go = (x, y) => { tip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+const y = r.top - R.top + r.height / 2;
+const slider = el.type === 'range';
+const knob = parseFloat(getComputedStyle(el).fontSize) * 1.8;
+const at = () => r.left - R.left + knob / 2 + (r.width - knob) * ((el.value - el.min) / (el.max - el.min));
+const x = () => (slider ? at() : r.left - R.left + r.width / 2);
+go(x(), y + (slider ? 0 : 26));
+void tip.offsetWidth;
+tip.classList.add('in');
+await wait(420);
+if (ok()) { tip.classList.add('tap'); go(x(), y); await wait(260); }
+if (ok() && slider) {
+const from = +el.value, t0 = performance.now();
+await new Promise(done => {
+const step = t => {
+const p = Math.min(1, (t - t0) / 2300);
+if (!ok()) return done();
+el.value = from + 15 * (1 - Math.cos(2 * Math.PI * p)) / 2;
+el.dispatchEvent(new Event('input', { bubbles: true }));
+go(at(), y);
+if (p < 1) requestAnimationFrame(step); else done();
+};
+requestAnimationFrame(step);
+});
+} else if (ok()) { el.click(); await wait(180); }
+tip.classList.remove('tap', 'in');
+setTimeout(() => tip.remove(), 400);
+}
+function teach() {
+const id = now().id;
+if (landed && stage.classList.contains('on')) demonstrate(id, app, () => $(SHOW[id], app), () => stage.classList.contains('on') && now().id === id && memo.tab === 0);
+}
+addEventListener('pointerdown', e => { if (e.target.closest('#app, .deck')) { handled = true; root.classList.add('handled'); } }, { passive: true, capture: true });
 $('#needs').addEventListener('click', e => {
 const b = e.target.closest('button');
 if (!b) return;
@@ -607,8 +1165,10 @@ let typing = false;
 let closing = false;
 const syncDock = () => dock.classList.toggle('off', typing || closing);
 const touch = matchMedia('(pointer: coarse)').matches;
-biz.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
-biz.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
+for (const field of [biz, trade]) {
+field.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
+field.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
+}
 new IntersectionObserver(([e]) => { closing = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -45% 0px' }).observe($('#contact'));
 const scene = $('#scene');
 const shots = $$('.shot');
@@ -637,8 +1197,8 @@ function wakeMark(paintLoop) {
 const mark = $('#mark');
 const cv = document.createElement('canvas');
 const cx = cv.getContext('2d', { alpha: false });
-let on = false;
-const beat = t => { if (on) { paintLoop(cx, t, 1, 0, 0, cv.width, cv.height); requestAnimationFrame(beat); } };
+let on = false, drew = 0;
+const beat = t => { if (on) { if (t - drew > 28) { drew = t; paintLoop(cx, t, 1, 0, 0, cv.width, cv.height); } requestAnimationFrame(beat); } };
 new IntersectionObserver(([e]) => {
 if (e.isIntersecting && !on) { on = true; if (!cv.parentNode) { cv.width = 720; cv.height = 818; paintLoop(cx, 0, 1, 0, 0, 720, 818); mark.append(cv); } requestAnimationFrame(beat); }
 on = e.isIntersecting;
@@ -646,6 +1206,8 @@ on = e.isIntersecting;
 }
 let ticking = false;
 let look = [0, 0];
+let card = -1;
+let near = 9; // how far the card on show is from its place
 function frame() {
 ticking = false;
 const vh = innerHeight;
@@ -658,6 +1220,11 @@ const r = scene.getBoundingClientRect();
 if (r.top > vh || r.bottom < 0) return;
 const p = clamp(-r.top / (r.height - vh)) * 3;
 const active = Math.min(2, Math.floor(p + 0.28));
+near = Math.abs(p - active);
+if (active !== card && near < 0.12) {
+card = active;
+if (card) demonstrate(`card${card}`, shots[card].firstElementChild, () => $(card === 1 ? '[data-tell]' : '[data-new]', shots[card]), () => card === active && near < 0.4);
+}
 const wide = innerWidth >= 1000;
 shots.forEach((s, i) => {
 const enter = i === 0 ? 1 : ease(clamp((p - i + 0.72) / 0.72));
@@ -675,7 +1242,7 @@ c.style.setProperty('--f', clamp(p - i + 0.28).toFixed(3));
 const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
 if (!calm) {
 root.classList.add('live');
-opening = openFilm({ onLayout: homeChips, onAlive: wakeMark });
+opening = openFilm({ onLayout: homeChips, onAlive: wakeMark, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
 addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue, { passive: true });
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -686,10 +1253,11 @@ const type = INDUSTRIES.findIndex(x => x.id === query.get('type'));
 if (type > 0) { state.ind = type; state.touched = true; }
 const preset = query.get('for');
 if (preset) { biz.value = preset.slice(0, 28); state.name = biz.value.trim(); }
+trade.value = (query.get('trade') || '').slice(0, 30); state.trade = clean(trade.value);
 if (state.lang === 'es') document.title = TITLES.es;
 if (!opening) { homeChips(); addEventListener('resize', () => homeChips(), { passive: true }); }
 paintDemo();
-if (type > 0) centerChip($$('#types .chip')[type], 'auto');
+if (type > 0) centerChip(now().id === 'other' ? trade : $$('#types .chip')[type], 'auto');
 queue();
 document.fonts?.ready.then(fitName);
 })();

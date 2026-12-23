@@ -17,7 +17,7 @@ const css = read('src/styles.css')
   .trim();
 
 const strip = s => s.replace(/^import .*$/gm, '').replace(/^export /gm, '');
-const js = `(()=>{'use strict';\n${strip(read('src/demo.js'))}\n${strip(read('src/film.js'))}\n${strip(read('src/main.js'))}\n})();\n`
+const js = `(()=>{'use strict';\n${strip(read('src/demo.js'))}\n${strip(read('src/tabs.js'))}\n${strip(read('src/film.js'))}\n${strip(read('src/main.js'))}\n})();\n`
   .replace(/^\s*\/\/.*$/gm, '')
   .replace(/^\s*\/\*.*\*\/$/gm, '')
   .replace(/^[ \t]+/gm, '')
@@ -27,13 +27,13 @@ const jsHash = short(createHash('sha256').update(js));
 
 // The film's pictures are cached for a year, so their address changes when any of them does.
 const dir = new URL('assets/fenix/', import.meta.url);
-const film = short(readdirSync(dir).filter(f => f.endsWith('.webp')).sort().reduce((h, f) => h.update(f).update(readFileSync(new URL(f, dir))), createHash('sha256')));
+const film = short(readdirSync(dir, { recursive: true }).filter(f => /\.(webp|avif)$/.test(f)).sort().reduce((h, f) => h.update(f).update(readFileSync(new URL(f, dir))), createHash('sha256')));
 const fit = read('src/fit.js').replace(/^\s*\/\/.*$/gm, '').replace(/^\s+/gm, '').replace(/\n+/g, '\n').trim();
 
 // First paint already shows the sample business, before any script runs.
 const paint = html => {
   const sample = INDUSTRIES[0].sample.en;
-  const ini = sample.split(' ').map(w => w[0]).join('');
+  const ini = sample.split(' ').slice(0, 2).map(w => w[0]).join('');
   return html.replace(/(<(?:b|span) data-name>)/g, `$1${sample}`).replace(/data-ini(?=[ >])/g, `data-ini="${ini}"`);
 };
 

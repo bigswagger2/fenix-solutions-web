@@ -13,6 +13,9 @@ window.fit = () => {
   st.setProperty('--cy', `${cy.toFixed(1)}px`);
   st.setProperty('--fs', s.toFixed(4));
   st.setProperty('--fy', `${y.toFixed(1)}px`);
-  return { wide, roomy, vh, s, y };
+  // the hint goes in the free space under the phone, if there is enough
+  const foot = vh / 2 + cy + pw * 1.036, free = vh - (wide ? 0 : 76) - foot;
+  st.setProperty('--hint', free < 44 ? '-60px' : `${(foot + free / 2).toFixed(1)}px`);
+  return { wide, roomy, vh, s, y, cy, pw };
 };
 fit();
