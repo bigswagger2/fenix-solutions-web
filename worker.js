@@ -6,8 +6,8 @@
 //   v3.0.2  the same one, corrected screen by screen
 //   v3.1.0  the opening on the cream of the printed card
 //   v3.1.1  the phone comes out of living flames
-//   v3.2.0  the white bird of the logo, whose black wing catches fire as it flies
-const VERSION = 'v3.2.0';
+//   v3.2.1  the white bird of the logo, whose black wing catches fire as it flies
+const VERSION = 'v3.2.1';
 
 // A version never changes once it is saved, so either source gives the same files. The second one is for when the first is busy.
 const SOURCES = [

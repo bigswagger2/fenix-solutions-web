@@ -26,8 +26,10 @@ const short = h => h.digest('hex').slice(0, 8);
 const jsHash = short(createHash('sha256').update(js));
 
 // The film's pictures are cached for a year, so their address changes when any of them does.
+// ISSUE goes up when the same pictures need new addresses: while Cloudflare changes from one version to the next, a browser can keep an old picture under a new address.
+const ISSUE = '2';
 const dir = new URL('assets/fenix/', import.meta.url);
-const film = short(readdirSync(dir, { recursive: true }).filter(f => /\.(webp|avif)$/.test(f)).sort().reduce((h, f) => h.update(f).update(readFileSync(new URL(f, dir))), createHash('sha256')));
+const film = short(readdirSync(dir, { recursive: true }).filter(f => /\.(webp|avif)$/.test(f)).sort().reduce((h, f) => h.update(f).update(readFileSync(new URL(f, dir))), createHash('sha256').update(ISSUE)));
 const fit = read('src/fit.js').replace(/^\s*\/\/.*$/gm, '').replace(/^\s+/gm, '').replace(/\n+/g, '\n').trim();
 
 // First paint already shows the sample business, before any script runs.
