@@ -15,7 +15,8 @@ const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
 const query = new URLSearchParams(location.search);
 
-const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', trade: '', touched: false };
+const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', trade: '', touched: false }; // touched: they have said what they do
+const GENERAL = INDUSTRIES.length - 1; // the example for whoever is not on the list
 const app = $('#app');
 const biz = $('#biz');
 const trade = $('#trade'); // what they do, when their business is not on the list
@@ -36,7 +37,8 @@ function paintName() {
   $$('[data-name]').forEach(e => { e.textContent = n; });
   $$('[data-ini]').forEach(e => { e.dataset.ini = initials(n); });
   targets.forEach(([el, html]) => { if (state.name) el.textContent = state.name; else el.innerHTML = html; });
-  biz.placeholder = INDUSTRIES[state.ind].sample[state.lang];
+  biz.placeholder = state.lang === 'es' ? 'Nombre de tu negocio' : 'Your business name';
+  if (types.classList.contains('asked')) question(typesL);
   trade.placeholder = trade.ariaLabel = state.lang === 'es' ? '¿A qué te dedicas?' : 'What do you do?';
   if (now().id === 'other' && state.trade) $('[data-kind]', app).textContent = state.trade;
   fitName();
@@ -97,10 +99,15 @@ function paintDemo() {
   paintDesk();
   paintPlat();
   hang();
-  $$('#types button').forEach((c, i) => c.setAttribute('aria-pressed', String(i === state.ind)));
-  $('#types').classList.toggle('other', ind.id === 'other');
+  paintTypes();
   paintName();
   teach();
+}
+// Nothing is marked until they choose, or until the example that goes with it is on the phone in front of them
+function paintTypes() {
+  const seen = state.touched || calm || stage.classList.contains('on');
+  $$('[data-type]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.type === state.ind && (b.parentElement === types ? seen : state.touched))));
+  types.classList.toggle('other', seen && now().id === 'other');
 }
 function paintDesk() {
   $('#desk').innerHTML = deskScreen(now(), state.lang, teamRows(now(), state.lang, memo, read), memo);
@@ -134,30 +141,33 @@ if (document.readyState === 'complete') lightUp(); else addEventListener('load',
 
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 let swap;
-function chooseType(i) {
-  if (i === state.ind) return;
+function show(i) {
   state.ind = i;
-  state.touched = light = true;
+  light = true;
   clearTimeout(swap);
-  if (calm) return paintDemo();
+  if (calm || !stage.classList.contains('on')) { app.classList.remove('wipe'); return paintDemo(); }
+  paintTypes();
   replay(app, 'wipe');
   swap = setTimeout(() => { paintDemo(); app.classList.add('fresh'); }, 270);
+}
+function chooseType(i) {
+  const first = !state.touched;
+  state.touched = true;
+  if (i !== state.ind) show(i); else if (first) { paintTypes(); paintLinks(); } // they confirmed the type that was already on show
 }
 
 $('#types').addEventListener('click', e => {
   const c = e.target.closest('.chip');
-  if (!c) return;
-  if (c === trade) return;
+  if (!c || c === trade) return;
+  settleTypes();
   chooseType(+c.dataset.type);
-  if (!state.touched) { state.touched = true; paintLinks(); } // they confirmed the type that was already on show
-  $$('#types button').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
   const other = now().id === 'other';
-  c.parentElement.classList.toggle('other', other);
-  const under = c.parentElement.parentElement.id === 'after';
+  const under = types.parentElement.id === 'after';
   if (other) trade.focus({ preventScroll: !under }); // under the phone, the browser has to bring the field above the keyboard
   else if (under) showBoth();
   centerChip(other ? trade : c, calm ? 'auto' : 'smooth');
   if (other && under) setTimeout(centerChip, 450, trade, calm ? 'auto' : 'smooth'); // iPhones move the row again to make room for the keyboard, and leave the field against the edge
+  if (opening && types.parentElement.classList.contains('hero-copy') && root.classList.contains('rest')) takeOff(); // on a computer, next to the phoenix: the answer brings the app
 });
 // Under the phone, a touch on a type leaves the phone and the types in view, so the change is seen
 function showBoth() {
@@ -170,7 +180,13 @@ function centerChip(c, behavior) {
 }
 
 const clean = v => v.replace(/\s+/g, ' ').trim();
-const setName = v => { state.name = clean(v).slice(0, 28); paintName(); };
+// Until they say what they do, their name never goes on the app of another trade: it goes on the general one
+const setName = v => {
+  state.name = clean(v).slice(0, 28);
+  const i = state.name ? GENERAL : 0;
+  if (!state.touched && i !== state.ind) show(i);
+  paintName();
+};
 biz.addEventListener('input', () => {
   setName(biz.value);
   if (!calm) replay($('.a-id b', app), 'hot');
@@ -178,9 +194,103 @@ biz.addEventListener('input', () => {
 trade.addEventListener('input', () => { state.trade = clean(trade.value).slice(0, 30); paintName(); });
 trade.addEventListener('keydown', e => { if (e.key === 'Enter') trade.blur(); });
 trade.addEventListener('change', () => { if (state.trade && trade.parentElement.parentElement.id === 'after') setTimeout(showBoth, 350); }); // once the keyboard is gone, their business is shown on the phone
-const seeApp = () => { biz.blur(); if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
-biz.addEventListener('keydown', e => { if (e.key === 'Enter') seeApp(); });
+const takeOff = () => { if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
+const seeApp = () => { biz.blur(); if (state.touched) takeOff(); else askType(); };
+biz.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); seeApp(); } });
 $('#see').addEventListener('click', seeApp);
+
+/* ---------- What the business does. It is asked before the app is shown, so the example is always theirs ---------- */
+
+// On phones there is a row of types over the name. With both answers the app comes by itself
+$('#pick').addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  chooseType(+c.dataset.type);
+  centerChip(c, calm ? 'auto' : 'smooth');
+  if (state.name) seeApp(); else if (!calm) replay($('#see'), 'nod');
+});
+
+// Whoever asks for the example without choosing is asked with their own name
+const typesL = $('.types-l'), typesText = typesL.innerHTML;
+const settleTypes = () => { types.classList.remove('asked'); typesL.innerHTML = typesText; };
+function question(el) {
+  const es = state.lang === 'es', b = document.createElement('b');
+  b.textContent = state.name || (es ? 'tu negocio' : 'your business');
+  b.style.whiteSpace = 'nowrap'; // the name is not split between two lines, unless it needs both
+  el.replaceChildren(es ? '¿A qué se dedica ' : 'What does ', b, es ? '?' : '\u00a0do?');
+  if (b.offsetWidth > el.clientWidth - 96) b.style.whiteSpace = '';
+}
+function askType() {
+  if (innerWidth < 1000) return window.HTMLDialogElement ? openWhich() : takeOff();
+  replay(types, 'asked'); // on a computer the types are already there: they step forward
+  question(typesL);
+  typesL.focus({ preventScroll: true }); // the question and not the first answer: a second Enter must not choose for them
+}
+
+// The words of the cover leave and come back step by step. With an animation of the browser, Safari moved the phoenix out of its place meanwhile
+let said = 1, saying = 0;
+function sayCover(to, ms = calm ? 0 : 220) {
+  const id = ++saying, from = said, t0 = performance.now();
+  const step = t => {
+    if (id !== saying) return;
+    const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1;
+    $('.hero-copy').style.setProperty('--said', (said = from + (to - from) * p).toFixed(3));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  step(t0);
+}
+
+// On phones and tablets the contact bar grows into the question, under the phoenix
+let which = null, asking = false, bare = false, leftAt = -1e4; // bare: there is no bar for now. leftAt: when the keyboard was last sent away
+function openWhich() {
+  if (asking || (which && which.open)) return;
+  if (!which) {
+    which = document.createElement('dialog');
+    which.className = 'which';
+    which.setAttribute('aria-labelledby', 'which-q');
+    which.addEventListener('cancel', e => { e.preventDefault(); shutWhich(); });
+    which.addEventListener('click', e => {
+      const c = e.target.closest('[data-type]');
+      if (c && asking) { c.setAttribute('aria-pressed', 'true'); setTimeout(answerWhich, 90, +c.dataset.type); } else if (e.target.closest('.which-x')) shutWhich();
+    });
+    which.addEventListener('close', () => shutWhich()); // Android may close it by itself with its back gesture
+    for (const k of ['pointerdown', 'wheel']) which.addEventListener(k, e => { if (e.target === which) shutWhich(); }, { passive: true }); // a touch anywhere else, or a swipe, takes it away
+    document.body.append(which);
+  }
+  const l = state.lang, thrift = navigator.connection?.saveData;
+  which.innerHTML = `<div class="which-in"><p id="which-q" tabindex="-1" autofocus></p><button type="button" class="which-x" aria-label="${l === 'es' ? 'Cerrar' : 'Close'}">${icon('plus')}</button>
+    <div class="which-all">${INDUSTRIES.map((x, i) => `<button type="button" class="t-${x.id}" data-type="${i}" aria-pressed="false" style="--i:${i}"><i>${thrift ? '' : `<img alt="" decoding="async" src="${develop(x.photo)}">`}</i><span>${x.label[l]}</span></button>`).join('')}</div></div>`;
+  asking = true;
+  const typed = touch && performance.now() - leftAt < 500;
+  if (typed) { bare = true; syncDock(); } // after the keyboard there is no bar yet: it comes back as the question
+  setTimeout(() => {
+    if (!asking) return;
+    which.style.setProperty('--at', `${Math.round(opening ? opening.at() : scrollY)}px`);
+    which.style.setProperty('--tall', `${innerHeight}px`);
+    which.showModal();
+    question($('#which-q'));
+    void which.offsetWidth;
+    which.classList.add('in');
+    setTimeout(() => { bare = false; syncDock(); }, 400);
+  }, typed ? 200 : 0);
+  sayCover(0);
+}
+function shutWhich(flying) {
+  if (!asking) return;
+  asking = bare = false;
+  syncDock();
+  which.classList.remove('in');
+  setTimeout(() => { if (!asking) which.close(); }, calm ? 0 : 420);
+  if (flying) setTimeout(() => { if (!asking) sayCover(1); }, calm ? 0 : 1500); else sayCover(1); // by then the scroll has taken the words away
+}
+function answerWhich(i) {
+  if (!asking) return;
+  chooseType(i);
+  centerChip($$('#pick .chip')[i], 'auto');
+  centerChip(i === GENERAL ? trade : $$('.chip', types)[i], 'auto');
+  shutWhich(true);
+  setTimeout(takeOff, calm ? 0 : 260); // when the question is the bar again: with the page already moving they would not meet
+}
 
 /* ---------- The app answers to every touch ---------- */
 
@@ -378,6 +488,7 @@ function setLang(l) {
     if (l === 'es') u.searchParams.set('lang', 'es'); else u.searchParams.delete('lang');
     history.replaceState(null, '', u);
   }
+  settleTypes();
   paintDemo();
   if (opening) opening.refit(); else homeChips(); // the headline can take another line: the phoenix keeps to the space it leaves
 }
@@ -393,11 +504,11 @@ if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) $$('[data-vcf]').forEach(a =>
 const dock = $('#dock');
 let typing = false;
 let closing = false;
-const syncDock = () => [dock, $('.hem-foot')].forEach(e => e.classList.toggle('off', typing || closing));
+const syncDock = () => { dock.classList.toggle('off', typing || closing || bare); $('.hem-foot').classList.toggle('off', typing || closing); };
 const touch = matchMedia('(pointer: coarse)').matches;
 for (const field of [biz, trade]) {
   field.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
-  field.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
+  field.addEventListener('blur', () => { typing = false; leftAt = performance.now(); syncDock(); if (touch) opening?.freeze(false); });
 }
 new IntersectionObserver(([e]) => { closing = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -45% 0px' }).observe($('#contact'));
 
@@ -508,7 +619,7 @@ const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(fram
 if (!calm) {
   root.classList.add('live');
   wakeMark();
-  opening = openFilm({ onLayout: homeChips, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
+  opening = openFilm({ onLayout: homeChips, onFirst: lightUp, onFull: stock, onLand: on => { paintTypes(); if (on) { landed = true; hang(); teach(); } } });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue, { passive: true });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -519,13 +630,14 @@ if (!calm) {
 /* ---------- Start. Links like /?for=Rivera+Roofing&type=contractor, or /?for=Iron+Gym&type=other&trade=Gym, open already personalised ---------- */
 
 const type = INDUSTRIES.findIndex(x => x.id === query.get('type'));
-if (type > 0) { state.ind = type; state.touched = true; }
+if (type >= 0) { state.ind = type; state.touched = true; }
 const preset = query.get('for');
 if (preset) { biz.value = preset.slice(0, 28); state.name = biz.value.trim(); }
+if (state.name && !state.touched) state.ind = GENERAL;
 trade.value = (query.get('trade') || '').slice(0, 30); state.trade = clean(trade.value);
 if (state.lang === 'es') document.title = TITLES.es;
 if (!opening) { homeChips(); addEventListener('resize', () => homeChips(), { passive: true }); }
 paintDemo();
-if (type > 0) centerChip(now().id === 'other' ? trade : $$('#types .chip')[type], 'auto');
+if (type > 0) { centerChip(now().id === 'other' ? trade : $$('.chip', types)[type], 'auto'); centerChip($$('#pick .chip')[type], 'auto'); }
 queue();
 document.fonts?.ready.then(fitName);

@@ -51,6 +51,7 @@ export const INDUSTRIES = [
   {
     id: 'broker',
     label: { en: 'Broker or real estate', es: 'Broker o real estate' },
+    short: { en: 'Real estate', es: 'Real estate' }, // for the row of the cover, where more of them have to be seen at once
     sample: { en: 'Harbor Realty Group', es: 'Harbor Realty Group' },
     kind: { en: 'Homes and commercial', es: 'Residencial y comercial' },
     photo: 'broker',
@@ -87,6 +88,7 @@ export const INDUSTRIES = [
   {
     id: 'dealer',
     label: { en: 'Car dealer', es: 'Dealer de carros' },
+    short: { en: 'Car dealer', es: 'Dealer' },
     sample: { en: 'Norte Motors', es: 'Norte Motors' },
     kind: { en: 'Used and certified cars', es: 'Carros usados y certificados' },
     photo: 'dealer',
@@ -225,6 +227,7 @@ export const INDUSTRIES = [
   {
     id: 'logistics',
     label: { en: 'Logistics or wholesale', es: 'Logística o distribución' },
+    short: { en: 'Logistics', es: 'Logística' },
     sample: { en: 'Costa Logistics', es: 'Costa Logistics' },
     kind: { en: 'Dispatch and deliveries', es: 'Despacho y entregas' },
     photo: 'logistics',
@@ -295,7 +298,7 @@ export const INDUSTRIES = [
     id: 'other', // whoever is not on the list: a simple example with their name, and its button asks for a quote
     label: { en: 'Another business', es: 'Otro negocio' },
     sample: { en: 'Your business', es: 'Tu negocio' },
-    kind: { en: 'What you do', es: 'A lo que te dedicas' },
+    kind: { en: 'Bookings and orders', es: 'Citas y pedidos' },
     photo: 'other',
     art: () => `${photo('other')}<b class="a-sign" data-name aria-hidden="true"></b>`,
     app: l => ({

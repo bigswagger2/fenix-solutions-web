@@ -32,6 +32,7 @@ const INDUSTRIES = [
 {
 id: 'broker',
 label: { en: 'Broker or real estate', es: 'Broker o real estate' },
+short: { en: 'Real estate', es: 'Real estate' }, // for the row of the cover, where more of them have to be seen at once
 sample: { en: 'Harbor Realty Group', es: 'Harbor Realty Group' },
 kind: { en: 'Homes and commercial', es: 'Residencial y comercial' },
 photo: 'broker',
@@ -68,6 +69,7 @@ rows: [
 {
 id: 'dealer',
 label: { en: 'Car dealer', es: 'Dealer de carros' },
+short: { en: 'Car dealer', es: 'Dealer' },
 sample: { en: 'Norte Motors', es: 'Norte Motors' },
 kind: { en: 'Used and certified cars', es: 'Carros usados y certificados' },
 photo: 'dealer',
@@ -206,6 +208,7 @@ rows: [
 {
 id: 'logistics',
 label: { en: 'Logistics or wholesale', es: 'Logística o distribución' },
+short: { en: 'Logistics', es: 'Logística' },
 sample: { en: 'Costa Logistics', es: 'Costa Logistics' },
 kind: { en: 'Dispatch and deliveries', es: 'Despacho y entregas' },
 photo: 'logistics',
@@ -276,7 +279,7 @@ rows: [
 id: 'other', // whoever is not on the list: a simple example with their name, and its button asks for a quote
 label: { en: 'Another business', es: 'Otro negocio' },
 sample: { en: 'Your business', es: 'Tu negocio' },
-kind: { en: 'What you do', es: 'A lo que te dedicas' },
+kind: { en: 'Bookings and orders', es: 'Citas y pedidos' },
 photo: 'other',
 art: () => `${photo('other')}<b class="a-sign" data-name aria-hidden="true"></b>`,
 app: l => ({
@@ -987,6 +990,7 @@ function wake() { if (!raf) { if (performance.now() - last > 60) last = performa
 const glide = p => (p < .12 ? p * p / .24 : p < .7 ? p - .06 : .79 - (1 - p) ** 2 / .6) / .79;
 function play() {
 if (!geo.on) return phone.scrollIntoView({ block: 'center' });
+if (leaving) { next = play; return; } // first the keyboard goes: nobody should miss how it takes off
 const from = scrollY, to = geo.at + geo.len * .94, t0 = performance.now(), id = ++ride;
 const go = t => {
 if (id !== ride) return;
@@ -1018,12 +1022,29 @@ stage.prepend(ev);
 measure(); lay();
 if (still.complete && still.naturalWidth) start(); else still.addEventListener('load', start, { once: true });
 document.fonts?.ready.then(() => { measure(); lay(); wake(); });
+const view = window.visualViewport, pinned = !!view && CSS.supports('-webkit-touch-callout', 'none'), body = document.body.style;
+let leaving = 0, next = null, full = 0;
+const arrive = () => { if (leaving && view.height > full - 60) release(); };
+view?.addEventListener('resize', arrive);
+function release() {
+clearTimeout(leaving); leaving = 0;
+body.height = body.overflow = '';
+frozen = null; quiet = performance.now() + 700; setTimeout(settle, 750);
+if (Math.abs(scrollY - held) > 2) scrollTo(0, held);
+wake();
+const then = next; next = null; then?.();
+}
 return {
 play,
 refit: resize,
+at: () => (frozen === null ? scrollY : held),
 freeze(on) {
-if (on) { held = scrollY; frozen = read(); quiet = Infinity; }
-else { frozen = null; quiet = performance.now() + 700; setTimeout(settle, 750); if (Math.abs(scrollY - held) > 2) scrollTo(0, held); }
+if (on && leaving) { clearTimeout(leaving); leaving = 0; next = null; } // back to the field before the keyboard had gone
+else if (on) {
+held = scrollY; frozen = read(); quiet = Infinity;
+if (pinned && geo.on) { full = view.height; body.height = `${Math.ceil(held + innerHeight)}px`; body.overflow = 'clip'; }
+} else if (body.height && view.height < full - 60) leaving = setTimeout(release, 900);
+else release();
 wake();
 },
 };
@@ -1039,7 +1060,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
 const query = new URLSearchParams(location.search);
-const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', trade: '', touched: false };
+const state = { lang: root.lang === 'es' ? 'es' : 'en', ind: 0, name: '', trade: '', touched: false }; // touched: they have said what they do
+const GENERAL = INDUSTRIES.length - 1; // the example for whoever is not on the list
 const app = $('#app');
 const biz = $('#biz');
 const trade = $('#trade'); // what they do, when their business is not on the list
@@ -1056,7 +1078,8 @@ const n = shown();
 $$('[data-name]').forEach(e => { e.textContent = n; });
 $$('[data-ini]').forEach(e => { e.dataset.ini = initials(n); });
 targets.forEach(([el, html]) => { if (state.name) el.textContent = state.name; else el.innerHTML = html; });
-biz.placeholder = INDUSTRIES[state.ind].sample[state.lang];
+biz.placeholder = state.lang === 'es' ? 'Nombre de tu negocio' : 'Your business name';
+if (types.classList.contains('asked')) question(typesL);
 trade.placeholder = trade.ariaLabel = state.lang === 'es' ? '¿A qué te dedicas?' : 'What do you do?';
 if (now().id === 'other' && state.trade) $('[data-kind]', app).textContent = state.trade;
 fitName();
@@ -1108,10 +1131,14 @@ updateApp(scr(), state.lang);
 paintDesk();
 paintPlat();
 hang();
-$$('#types button').forEach((c, i) => c.setAttribute('aria-pressed', String(i === state.ind)));
-$('#types').classList.toggle('other', ind.id === 'other');
+paintTypes();
 paintName();
 teach();
+}
+function paintTypes() {
+const seen = state.touched || calm || stage.classList.contains('on');
+$$('[data-type]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.type === state.ind && (b.parentElement === types ? seen : state.touched))));
+types.classList.toggle('other', seen && now().id === 'other');
 }
 function paintDesk() {
 $('#desk').innerHTML = deskScreen(now(), state.lang, teamRows(now(), state.lang, memo, read), memo);
@@ -1140,29 +1167,32 @@ const stock = () => setTimeout(() => new Set(INDUSTRIES.flatMap(firsts)).forEach
 if (document.readyState === 'complete') lightUp(); else addEventListener('load', lightUp, { once: true });
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 let swap;
-function chooseType(i) {
-if (i === state.ind) return;
+function show(i) {
 state.ind = i;
-state.touched = light = true;
+light = true;
 clearTimeout(swap);
-if (calm) return paintDemo();
+if (calm || !stage.classList.contains('on')) { app.classList.remove('wipe'); return paintDemo(); }
+paintTypes();
 replay(app, 'wipe');
 swap = setTimeout(() => { paintDemo(); app.classList.add('fresh'); }, 270);
 }
+function chooseType(i) {
+const first = !state.touched;
+state.touched = true;
+if (i !== state.ind) show(i); else if (first) { paintTypes(); paintLinks(); } // they confirmed the type that was already on show
+}
 $('#types').addEventListener('click', e => {
 const c = e.target.closest('.chip');
-if (!c) return;
-if (c === trade) return;
+if (!c || c === trade) return;
+settleTypes();
 chooseType(+c.dataset.type);
-if (!state.touched) { state.touched = true; paintLinks(); } // they confirmed the type that was already on show
-$$('#types button').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
 const other = now().id === 'other';
-c.parentElement.classList.toggle('other', other);
-const under = c.parentElement.parentElement.id === 'after';
+const under = types.parentElement.id === 'after';
 if (other) trade.focus({ preventScroll: !under }); // under the phone, the browser has to bring the field above the keyboard
 else if (under) showBoth();
 centerChip(other ? trade : c, calm ? 'auto' : 'smooth');
 if (other && under) setTimeout(centerChip, 450, trade, calm ? 'auto' : 'smooth'); // iPhones move the row again to make room for the keyboard, and leave the field against the edge
+if (opening && types.parentElement.classList.contains('hero-copy') && root.classList.contains('rest')) takeOff(); // on a computer, next to the phoenix: the answer brings the app
 });
 function showBoth() {
 const track = $('#track'), end = track.getBoundingClientRect().bottom + scrollY - stage.offsetHeight;
@@ -1173,7 +1203,12 @@ const row = c.parentElement;
 if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
 }
 const clean = v => v.replace(/\s+/g, ' ').trim();
-const setName = v => { state.name = clean(v).slice(0, 28); paintName(); };
+const setName = v => {
+state.name = clean(v).slice(0, 28);
+const i = state.name ? GENERAL : 0;
+if (!state.touched && i !== state.ind) show(i);
+paintName();
+};
 biz.addEventListener('input', () => {
 setName(biz.value);
 if (!calm) replay($('.a-id b', app), 'hot');
@@ -1181,9 +1216,93 @@ if (!calm) replay($('.a-id b', app), 'hot');
 trade.addEventListener('input', () => { state.trade = clean(trade.value).slice(0, 30); paintName(); });
 trade.addEventListener('keydown', e => { if (e.key === 'Enter') trade.blur(); });
 trade.addEventListener('change', () => { if (state.trade && trade.parentElement.parentElement.id === 'after') setTimeout(showBoth, 350); }); // once the keyboard is gone, their business is shown on the phone
-const seeApp = () => { biz.blur(); if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
-biz.addEventListener('keydown', e => { if (e.key === 'Enter') seeApp(); });
+const takeOff = () => { if (opening) opening.play(); else $('.phone').scrollIntoView({ block: 'center' }); };
+const seeApp = () => { biz.blur(); if (state.touched) takeOff(); else askType(); };
+biz.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); seeApp(); } });
 $('#see').addEventListener('click', seeApp);
+$('#pick').addEventListener('click', e => {
+const c = e.target.closest('.chip');
+if (!c) return;
+chooseType(+c.dataset.type);
+centerChip(c, calm ? 'auto' : 'smooth');
+if (state.name) seeApp(); else if (!calm) replay($('#see'), 'nod');
+});
+const typesL = $('.types-l'), typesText = typesL.innerHTML;
+const settleTypes = () => { types.classList.remove('asked'); typesL.innerHTML = typesText; };
+function question(el) {
+const es = state.lang === 'es', b = document.createElement('b');
+b.textContent = state.name || (es ? 'tu negocio' : 'your business');
+b.style.whiteSpace = 'nowrap'; // the name is not split between two lines, unless it needs both
+el.replaceChildren(es ? '¿A qué se dedica ' : 'What does ', b, es ? '?' : '\u00a0do?');
+if (b.offsetWidth > el.clientWidth - 96) b.style.whiteSpace = '';
+}
+function askType() {
+if (innerWidth < 1000) return window.HTMLDialogElement ? openWhich() : takeOff();
+replay(types, 'asked'); // on a computer the types are already there: they step forward
+question(typesL);
+typesL.focus({ preventScroll: true }); // the question and not the first answer: a second Enter must not choose for them
+}
+let said = 1, saying = 0;
+function sayCover(to, ms = calm ? 0 : 220) {
+const id = ++saying, from = said, t0 = performance.now();
+const step = t => {
+if (id !== saying) return;
+const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1;
+$('.hero-copy').style.setProperty('--said', (said = from + (to - from) * p).toFixed(3));
+if (p < 1) requestAnimationFrame(step);
+};
+step(t0);
+}
+let which = null, asking = false, bare = false, leftAt = -1e4; // bare: there is no bar for now. leftAt: when the keyboard was last sent away
+function openWhich() {
+if (asking || (which && which.open)) return;
+if (!which) {
+which = document.createElement('dialog');
+which.className = 'which';
+which.setAttribute('aria-labelledby', 'which-q');
+which.addEventListener('cancel', e => { e.preventDefault(); shutWhich(); });
+which.addEventListener('click', e => {
+const c = e.target.closest('[data-type]');
+if (c && asking) { c.setAttribute('aria-pressed', 'true'); setTimeout(answerWhich, 90, +c.dataset.type); } else if (e.target.closest('.which-x')) shutWhich();
+});
+which.addEventListener('close', () => shutWhich()); // Android may close it by itself with its back gesture
+for (const k of ['pointerdown', 'wheel']) which.addEventListener(k, e => { if (e.target === which) shutWhich(); }, { passive: true }); // a touch anywhere else, or a swipe, takes it away
+document.body.append(which);
+}
+const l = state.lang, thrift = navigator.connection?.saveData;
+which.innerHTML = `<div class="which-in"><p id="which-q" tabindex="-1" autofocus></p><button type="button" class="which-x" aria-label="${l === 'es' ? 'Cerrar' : 'Close'}">${icon('plus')}</button>
+<div class="which-all">${INDUSTRIES.map((x, i) => `<button type="button" class="t-${x.id}" data-type="${i}" aria-pressed="false" style="--i:${i}"><i>${thrift ? '' : `<img alt="" decoding="async" src="${develop(x.photo)}">`}</i><span>${x.label[l]}</span></button>`).join('')}</div></div>`;
+asking = true;
+const typed = touch && performance.now() - leftAt < 500;
+if (typed) { bare = true; syncDock(); } // after the keyboard there is no bar yet: it comes back as the question
+setTimeout(() => {
+if (!asking) return;
+which.style.setProperty('--at', `${Math.round(opening ? opening.at() : scrollY)}px`);
+which.style.setProperty('--tall', `${innerHeight}px`);
+which.showModal();
+question($('#which-q'));
+void which.offsetWidth;
+which.classList.add('in');
+setTimeout(() => { bare = false; syncDock(); }, 400);
+}, typed ? 200 : 0);
+sayCover(0);
+}
+function shutWhich(flying) {
+if (!asking) return;
+asking = bare = false;
+syncDock();
+which.classList.remove('in');
+setTimeout(() => { if (!asking) which.close(); }, calm ? 0 : 420);
+if (flying) setTimeout(() => { if (!asking) sayCover(1); }, calm ? 0 : 1500); else sayCover(1); // by then the scroll has taken the words away
+}
+function answerWhich(i) {
+if (!asking) return;
+chooseType(i);
+centerChip($$('#pick .chip')[i], 'auto');
+centerChip(i === GENERAL ? trade : $$('.chip', types)[i], 'auto');
+shutWhich(true);
+setTimeout(takeOff, calm ? 0 : 260); // when the question is the bar again: with the page already moving they would not meet
+}
 const flip = (b, attr = 'aria-pressed') => { const on = b.getAttribute(attr) !== 'true'; b.setAttribute(attr, String(on)); return on; };
 const views = [null, agenda, messages, account];
 function paintView() {
@@ -1358,6 +1477,7 @@ const u = new URL(location.href);
 if (l === 'es') u.searchParams.set('lang', 'es'); else u.searchParams.delete('lang');
 history.replaceState(null, '', u);
 }
+settleTypes();
 paintDemo();
 if (opening) opening.refit(); else homeChips(); // the headline can take another line: the phoenix keeps to the space it leaves
 }
@@ -1367,11 +1487,11 @@ if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) $$('[data-vcf]').forEach(a =>
 const dock = $('#dock');
 let typing = false;
 let closing = false;
-const syncDock = () => [dock, $('.hem-foot')].forEach(e => e.classList.toggle('off', typing || closing));
+const syncDock = () => { dock.classList.toggle('off', typing || closing || bare); $('.hem-foot').classList.toggle('off', typing || closing); };
 const touch = matchMedia('(pointer: coarse)').matches;
 for (const field of [biz, trade]) {
 field.addEventListener('focus', () => { typing = true; syncDock(); if (touch) opening?.freeze(true); });
-field.addEventListener('blur', () => { typing = false; syncDock(); if (touch) opening?.freeze(false); });
+field.addEventListener('blur', () => { typing = false; leftAt = performance.now(); syncDock(); if (touch) opening?.freeze(false); });
 }
 new IntersectionObserver(([e]) => { closing = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -45% 0px' }).observe($('#contact'));
 for (const [hem, line] of [['.hem-top', '-2% 0px -97% 0px'], ['.hem-foot', '-87% 0px -12% 0px']]) {
@@ -1466,7 +1586,7 @@ const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(fram
 if (!calm) {
 root.classList.add('live');
 wakeMark();
-opening = openFilm({ onLayout: homeChips, onFirst: lightUp, onFull: stock, onLand: on => { if (on) { landed = true; hang(); teach(); } } });
+opening = openFilm({ onLayout: homeChips, onFirst: lightUp, onFull: stock, onLand: on => { paintTypes(); if (on) { landed = true; hang(); teach(); } } });
 addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue, { passive: true });
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1474,14 +1594,15 @@ $('#top').addEventListener('pointermove', e => { look = [(e.clientX / innerWidth
 }
 }
 const type = INDUSTRIES.findIndex(x => x.id === query.get('type'));
-if (type > 0) { state.ind = type; state.touched = true; }
+if (type >= 0) { state.ind = type; state.touched = true; }
 const preset = query.get('for');
 if (preset) { biz.value = preset.slice(0, 28); state.name = biz.value.trim(); }
+if (state.name && !state.touched) state.ind = GENERAL;
 trade.value = (query.get('trade') || '').slice(0, 30); state.trade = clean(trade.value);
 if (state.lang === 'es') document.title = TITLES.es;
 if (!opening) { homeChips(); addEventListener('resize', () => homeChips(), { passive: true }); }
 paintDemo();
-if (type > 0) centerChip(now().id === 'other' ? trade : $$('#types .chip')[type], 'auto');
+if (type > 0) { centerChip(now().id === 'other' ? trade : $$('.chip', types)[type], 'auto'); centerChip($$('#pick .chip')[type], 'auto'); }
 queue();
 document.fonts?.ready.then(fitName);
 })();

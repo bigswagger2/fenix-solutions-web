@@ -206,6 +206,7 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
   const glide = p => (p < .12 ? p * p / .24 : p < .7 ? p - .06 : .79 - (1 - p) ** 2 / .6) / .79;
   function play() {
     if (!geo.on) return phone.scrollIntoView({ block: 'center' });
+    if (leaving) { next = play; return; } // first the keyboard goes: nobody should miss how it takes off
     const from = scrollY, to = geo.at + geo.len * .94, t0 = performance.now(), id = ++ride;
     const go = t => {
       if (id !== ride) return;
@@ -243,13 +244,31 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
   if (still.complete && still.naturalWidth) start(); else still.addEventListener('load', start, { once: true });
   document.fonts?.ready.then(() => { measure(); lay(); wake(); });
 
+  // The phone keyboard pushes the page. While a name is being typed the film waits, and afterwards the page goes back to its place.
+  // On iPhones the page ends where the screen does meanwhile, until the keyboard has left. If Safari could push it further, what is pinned to the screen would jump, and the text cursor would be drawn out of its field
+  const view = window.visualViewport, pinned = !!view && CSS.supports('-webkit-touch-callout', 'none'), body = document.body.style;
+  let leaving = 0, next = null, full = 0;
+  const arrive = () => { if (leaving && view.height > full - 60) release(); };
+  view?.addEventListener('resize', arrive);
+  function release() {
+    clearTimeout(leaving); leaving = 0;
+    body.height = body.overflow = '';
+    frozen = null; quiet = performance.now() + 700; setTimeout(settle, 750);
+    if (Math.abs(scrollY - held) > 2) scrollTo(0, held);
+    wake();
+    const then = next; next = null; then?.();
+  }
   return {
     play,
     refit: resize,
-    // The phone keyboard pushes the page. While a name is being typed the film waits, and afterwards the page goes back to its place.
+    at: () => (frozen === null ? scrollY : held),
     freeze(on) {
-      if (on) { held = scrollY; frozen = read(); quiet = Infinity; }
-      else { frozen = null; quiet = performance.now() + 700; setTimeout(settle, 750); if (Math.abs(scrollY - held) > 2) scrollTo(0, held); }
+      if (on && leaving) { clearTimeout(leaving); leaving = 0; next = null; } // back to the field before the keyboard had gone
+      else if (on) {
+        held = scrollY; frozen = read(); quiet = Infinity;
+        if (pinned && geo.on) { full = view.height; body.height = `${Math.ceil(held + innerHeight)}px`; body.overflow = 'clip'; }
+      } else if (body.height && view.height < full - 60) leaving = setTimeout(release, 900);
+      else release();
       wake();
     },
   };

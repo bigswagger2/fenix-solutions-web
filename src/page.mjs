@@ -27,13 +27,15 @@ const SYMBOLS = {
 
 const t = (en, es) => `<span class="en">${en}</span><span class="es">${es}</span>`;
 const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+const HOLD = { en: 'Your business name', es: 'Nombre de tu negocio' };
 const both = fn => `<div class="en">${fn('en')}</div><div class="es">${fn('es')}</div>`;
 const mark = cls => `<svg class="${cls}" viewBox="0 0 513 615" aria-hidden="true"><path fill="#E8451E" d="${FLAME}"/><path fill="currentColor" d="${WING}"/></svg>`;
 
 const PHONE = '+1 (862) 440-5126';
 const first = INDUSTRIES[0];
 
-const chips = INDUSTRIES.map((x, i) => `<button type="button" class="chip" data-type="${i}" aria-pressed="${i === 0}">${t(x.label.en, x.label.es)}</button>`).join('') + '<input id="trade" class="chip" type="text" maxlength="30" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">';
+const kinds = short => INDUSTRIES.map((x, i) => { const l = (short && x.short) || x.label; return `<button type="button" class="chip" data-type="${i}" aria-pressed="false"${short ? '' : ` style="--i:${i}"`}>${t(l.en, l.es)}</button>`; }).join('');
+const chips = `<p class="types-l" tabindex="-1">${t('What type of business is it?', '¿Qué tipo de negocio es?')}</p>${kinds()}` + '<input id="trade" spellcheck="false" class="chip" type="text" maxlength="30" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">';
 
 const shots = [
   {
@@ -107,7 +109,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 <link rel="preload" as="image" type="image/avif" fetchpriority="high" href="${pic('f00.avif')}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yygg_vb.woff2">
 <style>${css}</style>
-<noscript><style>.a-reel{background:url(${pic('m/broker.webp')}) center/cover}.w-hero{background:#0E0B09 url(${pic('m/broker.webp')}) bottom/100% auto no-repeat}</style></noscript>
+<noscript><style>.pick-l,.hero-copy #pick{display:none}.field{margin-top:14px}.a-reel{background:url(${pic('m/broker.webp')}) center/cover}.w-hero{background:#0E0B09 url(${pic('m/broker.webp')}) bottom/100% auto no-repeat}</style></noscript>
 <script defer src="${root}app.js?v=${jsHash}"></script>
 </head>
 <body>
@@ -125,8 +127,10 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 <section class="hero day" id="top">
   <div class="hero-copy">
     <h1>${t('Your business deserves its own app.', 'Tu negocio merece su propia app.')}</h1>
-    <p class="lead">${t('We build custom apps, websites and business software. See what yours could look like.', 'Hacemos apps, sitios web y software a la medida. Mira cómo se vería tu app.')}</p>
-    <div class="field"><label for="biz">${t('Type your business name', 'Escribe el nombre de tu negocio')}</label><div class="ask"><input id="biz" type="text" maxlength="28" placeholder="${first.sample[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="see" id="see">${t('See example', 'Ver ejemplo')}</button></div></div>
+    <p class="lead">${t('<span class="w">We build </span>custom apps, websites and <span class="w">business </span>software.<span class="w"> See what yours could look like.</span>', '<span class="w">Hacemos </span>apps, sitios web y software a la medida.<span class="w"> Mira cómo se vería tu app.</span>')}</p>
+    <p class="pick-l" id="pick-l">${t('Pick your business and see an example', 'Elige tu negocio y mira un ejemplo')}</p>
+    <div class="chips" role="group" aria-labelledby="pick-l" id="pick">${kinds(true)}</div>
+    <div class="field"><label class="vh" for="biz">${t('Type your business name', 'Escribe el nombre de tu negocio')}</label><div class="ask"><input id="biz" type="text" maxlength="28" placeholder="${HOLD[lang]}" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="see" id="see">${t('See example', 'Ver ejemplo')}</button></div></div>
     <div class="chips" role="group" aria-label="${lang === 'es' ? 'Tipo de negocio' : 'Type of business'}" id="types">${chips}</div>
     <div class="hero-cta">
       <a class="btn" data-wa href="https://wa.me/18624405126" target="_blank" rel="noopener">${icon('wa')}<span>${t('Get a quote for', 'Cotizar para')} <b data-target>${t('my business', 'mi negocio')}</b></span></a>
@@ -140,7 +144,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
   </div></div>
   <div class="after" id="after"><p class="note">${t('Sample data. Your app is designed and built by our team.', 'Datos de muestra. Tu app la diseña y la construye nuestro equipo.')}</p></div>
 </section>
-<script>${fit}</script>
+<script>${fit}${lang === 'en' ? `if(document.documentElement.lang==='es')document.getElementById('biz').placeholder='${HOLD.es}'` : ''}</script>
 
 <section class="scene" id="scene">
   <div class="pin"><div class="wrap scene-in">
