@@ -941,7 +941,8 @@ m.decode().then(() => m.classList.add('in'), () => {});
 });
 }
 const lightUp = () => { light = true; hang(); };
-const stock = () => setTimeout(() => INDUSTRIES.forEach(x => { new Image().src = develop(x.photo); }), 300); // the other businesses, once the opening is complete
+const firsts = x => [x.photo, ...Array.from(appScreen(x, state.lang).matchAll(/class="ph on" data-ph="([^"]+)" alt/g), m => m[1])];
+const stock = () => setTimeout(() => new Set(INDUSTRIES.flatMap(firsts)).forEach(id => { new Image().src = develop(id); }), 300);
 if (document.readyState === 'complete') lightUp(); else addEventListener('load', lightUp, { once: true });
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 let swap;

@@ -47,7 +47,7 @@ fenixsolutions.app lo responde un Worker de Cloudflare llamado `fenix-solutions`
 
 Para publicar:
 
-1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.0.1`). Una etiqueta ya usada no se mueve nunca.
+1. Guarda los cambios y ponles una etiqueta nueva (`git tag v3.0.2`). Una etiqueta ya usada no se mueve nunca.
 2. Sube los cambios y la etiqueta.
 3. Pon esa etiqueta en `VERSION` y despliega `worker.js` en Cloudflare.
 
@@ -57,7 +57,7 @@ Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
 | --- | --- |
 | `v1.0.0` | La primera landing |
 | `v2.0.0` | El rediseño con la app de ejemplo a nombre del visitante |
-| `v3.0.0` | El fénix que se vuelve teléfono |
+| `v3.0.1` | El fénix que se vuelve teléfono |
 
 Si añades un tipo de archivo o una página nueva, añádelos también en `worker.js`: lo que no está en su lista responde 404.
 

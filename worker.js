@@ -2,8 +2,8 @@
 // It hands out the files of one saved version of this project. To publish another one, or to go back, change VERSION and deploy.
 //   v1.0.0  the first landing
 //   v2.0.0  the redesign around a live app with the visitor's name
-//   v3.0.0  the phoenix that becomes the phone
-const VERSION = 'v3.0.0';
+//   v3.0.1  the phoenix that becomes the phone
+const VERSION = 'v3.0.1';
 
 // A version never changes once it is saved, so either source gives the same files. The second one is for when the first is busy.
 const SOURCES = [
