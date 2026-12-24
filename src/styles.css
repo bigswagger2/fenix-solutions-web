@@ -77,8 +77,11 @@ h1 { font-size: clamp(32px, 9.4vw, 42px); max-width: 11.5em; }
 .ask { display: flex; gap: 6px; padding: 6px; border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); transition: box-shadow .2s; }
 .ask:focus-within { box-shadow: 0 0 0 4px rgba(232, 69, 30, .46); }
 .ask:has(.see:focus:not(:focus-visible)) { box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); } /* a click on the button leaves no ring around the name */
-.ask input { flex: 1; min-width: 0; height: 48px; padding: 0 4px 0 12px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; caret-color: var(--flame); }
-.ask input::placeholder { color: #736D62; font-weight: 500; opacity: 1; }
+.hold { flex: 1; min-width: 0; container-type: inline-size; }
+html[lang='en'] .hold { --wide: 9.27; }
+.ask input { width: 100%; text-overflow: ellipsis; height: 48px; padding: 0 4px 0 12px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; caret-color: var(--flame); }
+/* The guide text takes the size that fits between the edge and the button, so no phone cuts its last letter: in Spanish it is 10.52 times as wide as its letters are tall, in English 9.27 */
+.ask input::placeholder { color: #736D62; font-weight: 500; opacity: 1; font-size: .94em; font-size: min(1em, calc((100cqi - 18px) / var(--wide, 10.52))); }
 .ask input:focus-visible { outline: none; }
 .see { flex: none; height: 48px; padding: 0 17px; border-radius: 13px; background: var(--flame); color: var(--obsidian); font-weight: 800; font-size: 16px; letter-spacing: -.01em; white-space: nowrap; transition: transform .2s var(--out), background .5s, color .5s; }
 .see:active { transform: scale(.97); }
@@ -96,7 +99,7 @@ h1 { font-size: clamp(32px, 9.4vw, 42px); max-width: 11.5em; }
 @keyframes nod { 35% { transform: scale(1.06); } }
 @keyframes call { 30%, 55% { transform: translateY(-5px); box-shadow: inset 0 0 0 2px var(--flame); } }
 /* Whoever is not on the list says what they do right there */
-#trade { display: none; scroll-margin: 0 var(--pad); width: clamp(160px, calc(100vw - 206px), 224px); padding: 0 14px; background: var(--paper); color: var(--ink); font-size: 16px; box-shadow: inset 0 0 0 1.5px rgba(11, 11, 14, .42); caret-color: var(--flame); }
+#trade { display: none; text-overflow: ellipsis; scroll-margin: 0 var(--pad); width: clamp(160px, calc(100vw - 206px), 224px); padding: 0 14px; background: var(--paper); color: var(--ink); font-size: 16px; box-shadow: inset 0 0 0 1.5px rgba(11, 11, 14, .42); caret-color: var(--flame); }
 .other #trade { display: block; }
 html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 #trade::placeholder { color: #736D62; font-weight: 500; opacity: 1; }
@@ -538,8 +541,8 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 }
 
 /* Narrow phones: the names of the accounts fit whole */
-@media (max-width: 379px) { .o-rows button { gap: 10px; } .o-rows em { padding-inline: 8px; } .ask input { font-size: 16.5px; padding-left: 9px; } .ask input::placeholder { font-size: 15.5px; letter-spacing: -.03em; } .see { padding: 0 14px; font-size: 15.5px; } .p-grid > button { padding-inline: 9px; } .p-grid b { font-size: 12.8px; letter-spacing: -.035em; } .p-grid small { letter-spacing: -.02em; } .plat .o-top { gap: 8px; } .plat .o-top b { font-size: 15px; letter-spacing: -.035em; } .o-top button { font-size: 13px; gap: 5px; padding: 0 11px; } #pick .chip { padding: 0 12px; } }
-@media (max-width: 343px) { .lead, .pick-l { font-size: 14.4px; } .see { padding: 0 11px; font-size: 14.5px; } .ask input::placeholder { font-size: 14px; } .which p { font-size: 19px; } .which-all button { gap: 8px; padding-right: 4px; font-size: 13px; } .which-all i { width: 34px; height: 34px; } }
+@media (max-width: 379px) { .o-rows button { gap: 10px; } .o-rows em { padding-inline: 8px; } .ask input { font-size: 16.5px; padding-left: 9px; } .see { padding: 0 14px; font-size: 15.5px; } .p-grid > button { padding-inline: 9px; } .p-grid b { font-size: 12.8px; letter-spacing: -.035em; } .p-grid small { letter-spacing: -.02em; } .plat .o-top { gap: 8px; } .plat .o-top b { font-size: 15px; letter-spacing: -.035em; } .o-top button { font-size: 13px; gap: 5px; padding: 0 11px; } #pick .chip { padding: 0 12px; } }
+@media (max-width: 343px) { .lead, .pick-l { font-size: 14.4px; } .see { padding: 0 11px; font-size: 14.5px; } .which p { font-size: 19px; } .which-all button { gap: 8px; padding-right: 4px; font-size: 13px; } .which-all i { width: 34px; height: 34px; } }
 /* The question on a phone lying down: everything in two rows */
 @media (max-height: 430px) and (min-width: 540px) { .which-in { max-width: 700px; padding-top: 13px; } .which p { padding-bottom: 10px; } .which-all { grid-template-columns: repeat(4, 1fr); } }
 @media (max-height: 430px) and (min-width: 540px) and (max-width: 640px) { .which-all i { display: none; } .which-all button { padding-left: 12px; } }
