@@ -9,7 +9,8 @@
 //   v3.2.1  the white bird of the logo, whose black wing catches fire as it flies
 //   v3.2.3  the same one, with its tail whole and its texts corrected
 //   v3.2.4  the visitor says what the business does, and the app is of that trade
-const VERSION = 'v3.2.4';
+//   v3.2.5  every text whole on every phone, and even spacing throughout
+const VERSION = 'v3.2.5';
 
 // A version never changes once it is saved, so either source gives the same files. The second one is for when the first is busy.
 const SOURCES = [
