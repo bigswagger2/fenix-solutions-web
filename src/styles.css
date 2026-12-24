@@ -47,14 +47,13 @@ p { text-wrap: pretty; }
 .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 48px); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .i { width: 1.25em; height: 1.25em; flex: none; display: block; }
+.nw { white-space: nowrap; }
 
 /* ---------- Header ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; position: absolute; left: 0; right: 0; z-index: 6; }
 .brand { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.025em; }
 .brand b { color: #CC3711; font-weight: 800; }
 .mark { height: 28px; width: auto; display: block; flex: none; }
-.top-r { display: flex; align-items: center; gap: 22px; }
-.top-tel { display: none; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
 .lang { display: flex; margin-right: -8px; }
 .lang button { min-width: 44px; height: 44px; font-size: 14px; font-weight: 600; color: rgba(11, 11, 14, .64); position: relative; }
 html[lang='en'] [data-lang='en'], html[lang='es'] [data-lang='es'] { color: var(--ink); font-weight: 800; }
@@ -70,25 +69,25 @@ html[lang='en'] [data-lang='en']::after, html[lang='es'] [data-lang='es']::after
 .hero-copy > * { pointer-events: var(--touch, auto); }
 h1 { font-size: clamp(32px, 9.4vw, 42px); max-width: 11.5em; }
 @media (max-width: 599px) { html[lang='en'] h1 { font-size: min(clamp(32px, 9.4vw, 42px), (100vw - 40px) / 10.1); } } /* two lines in English too: the third one took its room from the phoenix */
-.lead { margin-top: 8px; color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1.42; max-width: 33em; }
+.lead { margin-top: 9px; color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1.42; max-width: 33em; }
 .lead .w { display: none; } /* on phones, only what fits on one line */
 .lead::first-letter { text-transform: uppercase; }
 /* What the business does, and then its name: the example is always theirs */
-.pick-l { margin-top: 4px; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.4; }
+.pick-l { margin-top: 12px; margin-top: clamp(5px, calc((100svh - 540px) * .1), 16px); font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.4; }
 .ask { display: flex; gap: 6px; padding: 6px; border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); transition: box-shadow .2s; }
 .ask:focus-within { box-shadow: 0 0 0 4px rgba(232, 69, 30, .46); }
 .ask:has(.see:focus:not(:focus-visible)) { box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); } /* a click on the button leaves no ring around the name */
-.ask input { flex: 1; min-width: 0; height: 50px; padding: 0 4px 0 12px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; caret-color: var(--flame); }
+.ask input { flex: 1; min-width: 0; height: 48px; padding: 0 4px 0 12px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; caret-color: var(--flame); }
 .ask input::placeholder { color: #736D62; font-weight: 500; opacity: 1; }
 .ask input:focus-visible { outline: none; }
-.see { flex: none; height: 50px; padding: 0 17px; border-radius: 13px; background: var(--flame); color: var(--obsidian); font-weight: 800; font-size: 16px; letter-spacing: -.01em; white-space: nowrap; transition: transform .2s var(--out), background .5s, color .5s; }
+.see { flex: none; height: 48px; padding: 0 17px; border-radius: 13px; background: var(--flame); color: var(--obsidian); font-weight: 800; font-size: 16px; letter-spacing: -.01em; white-space: nowrap; transition: transform .2s var(--out), background .5s, color .5s; }
 .see:active { transform: scale(.97); }
 .chips { display: flex; gap: 8px; margin: 0 calc(var(--pad) * -1) 18px; padding: 2px var(--pad); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(11, 11, 14, .15); font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--ivory); box-shadow: none; }
 .hero-copy .chips { display: none; }
-.hero-copy #pick { display: flex; margin: 5px calc(var(--pad) * -1) 8px; }
+.hero-copy #pick { display: flex; margin: 7px calc(var(--pad) * -1) 10px; }
 #pick .chip { position: relative; height: 40px; padding: 0 14px; }
 #pick .chip::after { content: ''; position: absolute; inset: -3px 0; } /* a little more room for the finger */
 .types-l { display: none; }
@@ -217,6 +216,8 @@ html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 .a-spec span + span::before { content: '\00B7'; margin: 0 .500em; }
 .a-title { font-size: 1.120em; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
 .a-body { flex: none; display: flex; flex-direction: column; gap: .550em; margin: .650em 0 .900em; }
+.a-spec + .a-body { margin-top: 1em; }
+.a-pick + .a-range, .a-pick + .a-total, .a-pick + .a-note { margin-top: .4em; }
 .a-body small { display: block; font-size: .910em; font-weight: 500; opacity: .75; }
 .a-range span { display: flex; justify-content: space-between; font-weight: 600; font-size: .860em; }
 .a-range input { width: 100%; height: 2.600em; display: block; cursor: grab; touch-action: pan-y; }
@@ -405,8 +406,9 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 .p-grid i { font-style: normal; font-weight: 800; font-size: 13px; width: 34px; height: 34px; border-radius: 10px; background: var(--acc); color: var(--on); display: grid; place-items: center; }
 .p-grid b { display: block; margin-top: 9px; font-size: 14px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p-grid small { display: block; font-size: 12px; opacity: .82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-kpi { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; }
+.p-kpi { display: flex; justify-content: space-between; gap: 14px; margin-top: 18px; }
 .p-kpi b { font-size: 19px; }
+@media (max-width: 699px) { .p-grid > :nth-child(n+5) { display: none; } .p-grid { margin-top: 16px; } .p-grid > button { padding: 13px 12px; } }
 
 /* With JS and motion allowed, the three products change hands as you scroll */
 .live .scene { height: 300vh; height: 300svh; }
@@ -418,14 +420,14 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 .live .cap { opacity: 0; transform: translateY(14px); transition: opacity .12s, transform 0s .12s; } /* one text leaves before the next one comes in */
 .live .cap.on { opacity: 1; transform: none; transition: opacity .3s .1s, transform .5s var(--out) .1s; }
 /* The three cards are as tall as the tallest one, so the one in front always covers the ones behind. What stays in sight of those is their top edge, clean: its words fade before they are cut */
-.live .deck { margin-top: 20px; align-content: start; position: relative; }
+.live .deck { margin-top: 28px; align-content: start; position: relative; }
 .live .shot, .live .frame, .live .frame > div:not(.bar), .live .web { display: grid; }
 .live .browser, .live .web { grid-template-rows: auto 1fr; }
 .live .ops, .live .plat { align-content: space-between; }
 .live .plat { display: grid; }
 .live .shot { will-change: transform; transform-origin: 50% 0; }
-.live .bar > *, .live .o-top, .live .o-nav > * { transition: opacity .18s; }
-.live .under .bar > *, .live .under .o-top, .live .under .o-nav > * { opacity: 0; }
+.live .bar > *, .live .w-nav > *, .live .o-top, .live .o-nav > * { transition: opacity .18s; }
+.live .under .bar > *, .live .under .w-nav > *, .live .under .o-top, .live .under .o-nav > * { opacity: 0; }
 .live .shot:not(:first-child) { transform: translate3d(0, 120vh, 0); }
 
 /* ---------- Steps ---------- */
@@ -460,7 +462,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 .close-mark img { position: absolute; left: 0; top: -28.176%; width: 100%; height: auto; }
 .close-mark canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 999px) { .close-in { padding-bottom: 40px; } }
-.close-in { padding-block: 66px 60px; position: relative; }
+.close-in { padding-block: 66px 60px; position: relative; z-index: 1; } /* over the bird: its picture has wide empty margins, and they must not cover a word */
 .close h2 { font-size: clamp(38px, 10.400vw, 80px); max-width: 11em; overflow-wrap: anywhere; }
 .close h2 [data-target] { text-decoration: underline; text-decoration-color: var(--flame); text-decoration-thickness: .070em; text-underline-offset: .120em; text-decoration-skip-ink: none; } /* one whole line behind the letters: cut around a g or a p it left loose dashes */
 .needs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
@@ -491,7 +493,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 .dock.off { opacity: 0; visibility: hidden; transform: scale(.97); transition: opacity .18s, transform .3s, visibility 0s .18s; } /* it never crosses the edge of the screen: Safari would paint its own bar black */
 /* The question: what the business does. The contact bar grows into it, under the phoenix, and the app comes as soon as it is answered.
    It lies on the page (--at: how far down) and never touches the edge of the screen: while the keyboard leaves, Safari misplaces whatever is fixed, and it paints its own bar with the colour of what reaches it */
-.which { position: absolute; inset: var(--at, 0) 0 auto; width: 100%; height: var(--tall, 100vh); max-width: none; max-height: none; padding: 0 12px max(12px, env(safe-area-inset-bottom, 0px)); border: 0; background: none; color: var(--ivory); overflow: visible; touch-action: none; }
+.which { position: absolute; z-index: 21; inset: var(--at, 0) 0 auto; width: 100%; height: var(--tall, 100vh); max-width: none; max-height: none; padding: 0 12px max(12px, env(safe-area-inset-bottom, 0px)); border: 0; background: none; color: var(--ivory); overflow: visible; touch-action: none; }
 @supports (height: 100svh) { .which { height: max(var(--tall, 100vh), 100svh); } } /* a keyboard still on its way out makes the window look shorter */
 .which[open] { display: grid; align-items: end; justify-items: center; }
 .which::backdrop { background: none; }
@@ -531,7 +533,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { transform: translateY(-2px); }
   .chip:hover { box-shadow: inset 0 0 0 2px rgba(11, 11, 14, .5); }
-  .link:hover, .top-tel:hover, .faq summary:hover { color: var(--ember); }
+  .link:hover, .faq summary:hover { color: var(--ember); }
   .ways a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 }
 
@@ -542,16 +544,11 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 @media (max-height: 430px) and (min-width: 540px) { .which-in { max-width: 700px; padding-top: 13px; } .which p { padding-bottom: 10px; } .which-all { grid-template-columns: repeat(4, 1fr); } }
 @media (max-height: 430px) and (min-width: 540px) and (max-width: 640px) { .which-all i { display: none; } .which-all button { padding-left: 12px; } }
 
-/* Phones of medium height, such as a Galaxy A16: the six accounts stay clear of the bottom bar */
+/* Phones of medium height, such as a Galaxy A16: the cards stay clear of the bottom bar */
 @media (max-width: 699px) and (min-height: 761px) and (max-height: 840px), (min-width: 400px) and (max-width: 699px) and (min-height: 720px) and (max-height: 840px) {
-  .live .deck { margin-top: 15px; }
+  .live .deck { margin-top: 22px; }
   .live .ops { padding-block: 13px 8px; }
-  .live .plat { padding-block: 13px 14px; }
   .live .o-rows button { padding: 9px 0; }
-  .live .p-grid { margin-top: 10px; }
-  .live .p-grid > button { padding: 7px 10px; }
-  .live .p-grid i { width: 32px; height: 32px; }
-  .live .p-grid b { margin-top: 6px; }
 }
 
 /* Short phones: iPhone with Safari bars showing */
@@ -560,16 +557,29 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .live .caps { margin-top: 10px; }
   .live .cap h3 { font-size: 19px; }
   .live .cap p { font-size: 15px; margin-top: 4px; line-height: 1.42; }
-  .live .deck { margin-top: 14px; }
+  .live .deck { margin-top: 22px; }
 }
 @media (max-width: 399px) and (max-height: 760px), (max-width: 699px) and (max-height: 719px) {
-  .live .p-grid > :nth-child(n+5) { display: none; }
   .live .w-p { display: none; }
   .w-hero { min-height: clamp(236px, calc(100svh - 402px), 270px); }
   .live .ops { padding-block: 13px 8px; }
   .live .plat { padding-block: 13px 15px; }
   .live .ops > .kpi ~ .kpi { display: none; }
   .live .o-rows button { padding: 8px 0; }
+}
+@media (max-width: 699px) and (max-height: 649px) {
+  .p-kpi { margin-top: 15px; }
+  .p-grid { margin-top: 13px; }
+  .p-grid > button { padding-block: 11px; }
+}
+/* The shortest ones, such as an iPhone SE with its bars: two rows and two accounts, so the three cards end above the contact bar */
+@media (max-width: 343px) { .live .deck { margin-top: 14px; } }
+@media (max-width: 699px) and (max-height: 610px) {
+  .w-hero { min-height: 176px; }
+  .w-hero > div { padding-block: 18px; }
+  .w-hero::after { inset: 0; aspect-ratio: auto; background: linear-gradient(180deg, #0E0B09 28%, rgba(14, 11, 9, .78) 46%, rgba(14, 11, 9, .24) 74%, rgba(14, 11, 9, 0)); }
+  .live .o-bars { height: 64px; }
+  .live .o-rows li:nth-child(3), .live .p-grid > :nth-child(n+3) { display: none; }
 }
 
 /* ---------- Tablet and desktop ---------- */
@@ -602,7 +612,6 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .past .top { transform: translateY(-110%); }
   .brand { font-size: 20px; }
   .mark { height: 32px; }
-  .top-tel { display: block; }
   /* the bird has nothing around it, so it flies in front of the header, like a real one */
   .play .stage { z-index: 7; pointer-events: none; }
   .play .stage.on .phone { pointer-events: auto; }
@@ -619,7 +628,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .field { margin-top: 30px; max-width: 500px; }
   .ask input { height: 56px; padding-left: 16px; font-size: 21px; }
   .see { height: 56px; padding: 0 22px; font-size: 17px; }
-  .hero-copy .chips { display: flex; flex-wrap: wrap; margin: 16px 0 0; padding: 0; overflow: visible; max-width: 500px; }
+  .hero-copy .chips { display: flex; flex-wrap: wrap; margin: 24px 0 0; padding: 0; overflow: visible; max-width: 500px; }
   #trade { flex: 1 1 150px; width: 150px; font-size: 14.5px; } /* it fills the rest of the last row, so nothing moves when it appears */
   .chip { height: 42px; }
   .hero-copy .types-l { display: block; flex: 0 0 100%; font-size: 15px; font-weight: 700; line-height: 1.5; }
@@ -632,7 +641,8 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .stage { --fy: 0px; --fs: 1.42; }
   .play .track { height: 235vh; }
   .play .stage { overflow: visible clip; }
-  .close-mark { position: absolute; right: clamp(0px, 4vw, 70px); top: 50%; height: min(76%, 640px); margin: 0; transform: translateY(-50%); }
+  /* the tip of its wing ends where the lines of the page end, on any width: the .119 is the empty margin of the picture */
+  .close-mark { --mark: calc(min(640px, 58vw) * var(--z, 1)); position: absolute; right: calc(max(4vw, (100vw - 1144px * var(--z, 1)) / 2) - var(--mark) * .119); top: 50%; height: var(--mark); margin: 0; transform: translateY(-50%); }
 
   .live .scene-in { grid-template-columns: minmax(0, .800fr) minmax(0, 1.200fr); grid-template-rows: auto auto; column-gap: 64px; align-content: center; padding-block: 24px; }
   .live .scene h2 { grid-area: 1 / 1; }
@@ -693,10 +703,10 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .faq > div { margin-top: 0; }
   .faq summary { font-size: 20px; padding: 22px 0; }
   .close-in { padding-block: 116px 108px; }
-  .close h2 { max-width: 8.800em; }
-  .needs { max-width: 620px; margin-top: 38px; }
+  .close h2 { font-size: min(6.2vw, 80px); max-width: 8.800em; }
+  .needs { max-width: min(620px, 48vw); margin-top: 38px; }
   .btn-main { min-height: 66px; font-size: 19px; padding-inline: 26px 32px; }
-  .ways { max-width: 620px; }
+  .ways { max-width: min(620px, 48vw); }
 }
 
 /* Laptops with little height: the same first screen, a little tighter, always below the logo */
@@ -706,7 +716,7 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .lead { font-size: 17px; margin-top: 14px; }
   .field { margin-top: 20px; }
   .ask input, .see { height: 50px; }
-  .hero-copy .chips { margin-top: 12px; gap: 7px; }
+  .hero-copy .chips { margin-top: 18px; gap: 7px; }
   .chip { height: 38px; }
   .hero-cta { margin-top: 20px; }
 }

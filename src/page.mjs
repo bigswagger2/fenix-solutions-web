@@ -44,12 +44,12 @@ const shots = [
     v: `<div class="frame browser"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span data-name></span></div><div id="site">${both(l => siteScreen(first, l))}</div></div>`,
   },
   {
-    h: t('The system your team works from', 'El sistema con el que trabaja tu equipo'),
+    h: t('The system your team works from', 'El sistema que usa tu equipo'),
     p: t(`<span data-runs>${first.runs.en}</span> in one place, instead of spreadsheets and lost messages.`, `<span data-runs>${first.runs.es}</span> en un solo lugar, en vez de hojas de Excel y mensajes perdidos.`),
     v: `<div class="frame"><div id="desk">${both(l => deskScreen(first, l))}</div></div>`,
   },
   {
-    h: t('The platform you can sell to others', 'La plataforma que puedes vender a otros'),
+    h: t('The platform you can sell to others', 'La plataforma que puedes vender'),
     p: t('Have an idea for your whole industry? We build the full product, with accounts, payments and an admin panel.', '¿Tienes una idea para toda tu industria? Construimos el producto completo, con cuentas, pagos y panel de control.'),
     v: `<div class="frame"><div id="plat">${both(l => platformScreen(first, l))}</div></div>`,
   },
@@ -68,7 +68,7 @@ const faq = [
   [t('Who owns the app and the code?', '¿De quién son la app y el código?'), t('You do. The code, the design and the domain are yours, and we do not charge monthly fees per employee. You only pay outside services you use, such as hosting or card processing.', 'Tuyos. El código, el diseño y el dominio son tuyos, y no cobramos mensualidades por empleado. Solo pagas los servicios externos que uses, como el hosting o el cobro con tarjeta.')],
   [t('What happens after launch?', '¿Qué pasa después del lanzamiento?'), t('If you want us to maintain it or keep adding to it, we include that in your quote. If you prefer to continue with someone else, you can, because the code is yours.', 'Si quieres que la mantengamos o le sigamos agregando cosas, lo incluimos en tu cotización. Si prefieres seguir con otra persona, puedes hacerlo, porque el código es tuyo.')],
   [t('Does this page create my app?', '¿Esta página me crea la app?'), t('No. What you see here is an example with the name of your business. Our team designs and builds your app from scratch, after you tell us what you need and approve the quote.', 'No. Lo que ves aquí es un ejemplo con el nombre de tu negocio. Tu app la diseña y la construye nuestro equipo desde cero, después de que nos cuentes qué necesitas y apruebes la cotización.')],
-  [t('My business is not on the list. Can you help?', 'Mi negocio no está en la lista. ¿Pueden ayudarme?'), t('Yes. The examples are only there to give you an idea. Tell us what you do and we design around how your business works.', 'Sí. Los ejemplos son solo para darte una idea. Cuéntanos a qué te dedicas y diseñamos según cómo funciona tu negocio.')],
+  [t('My business is not on the list. <span class="nw">Can you help?</span>', 'Mi negocio no está en la lista. <span class="nw">¿Pueden ayudarme?</span>'), t('Yes. The examples are only there to give you an idea. Tell us what you do and we design around how your business works.', 'Sí. Los ejemplos son solo para darte una idea. Cuéntanos a qué te dedicas y diseñamos según cómo funciona tu negocio.')],
 ];
 
 const needs = [['App', 'App'], ['Website', 'Sitio web'], ['Internal tool or CRM', 'Herramienta interna o CRM'], ['SaaS platform', 'Plataforma SaaS'], ['AI and automation', 'IA y automatización']];
@@ -117,10 +117,7 @@ ${lang === 'en' ? `<script>if(/[?&]lang=es\\b/.test(location.search))document.do
 
 <header class="top wrap">
   <a href="${root || './'}" class="brand" data-home>${mark('mark')}<span>Fenix <b>Solutions</b></span></a>
-  <div class="top-r">
-    <a class="top-tel" href="tel:+18624405126">${PHONE}</a>
-    <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button></div>
-  </div>
+  <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button></div>
 </header>
 
 <main>

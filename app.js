@@ -1258,6 +1258,8 @@ if (p < 1) requestAnimationFrame(step);
 step(t0);
 }
 let which = null, asking = false, bare = false, leftAt = -1e4; // bare: there is no bar for now. leftAt: when the keyboard was last sent away
+const apple = CSS.supports('-webkit-touch-callout', 'none');
+const rest = on => { for (const el of document.body.children) if (el !== which) el.inert = on; };
 function openWhich() {
 if (asking || (which && which.open)) return;
 if (!which) {
@@ -1269,7 +1271,8 @@ which.addEventListener('click', e => {
 const c = e.target.closest('[data-type]');
 if (c && asking) { c.setAttribute('aria-pressed', 'true'); setTimeout(answerWhich, 90, +c.dataset.type); } else if (e.target.closest('.which-x')) shutWhich();
 });
-which.addEventListener('close', () => shutWhich()); // Android may close it by itself with its back gesture
+which.addEventListener('close', () => { if (apple) rest(false); shutWhich(); }); // Android may close it by itself with its back gesture
+if (apple) { which.setAttribute('aria-modal', 'true'); which.addEventListener('keydown', e => { if (e.key === 'Escape') shutWhich(); }); }
 for (const k of ['pointerdown', 'wheel']) which.addEventListener(k, e => { if (e.target === which) shutWhich(); }, { passive: true }); // a touch anywhere else, or a swipe, takes it away
 document.body.append(which);
 }
@@ -1283,7 +1286,7 @@ setTimeout(() => {
 if (!asking) return;
 which.style.setProperty('--at', `${Math.round(opening ? opening.at() : scrollY)}px`);
 which.style.setProperty('--tall', `${innerHeight}px`);
-which.showModal();
+if (apple) { which.show(); rest(true); } else which.showModal();
 question($('#which-q'));
 void which.offsetWidth;
 which.classList.add('in');
@@ -1565,7 +1568,7 @@ drawLine(vh);
 const r = scene.getBoundingClientRect();
 if (r.top > vh || r.bottom < 0) return;
 const p = clamp(-r.top / (r.height - vh)) * 3;
-const active = Math.min(2, Math.floor(p + 0.28));
+const active = Math.min(2, Math.floor(p + 0.45)); // the words change when the new card covers half of the one before
 near = Math.abs(p - active);
 if (active !== card && near < 0.12) {
 card = active;
@@ -1579,11 +1582,11 @@ const next = i === 0 && p > 1.28 ? ease(clamp((p - 1.28) / 0.72)) : 0;
 const gap = wide ? 34 : 13;
 const y = (1 - enter) * vh * 1.1 + i * gap;
 s.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${(1 - (depth + next) * 0.045).toFixed(4)})`;
-s.classList.toggle('under', depth > 0 && (1 - depth) * vh * 1.1 < 48); // the next card is about to cover it
+s.classList.toggle('under', depth > 0 && (1 - depth) * vh * 1.1 < 84); // the next card is about to cover it
 });
 caps.forEach((c, i) => {
 c.classList.toggle('on', i === active);
-c.style.setProperty('--f', clamp(p - i + 0.28).toFixed(3));
+c.style.setProperty('--f', clamp(i ? p - i + 0.45 : 0.28 + p * 1.31).toFixed(3));
 });
 }
 const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
