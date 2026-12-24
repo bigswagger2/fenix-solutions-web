@@ -68,6 +68,7 @@ Para volver atrás, pon la etiqueta anterior en `VERSION` y despliega:
 | `v3.2.3` | La misma, con la cola completa y los textos corregidos |
 | `v3.2.4` | Se elige el tipo de negocio y sale la app de ese negocio |
 | `v3.2.5` | Los textos enteros en todos los teléfonos y los espacios igualados |
+| `v3.2.6` | La portada del teléfono con aire: una frase, un campo y el fénix más grande |
 
 Si añades un tipo de archivo o una página nueva, añádelos también en `worker.js`: lo que no está en su lista responde 404.
 
