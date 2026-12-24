@@ -165,7 +165,7 @@ $('#types').addEventListener('click', e => {
   const under = types.parentElement.id === 'after';
   if (other) trade.focus({ preventScroll: !under }); // under the phone, the browser has to bring the field above the keyboard
   else if (under) showBoth();
-  centerType(+c.dataset.type, types);
+  centerType(+c.dataset.type, true);
   if (other && under) setTimeout(centerChip, 450, trade, calm ? 'auto' : 'smooth'); // iPhones move the row again to make room for the keyboard, and leave the field against the edge
   if (opening && types.parentElement.classList.contains('hero-copy') && root.classList.contains('rest')) takeOff(); // on a computer, next to the phoenix: the answer brings the app
 });
@@ -178,9 +178,9 @@ function centerChip(c, behavior) {
   const row = c.parentElement;
   if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
 }
-// The chosen type in the middle of both rows: the one they touched glides, the other is already in place when they get there
+// The chosen type in the middle of its row: if they touched it there it glides, if not it is already in place when they get there
 function centerType(i, touched) {
-  for (const row of [$('#pick'), types]) centerChip(row === types && i === GENERAL ? trade : $$('.chip', row)[i], row === touched && !calm ? 'smooth' : 'auto');
+  centerChip(i === GENERAL ? trade : $$('.chip', types)[i], touched && !calm ? 'smooth' : 'auto');
 }
 const keepType = () => { if (state.touched) centerType(state.ind); }; // again when the rows change of width or of place
 
@@ -205,15 +205,6 @@ biz.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault
 $('#see').addEventListener('click', seeApp);
 
 /* ---------- What the business does. It is asked before the app is shown, so the example is always theirs ---------- */
-
-// On phones there is a row of types over the name. With both answers the app comes by itself
-$('#pick').addEventListener('click', e => {
-  const c = e.target.closest('.chip');
-  if (!c) return;
-  chooseType(+c.dataset.type);
-  centerType(+c.dataset.type, $('#pick'));
-  if (state.name) seeApp(); else if (!calm) replay($('#see'), 'nod');
-});
 
 // Whoever asks for the example without choosing is asked with their own name
 const typesL = $('.types-l'), typesText = typesL.innerHTML;
@@ -280,6 +271,7 @@ function openWhich() {
     question($('#which-q'));
     void which.offsetWidth;
     which.classList.add('in');
+    opening?.draw(which.firstElementChild.offsetTop);
     setTimeout(() => { bare = false; syncDock(); }, 400);
   }, typed ? 200 : 0);
   sayCover(0);
@@ -289,6 +281,7 @@ function shutWhich(flying) {
   asking = bare = false;
   syncDock();
   which.classList.remove('in');
+  opening?.draw(0);
   setTimeout(() => { if (!asking) which.close(); }, calm ? 0 : 420);
   if (flying) setTimeout(() => { if (!asking) sayCover(1); }, calm ? 0 : 1500); else sayCover(1); // by then the scroll has taken the words away
 }

@@ -32,7 +32,6 @@ const INDUSTRIES = [
 {
 id: 'broker',
 label: { en: 'Broker or real estate', es: 'Broker o real estate' },
-short: { en: 'Real estate', es: 'Real estate' }, // for the row of the cover, where more of them have to be seen at once
 sample: { en: 'Harbor Realty Group', es: 'Harbor Realty Group' },
 kind: { en: 'Homes and commercial', es: 'Residencial y comercial' },
 photo: 'broker',
@@ -69,7 +68,6 @@ rows: [
 {
 id: 'dealer',
 label: { en: 'Car dealer', es: 'Dealer de carros' },
-short: { en: 'Car dealer', es: 'Dealer' },
 sample: { en: 'Norte Motors', es: 'Norte Motors' },
 kind: { en: 'Used and certified cars', es: 'Carros usados y certificados' },
 photo: 'dealer',
@@ -208,7 +206,6 @@ rows: [
 {
 id: 'logistics',
 label: { en: 'Logistics or wholesale', es: 'Logística o distribución' },
-short: { en: 'Logistics', es: 'Logística' },
 sample: { en: 'Costa Logistics', es: 'Costa Logistics' },
 kind: { en: 'Dispatch and deliveries', es: 'Despacho y entregas' },
 photo: 'logistics',
@@ -840,6 +837,7 @@ ev.className = 'edge'; ev.setAttribute('aria-hidden', 'true');
 const bird = [], loop = [], waiting = new Set();
 let geo = {}, cur = 0, goal = 0, frozen = null, held = 0, ride = 0;
 let LIT = .24; // when the fire starts
+let ask = 0, aside = 0, tight = 1; // the question comes up under the bird, which draws back as much as it needs to
 let alive = false, raf = 0, last = 0, drew = 0, mix = 0, trace = 0, born = 0, shown = -1, lit = false, gone = 0;
 /* Pictures: a coarse flight, the photo of the example, the loop and then the rest. A visitor who is already scrolling gets the flight first.
 Sharp screens and computers take the 1080 px set; the others one that weighs a third less and looks the same on them.
@@ -952,14 +950,14 @@ const read = () => frozen ?? (geo.on ? clamp((scrollY - geo.at) / geo.len) : 0);
 const kept = new Map();
 const put = (el, name, value) => { const own = kept.get(el) || kept.set(el, {}).get(el); if (own[name] !== value) { own[name] = value; el.style.setProperty(name, value); } };
 function lay() {
-const q = cur / FLY, big = size(q), h = reach(cur), words = geo.wide ? 1 : 1 - soft(read() / .10);
+const back = aside * (1 - tight), q = cur / FLY, big = size(q) * (1 - back), h = reach(cur), words = geo.wide ? 1 : 1 - soft(read() / .10);
 put(box, '--fs', big.toFixed(4));
-put(box, '--fy', `${(height(q) - geo.vh / 2 - geo.cy + 10.4 * geo.unit * big).toFixed(1)}px`);
+put(box, '--fy', `${(height(q) - geo.vh / 2 - geo.cy + 10.4 * geo.unit * size(q) - back * geo.tall / 2).toFixed(1)}px`);
 put(box, 'visibility', (geo.wide ? q < 1 : gone < 1) ? 'visible' : 'hidden');
 put(box, 'opacity', geo.wide ? '1' : (1 - soft(gone)).toFixed(3));
 put(veil, 'transform', `translate3d(0, ${(-101 * glass(h)).toFixed(2)}%, 0)`);
-put(phone, 'visibility', cur > LIT ? 'visible' : 'hidden');
-put(phone, 'opacity', soft((cur - LIT - .01) / .11).toFixed(3)); // little by little: the first flame keeps its whole glow
+put(phone, 'visibility', !geo.on || cur > LIT ? 'visible' : 'hidden'); // on a phone lying down there is no flight, and the example is there from the start
+put(phone, 'opacity', geo.on ? soft((cur - LIT - .01) / .11).toFixed(3) : '1'); // little by little: the first flame keeps its whole glow
 put(rim, 'opacity', geo.on && !line?.lost() ? soft((cur - CLOSED - .01) / .06).toFixed(3) : '1'); // the frame of the page takes the place of the drawn one, which is the same
 put(stage, '--lit', soft((cur - .80) / .12).toFixed(3));
 put(stage, '--vis', cur > .80 ? 'visible' : 'hidden');
@@ -978,18 +976,19 @@ const away = scrollY > innerHeight * 3, resting = alive && cur < .002 && !away, 
 if (resting && !mix) born = t;
 mix = resting ? 1 : Math.max(0, mix - dt / 130);
 const was = gone; gone = clamp(gone + (!geo.wide && cur > FLY * .985 ? dt : -dt) / 190); // on a phone the far bird goes in its own time: a thumb that stops never leaves it half erased
-if (before !== cur || was !== gone || t - drew > 28 || shown < 0) {
+const stood = aside; aside = Math.abs(ask - aside) < .002 ? ask : aside + (ask - aside) * (1 - Math.exp(-dt / 110));
+if (before !== cur || was !== gone || stood !== aside || t - drew > 28 || shown < 0) {
 drew = t;
 if (cur < FLY * 1.1 + .03) try { paintBird(t); } catch { cv.remove(); still.style.visibility = ''; } // never a hole: if a drawing fails, the still comes back
 if (burning || lit) { paintLine(t); lit = burning; }
 lay();
 }
-if (cur !== goal || resting || mix || burning || was !== gone) wake();
+if (cur !== goal || resting || mix || burning || was !== gone || aside !== ask) wake();
 }
 function wake() { if (!raf) { if (performance.now() - last > 60) last = performance.now() - 16; raf = requestAnimationFrame(beat); } }
 const glide = p => (p < .12 ? p * p / .24 : p < .7 ? p - .06 : .79 - (1 - p) ** 2 / .6) / .79;
 function play() {
-if (!geo.on) return phone.scrollIntoView({ block: 'center' });
+if (!geo.on) return phone.scrollIntoView({ block: 'start', behavior: 'smooth' }); // lying down, the phone of the example is taller than the screen: it is shown from its top
 if (leaving) { next = play; return; } // first the keyboard goes: nobody should miss how it takes off
 const from = scrollY, to = geo.at + geo.len * .94, t0 = performance.now(), id = ++ride;
 const go = t => {
@@ -1036,6 +1035,10 @@ const then = next; next = null; then?.();
 }
 return {
 play,
+draw(edge) {
+if (edge && geo.on) tight = clamp((edge - 14 - (geo.vh / 2 + geo.cy + geo.y - geo.tall / 2)) / geo.tall, .5, 1);
+ask = edge && geo.on ? 1 : 0; wake();
+},
 refit: resize,
 at: () => (frozen === null ? scrollY : held),
 freeze(on) {
@@ -1190,7 +1193,7 @@ const other = now().id === 'other';
 const under = types.parentElement.id === 'after';
 if (other) trade.focus({ preventScroll: !under }); // under the phone, the browser has to bring the field above the keyboard
 else if (under) showBoth();
-centerType(+c.dataset.type, types);
+centerType(+c.dataset.type, true);
 if (other && under) setTimeout(centerChip, 450, trade, calm ? 'auto' : 'smooth'); // iPhones move the row again to make room for the keyboard, and leave the field against the edge
 if (opening && types.parentElement.classList.contains('hero-copy') && root.classList.contains('rest')) takeOff(); // on a computer, next to the phoenix: the answer brings the app
 });
@@ -1203,7 +1206,7 @@ const row = c.parentElement;
 if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior });
 }
 function centerType(i, touched) {
-for (const row of [$('#pick'), types]) centerChip(row === types && i === GENERAL ? trade : $$('.chip', row)[i], row === touched && !calm ? 'smooth' : 'auto');
+centerChip(i === GENERAL ? trade : $$('.chip', types)[i], touched && !calm ? 'smooth' : 'auto');
 }
 const keepType = () => { if (state.touched) centerType(state.ind); }; // again when the rows change of width or of place
 const clean = v => v.replace(/\s+/g, ' ').trim();
@@ -1224,13 +1227,6 @@ const takeOff = () => { if (opening) opening.play(); else $('.phone').scrollInto
 const seeApp = () => { biz.blur(); if (state.touched) takeOff(); else askType(); };
 biz.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); seeApp(); } });
 $('#see').addEventListener('click', seeApp);
-$('#pick').addEventListener('click', e => {
-const c = e.target.closest('.chip');
-if (!c) return;
-chooseType(+c.dataset.type);
-centerType(+c.dataset.type, $('#pick'));
-if (state.name) seeApp(); else if (!calm) replay($('#see'), 'nod');
-});
 const typesL = $('.types-l'), typesText = typesL.innerHTML;
 const settleTypes = () => { types.classList.remove('asked'); typesL.innerHTML = typesText; };
 function question(el) {
@@ -1290,6 +1286,7 @@ if (apple) { which.show(); rest(true); } else which.showModal();
 question($('#which-q'));
 void which.offsetWidth;
 which.classList.add('in');
+opening?.draw(which.firstElementChild.offsetTop);
 setTimeout(() => { bare = false; syncDock(); }, 400);
 }, typed ? 200 : 0);
 sayCover(0);
@@ -1299,6 +1296,7 @@ if (!asking) return;
 asking = bare = false;
 syncDock();
 which.classList.remove('in');
+opening?.draw(0);
 setTimeout(() => { if (!asking) which.close(); }, calm ? 0 : 420);
 if (flying) setTimeout(() => { if (!asking) sayCover(1); }, calm ? 0 : 1500); else sayCover(1); // by then the scroll has taken the words away
 }

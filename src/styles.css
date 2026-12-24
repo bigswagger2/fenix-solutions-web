@@ -65,15 +65,15 @@ html[lang='en'] [data-lang='en']::after, html[lang='es'] [data-lang='es']::after
    .play (set by film.js) pins the stage and lets the scroll move the film. */
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: clip; background: var(--ivory); }
 .hero-copy, .track { grid-area: 1 / 1; }
-.hero-copy { position: relative; z-index: 3; align-self: start; display: flex; flex-direction: column; justify-content: flex-end; height: calc(var(--vh) - 88px - env(safe-area-inset-bottom, 0px)); margin: 0 var(--pad); pointer-events: none; opacity: var(--said, 1); }
+.hero-copy { position: relative; z-index: 3; align-self: start; display: flex; flex-direction: column; justify-content: flex-end; height: calc(var(--vh) - 96px - env(safe-area-inset-bottom, 0px)); height: calc(var(--vh) - 76px - clamp(13px, 3svh, 24px) - env(safe-area-inset-bottom, 0px)); margin: 0 var(--pad); pointer-events: none; opacity: var(--said, 1); }
 .hero-copy > * { pointer-events: var(--touch, auto); }
 h1 { font-size: clamp(32px, 9.4vw, 42px); max-width: 11.5em; }
 @media (max-width: 599px) { html[lang='en'] h1 { font-size: min(clamp(32px, 9.4vw, 42px), (100vw - 40px) / 10.1); } } /* two lines in English too: the third one took its room from the phoenix */
-.lead { margin-top: 9px; color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1.42; max-width: 33em; }
+.lead { margin-top: 12px; margin-top: clamp(8px, 1.7svh, 14px); color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1.42; max-width: 33em; }
 .lead .w { display: none; } /* on phones, only what fits on one line */
 .lead::first-letter { text-transform: uppercase; }
-/* What the business does, and then its name: the example is always theirs */
-.pick-l { margin-top: 12px; margin-top: clamp(5px, calc((100svh - 540px) * .1), 16px); font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.4; }
+/* The cover says one thing and asks for one thing. What the business does is asked afterwards, with photos */
+.field { margin-top: 22px; margin-top: clamp(14px, calc((100svh - 480px) * .1), 30px); }
 .ask { display: flex; gap: 6px; padding: 6px; border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); transition: box-shadow .2s; }
 .ask:focus-within { box-shadow: 0 0 0 4px rgba(232, 69, 30, .46); }
 .ask:has(.see:focus:not(:focus-visible)) { box-shadow: 0 0 0 1px rgba(11, 11, 14, .13), 0 14px 30px -16px rgba(74, 46, 20, .38); } /* a click on the button leaves no ring around the name */
@@ -90,13 +90,8 @@ html[lang='en'] .hold { --wide: 9.27; }
 .chip { flex: none; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(11, 11, 14, .15); font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--ivory); box-shadow: none; }
 .hero-copy .chips { display: none; }
-.hero-copy #pick { display: flex; margin: 7px calc(var(--pad) * -1) 10px; }
-#pick .chip { position: relative; height: 40px; padding: 0 14px; }
-#pick .chip::after { content: ''; position: absolute; inset: -3px 0; } /* a little more room for the finger */
 .types-l { display: none; }
 .types-l:focus { outline: none; }
-.nod { animation: nod .5s var(--out); }
-@keyframes nod { 35% { transform: scale(1.06); } }
 @keyframes call { 30%, 55% { transform: translateY(-5px); box-shadow: inset 0 0 0 2px var(--flame); } }
 /* Whoever is not on the list says what they do right there */
 #trade { display: none; text-overflow: ellipsis; scroll-margin: 0 var(--pad); width: clamp(160px, calc(100vw - 206px), 224px); padding: 0 14px; background: var(--paper); color: var(--ink); font-size: 16px; box-shadow: inset 0 0 0 1.5px rgba(11, 11, 14, .42); caret-color: var(--flame); }
@@ -111,8 +106,20 @@ html[lang='es'] #trade { width: clamp(174px, calc(100vw - 180px), 224px); }
 :root:not(.past) .play .after .chips { opacity: 0; } /* on some phones a corner of this row would peek out behind the dock: it comes as soon as the page moves on */
 .note { font-size: 14px; color: var(--muted); text-align: center; text-wrap: balance; }
 
+/* A phone lying down: the words on one side and the phoenix on the other, all on one screen */
+@media (max-height: 479px) and (min-width: 560px) and (max-width: 999px) {
+  :root { --vh: max(100vh, 270px); --fit: 100vh; }
+  .hero-copy { width: 54%; height: calc(var(--vh) - 82px); height: calc(var(--vh) - 70px - max(12px, env(safe-area-inset-bottom, 0px))); padding-top: 46px; justify-content: center; }
+  :root[lang] h1 { font-size: min(36px, 4.5vw, var(--fit) * .106); }
+  .lead { margin-top: clamp(3px, calc((var(--fit) - 260px) * .1), 9px); font-size: 15px; }
+  .field { margin-top: clamp(7px, calc((var(--fit) - 260px) * .2), 18px); }
+  .ask { padding: 5px; } .ask input, .see { height: 40px; }
+}
+@supports (height: 1svh) { @media (max-height: 479px) and (min-width: 560px) and (max-width: 999px) { :root { --vh: max(100svh, 270px); --fit: 100svh; } } }
+
 .stage { --fy: -19vh; --fs: .86; --fw: calc(var(--pw) * 1.37062); --fh: calc(var(--pw) * 2.43665); position: relative; padding: var(--vh) 0 calc(var(--pw) * .16 + 26px); display: grid; justify-items: center; perspective: 1300px; }
 .film { position: absolute; left: 50%; top: calc(var(--vh) / 2 + var(--cy, 0px)); width: var(--fw); height: var(--fh); pointer-events: none; transform: translate(-50%, -50%) translate3d(0, var(--fy, 0px), 0) scale(var(--fs, 1)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+@media (max-height: 479px) and (min-width: 560px) and (max-width: 999px) { .film { left: 78%; } }
 .film img, .film canvas { position: absolute; display: block; }
 .film img { left: 0; top: 0; width: 100%; height: 100%; }
 .film canvas { left: -25.463%; top: 11.4583%; width: 154.4444%; height: 78.9583%; } /* wider than the still, so the wings have room to open */
@@ -541,8 +548,8 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 }
 
 /* Narrow phones: the names of the accounts fit whole */
-@media (max-width: 379px) { .o-rows button { gap: 10px; } .o-rows em { padding-inline: 8px; } .ask input { font-size: 16.5px; padding-left: 9px; } .see { padding: 0 14px; font-size: 15.5px; } .p-grid > button { padding-inline: 9px; } .p-grid b { font-size: 12.8px; letter-spacing: -.035em; } .p-grid small { letter-spacing: -.02em; } .plat .o-top { gap: 8px; } .plat .o-top b { font-size: 15px; letter-spacing: -.035em; } .o-top button { font-size: 13px; gap: 5px; padding: 0 11px; } #pick .chip { padding: 0 12px; } }
-@media (max-width: 343px) { .lead, .pick-l { font-size: 14.4px; } .see { padding: 0 11px; font-size: 14.5px; } .which p { font-size: 19px; } .which-all button { gap: 8px; padding-right: 4px; font-size: 13px; } .which-all i { width: 34px; height: 34px; } }
+@media (max-width: 379px) { .o-rows button { gap: 10px; } .o-rows em { padding-inline: 8px; } .ask input { font-size: 16.5px; padding-left: 9px; } .see { padding: 0 14px; font-size: 15.5px; } .p-grid > button { padding-inline: 9px; } .p-grid b { font-size: 12.8px; letter-spacing: -.035em; } .p-grid small { letter-spacing: -.02em; } .plat .o-top { gap: 8px; } .plat .o-top b { font-size: 15px; letter-spacing: -.035em; } .o-top button { font-size: 13px; gap: 5px; padding: 0 11px; } }
+@media (max-width: 343px) { .lead { font-size: 14.4px; } .see { padding: 0 11px; font-size: 14.5px; } .which p { font-size: 19px; } .which-all button { gap: 8px; padding-right: 4px; font-size: 13px; } .which-all i { width: 34px; height: 34px; } }
 /* The question on a phone lying down: everything in two rows */
 @media (max-height: 430px) and (min-width: 540px) { .which-in { max-width: 700px; padding-top: 13px; } .which p { padding-bottom: 10px; } .which-all { grid-template-columns: repeat(4, 1fr); } }
 @media (max-height: 430px) and (min-width: 540px) and (max-width: 640px) { .which-all i { display: none; } .which-all button { padding-left: 12px; } }
@@ -587,7 +594,6 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
 
 /* ---------- Tablet and desktop ---------- */
 @media (min-width: 700px) {
-  .hero-copy #pick { flex-wrap: wrap; overflow: visible; }
   .w-nav span { display: flex; }
   .w-hero > div { padding: 28px 26px; max-width: 76%; }
   .w-hero .ph { inset: 0; height: 100%; aspect-ratio: auto; clip-path: none; }
@@ -599,6 +605,18 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   .live .shot { width: min(640px, 100%); }
 }
 @media (min-width: 700px) and (max-width: 999px) { .live .scene-in { grid-template-rows: auto auto auto; align-content: center; } }
+/* A phone lying down is too short to hold a scene: there the three screens come one after the other, each one whole and under its words */
+@media (max-height: 479px) and (max-width: 999px) {
+  .phone { scroll-margin-top: 14px; }
+  .live .scene, .live .pin, .live .scene-in { height: auto; }
+  .live .pin { position: relative; }
+  .live .scene-in { padding-block: 52px 64px; grid-template-rows: none; }
+  .live .caps, .live .deck { display: contents; }
+  .live .cap, .live .cap.on { grid-area: auto; margin-top: 30px; opacity: 1; transform: none; }
+  .live .shot { grid-area: auto; margin-top: 16px; justify-self: center; transform: none !important; }
+  .live .under .bar > *, .live .under .w-nav > *, .live .under .o-top, .live .under .o-nav > * { opacity: 1; }
+  .cap:nth-child(1), .shot:nth-child(1) { order: 1; } .cap:nth-child(2), .shot:nth-child(2) { order: 2; } .cap:nth-child(3), .shot:nth-child(3) { order: 3; }
+}
 
 /* With reduced motion a wide screen shows the app beside the name from the start */
 @media (min-width: 1000px) and (prefers-reduced-motion: reduce) {
@@ -627,7 +645,6 @@ a.a-cta .i { width: 1.350em; height: 1.350em; flex: none; }
   h1 { font-size: clamp(50px, 5.3vw, 78px); line-height: .99; }
   .lead { font-size: 19px; margin-top: 22px; line-height: 1.5; max-width: 25em; }
   .lead .w { display: inline; }
-  .pick-l, .hero-copy #pick { display: none; }
   .field { margin-top: 30px; max-width: 500px; }
   .ask input { height: 56px; padding-left: 16px; font-size: 21px; }
   .see { height: 56px; padding: 0 22px; font-size: 17px; }

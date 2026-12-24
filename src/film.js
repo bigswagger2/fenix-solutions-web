@@ -31,6 +31,7 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
   const bird = [], loop = [], waiting = new Set();
   let geo = {}, cur = 0, goal = 0, frozen = null, held = 0, ride = 0;
   let LIT = .24; // when the fire starts
+  let ask = 0, aside = 0, tight = 1; // the question comes up under the bird, which draws back as much as it needs to
   let alive = false, raf = 0, last = 0, drew = 0, mix = 0, trace = 0, born = 0, shown = -1, lit = false, gone = 0;
 
   /* Pictures: a coarse flight, the photo of the example, the loop and then the rest. A visitor who is already scrolling gets the flight first.
@@ -162,15 +163,15 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
   const kept = new Map();
   const put = (el, name, value) => { const own = kept.get(el) || kept.set(el, {}).get(el); if (own[name] !== value) { own[name] = value; el.style.setProperty(name, value); } };
   function lay() {
-    const q = cur / FLY, big = size(q), h = reach(cur), words = geo.wide ? 1 : 1 - soft(read() / .10);
+    const back = aside * (1 - tight), q = cur / FLY, big = size(q) * (1 - back), h = reach(cur), words = geo.wide ? 1 : 1 - soft(read() / .10);
     put(box, '--fs', big.toFixed(4));
-    put(box, '--fy', `${(height(q) - geo.vh / 2 - geo.cy + 10.4 * geo.unit * big).toFixed(1)}px`);
+    put(box, '--fy', `${(height(q) - geo.vh / 2 - geo.cy + 10.4 * geo.unit * size(q) - back * geo.tall / 2).toFixed(1)}px`);
     put(box, 'visibility', (geo.wide ? q < 1 : gone < 1) ? 'visible' : 'hidden');
     put(box, 'opacity', geo.wide ? '1' : (1 - soft(gone)).toFixed(3));
     // the glass lights up behind the line, from the foot to the top
     put(veil, 'transform', `translate3d(0, ${(-101 * glass(h)).toFixed(2)}%, 0)`);
-    put(phone, 'visibility', cur > LIT ? 'visible' : 'hidden');
-    put(phone, 'opacity', soft((cur - LIT - .01) / .11).toFixed(3)); // little by little: the first flame keeps its whole glow
+    put(phone, 'visibility', !geo.on || cur > LIT ? 'visible' : 'hidden'); // on a phone lying down there is no flight, and the example is there from the start
+    put(phone, 'opacity', geo.on ? soft((cur - LIT - .01) / .11).toFixed(3) : '1'); // little by little: the first flame keeps its whole glow
     put(rim, 'opacity', geo.on && !line?.lost() ? soft((cur - CLOSED - .01) / .06).toFixed(3) : '1'); // the frame of the page takes the place of the drawn one, which is the same
     put(stage, '--lit', soft((cur - .80) / .12).toFixed(3));
     put(stage, '--vis', cur > .80 ? 'visible' : 'hidden');
@@ -192,20 +193,21 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
     if (resting && !mix) born = t;
     mix = resting ? 1 : Math.max(0, mix - dt / 130);
     const was = gone; gone = clamp(gone + (!geo.wide && cur > FLY * .985 ? dt : -dt) / 190); // on a phone the far bird goes in its own time: a thumb that stops never leaves it half erased
-    if (before !== cur || was !== gone || t - drew > 28 || shown < 0) {
+    const stood = aside; aside = Math.abs(ask - aside) < .002 ? ask : aside + (ask - aside) * (1 - Math.exp(-dt / 110));
+    if (before !== cur || was !== gone || stood !== aside || t - drew > 28 || shown < 0) {
       drew = t;
       if (cur < FLY * 1.1 + .03) try { paintBird(t); } catch { cv.remove(); still.style.visibility = ''; } // never a hole: if a drawing fails, the still comes back
       if (burning || lit) { paintLine(t); lit = burning; }
       lay();
     }
-    if (cur !== goal || resting || mix || burning || was !== gone) wake();
+    if (cur !== goal || resting || mix || burning || was !== gone || aside !== ask) wake();
   }
   function wake() { if (!raf) { if (performance.now() - last > 60) last = performance.now() - 16; raf = requestAnimationFrame(beat); } }
 
   // Starts quickly, keeps an even pace while the bird flies and slows down as the phone is finished
   const glide = p => (p < .12 ? p * p / .24 : p < .7 ? p - .06 : .79 - (1 - p) ** 2 / .6) / .79;
   function play() {
-    if (!geo.on) return phone.scrollIntoView({ block: 'center' });
+    if (!geo.on) return phone.scrollIntoView({ block: 'start', behavior: 'smooth' }); // lying down, the phone of the example is taller than the screen: it is shown from its top
     if (leaving) { next = play; return; } // first the keyboard goes: nobody should miss how it takes off
     const from = scrollY, to = geo.at + geo.len * .94, t0 = performance.now(), id = ++ride;
     const go = t => {
@@ -260,6 +262,11 @@ export function openFilm({ onLayout, onLand, onFirst, onFull }) {
   }
   return {
     play,
+    // edge: where the question starts, or nothing when it is gone. The tip of the wing keeps its place and the tail stays over the question
+    draw(edge) {
+      if (edge && geo.on) tight = clamp((edge - 14 - (geo.vh / 2 + geo.cy + geo.y - geo.tall / 2)) / geo.tall, .5, 1);
+      ask = edge && geo.on ? 1 : 0; wake();
+    },
     refit: resize,
     at: () => (frozen === null ? scrollY : held),
     freeze(on) {

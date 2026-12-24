@@ -51,7 +51,6 @@ export const INDUSTRIES = [
   {
     id: 'broker',
     label: { en: 'Broker or real estate', es: 'Broker o real estate' },
-    short: { en: 'Real estate', es: 'Real estate' }, // for the row of the cover, where more of them have to be seen at once
     sample: { en: 'Harbor Realty Group', es: 'Harbor Realty Group' },
     kind: { en: 'Homes and commercial', es: 'Residencial y comercial' },
     photo: 'broker',
@@ -88,7 +87,6 @@ export const INDUSTRIES = [
   {
     id: 'dealer',
     label: { en: 'Car dealer', es: 'Dealer de carros' },
-    short: { en: 'Car dealer', es: 'Dealer' },
     sample: { en: 'Norte Motors', es: 'Norte Motors' },
     kind: { en: 'Used and certified cars', es: 'Carros usados y certificados' },
     photo: 'dealer',
@@ -227,7 +225,6 @@ export const INDUSTRIES = [
   {
     id: 'logistics',
     label: { en: 'Logistics or wholesale', es: 'Logística o distribución' },
-    short: { en: 'Logistics', es: 'Logística' },
     sample: { en: 'Costa Logistics', es: 'Costa Logistics' },
     kind: { en: 'Dispatch and deliveries', es: 'Despacho y entregas' },
     photo: 'logistics',
